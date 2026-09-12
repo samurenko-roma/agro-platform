@@ -53,11 +53,11 @@ func MakeSpatialModule(uow uow.UnitOfWork, db uow.DB) Module {
 				Handler:   productionunitQuery.NewListRoots(spatial.New(db)),
 				Decoder:   utils.DecodeJSON[productionunitQuery.ListRootsQuery],
 			},
-			{
-				RouteName: "spatial.get_production_unit_children",
-				Handler:   productionunitQuery.NewListChildren(spatial.New(db)),
-				Decoder:   utils.DecodeJSON[productionunitQuery.ListChildrenQuery],
-			},
+			//{
+			//	RouteName: "spatial.get_production_unit_children",
+			//	Handler:   productionunitQuery.NewListChildren(spatial.New(db)),
+			//	Decoder:   utils.DecodeJSON[productionunitQuery.ListChildrenQuery],
+			//},
 			{
 				RouteName: "spatial.get_layout_snapshot",
 				Handler:   layoutsnapshotQuery.NewGet(spatialsnapshot.New(db)),

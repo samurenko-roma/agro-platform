@@ -796,6 +796,59 @@
                 }
             }
         },
+        "/api/queries/production.list_growing_cycles": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Список посевов",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "production"
+                ],
+                "summary": "Список посевов",
+                "parameters": [
+                    {
+                        "description": "Фильтр по unit",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/growingcycle.ListQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/growingcycle.ListItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/queries/spatial.get_production_unit": {
             "post": {
                 "security": [
@@ -1090,8 +1143,8 @@
                     }
                 ],
                 "responses": {
-                    "201": {
-                        "description": "Created",
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "allOf": [
                                 {
@@ -1191,53 +1244,41 @@
         },
         "auth.RegisterRequest": {
             "type": "object",
-            "required": [
-                "email",
-                "password",
-                "username"
-            ],
             "properties": {
                 "email": {
                     "type": "string"
                 },
-                "firstName": {
+                "first_name": {
                     "type": "string"
                 },
-                "lastName": {
+                "last_name": {
+                    "type": "string"
+                },
+                "organization_name": {
                     "type": "string"
                 },
                 "password": {
-                    "type": "string",
-                    "maxLength": 32,
-                    "minLength": 8
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"
                 },
                 "username": {
-                    "type": "string",
-                    "maxLength": 32,
-                    "minLength": 3
+                    "type": "string"
                 }
             }
         },
         "auth.RegisterResponse": {
             "type": "object",
             "properties": {
-                "email": {
-                    "type": "string"
+                "organization": {
+                    "$ref": "#/definitions/dto.UserOrganizationInfo"
                 },
-                "message": {
-                    "type": "string"
+                "tokenPair": {
+                    "$ref": "#/definitions/jwt.TokenPair"
                 },
-                "role": {
-                    "type": "string"
-                },
-                "userid": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
+                "user": {
+                    "$ref": "#/definitions/auth.User"
                 }
             }
         },
@@ -1533,6 +1574,81 @@
                 }
             }
         },
+        "github_com_samurenkoroma_agro-platform_internal_application_queries_production_growing_cycle.AllocationDTO": {
+            "type": "object",
+            "properties": {
+                "area": {
+                    "type": "number"
+                },
+                "cycleId": {
+                    "type": "string"
+                },
+                "cycleName": {
+                    "type": "string"
+                },
+                "daysToMaturity": {
+                    "type": "integer"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "productionUnitId": {
+                    "type": "string"
+                },
+                "productionUnitName": {
+                    "type": "string"
+                },
+                "progress": {
+                    "type": "integer"
+                },
+                "stage": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "varietyName": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingcycle.ListItem": {
+            "type": "object",
+            "properties": {
+                "allocatedArea": {
+                    "type": "number"
+                },
+                "allocations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_samurenkoroma_agro-platform_internal_application_queries_production_growing_cycle.AllocationDTO"
+                    }
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "cropName": {
+                    "type": "string"
+                },
+                "progress": {
+                    "type": "integer"
+                },
+                "tasksCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "growingcycle.ListQuery": {
+            "type": "object",
+            "properties": {
+                "unitId": {
+                    "type": "string"
+                }
+            }
+        },
         "jwt.TokenPair": {
             "type": "object",
             "properties": {
@@ -1622,6 +1738,17 @@
                 "Sotka"
             ]
         },
+        "productionunit.Children": {
+            "type": "object",
+            "properties": {
+                "dimensions": {
+                    "$ref": "#/definitions/productionunit.Dimensions"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "productionunit.ConfigureCommand": {
             "type": "object",
             "properties": {
@@ -1664,6 +1791,12 @@
                         ]
                     }
                 },
+                "children": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/productionunit.Children"
+                    }
+                },
                 "dimensions": {
                     "$ref": "#/definitions/productionunit.Dimensions"
                 },
@@ -1685,7 +1818,7 @@
             "type": "object",
             "properties": {
                 "area": {
-                    "type": "number"
+                    "$ref": "#/definitions/productionunit.AreaInput"
                 },
                 "children": {
                     "type": "array",

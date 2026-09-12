@@ -13,14 +13,14 @@ const (
 	Sotka        AreaUnit = "SOTKA"   // 1 сотка (ар) = 100 м²
 )
 
-func (u AreaUnit) ToSquareMeters(value float64) (float64, error) {
+func (u AreaUnit) ToHectares(value float64) (float64, error) {
 	switch u {
 	case SquareMeters, "":
-		return value, nil
+		return value / 10000, nil
 	case Hectares:
-		return value * 10000, nil
+		return value, nil
 	case Sotka:
-		return value * 100, nil
+		return value / 100, nil
 	default:
 		return 0, fmt.Errorf("production unit: unknown area unit %q", u)
 	}

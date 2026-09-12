@@ -19,9 +19,19 @@ func NewList(cycles Projection) queries.Handler {
 }
 
 type ListQuery struct {
-	Id *string `json:"id,omitempty"`
+	UnitId *string `json:"unitId,omitempty"`
 }
 
+// Ask godoc
+// @Summary Список посевов
+// @Description Список посевов
+// @Tags production
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body ListQuery false "Фильтр по unit"
+// @Success 200 {object} response.SuccessResponse{data=[]ListItem}
+// @Router /api/queries/production.list_growing_cycles [post]
 func (h *listHandler) Ask(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*ListQuery)
 	if !ok {
@@ -33,6 +43,6 @@ func (h *listHandler) Ask(ctx context.Context, payload any) (any, error) {
 	}
 	return h.cycles.List(ctx, FilterCycle{
 		OwnerId: vo.ID(orgID),
-		UnitId:  cmd.Id,
+		UnitId:  cmd.UnitId,
 	})
 }

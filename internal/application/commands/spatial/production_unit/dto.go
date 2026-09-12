@@ -15,6 +15,13 @@ type CreateCommand struct {
 	Dimensions   *pu.Dimensions        `json:"dimensions,omitempty"`
 	Geometry     *vo.Geometry          `json:"geometry,omitempty"`
 	Area         *pu.AreaInput         `json:"area,omitempty"`
+	Children     []Children            `json:"children,omitempty"`
+}
+
+type Children struct {
+	Name       string         `json:"name"`
+	Dimensions *pu.Dimensions `json:"dimensions,omitempty"`
+	Area       *pu.AreaInput  `json:"area,omitempty"`
 }
 
 type UpdateCommand struct {

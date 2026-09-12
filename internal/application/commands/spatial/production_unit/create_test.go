@@ -105,7 +105,7 @@ func TestCreate_ManualAreaOverridesDimensions(t *testing.T) {
 		Type:       pu.Field,
 		Name:       "Поле",
 		Dimensions: &pu.Dimensions{Width: &width, Length: &length},
-		Area:       &pu.AreaInput{Value: 50, Unit: pu.Hectares},
+		Area:       &pu.AreaInput{Value: 50, Unit: pu.SquareMeters},
 	})
 	if err != nil {
 		t.Fatalf("create: %v", err)
@@ -114,7 +114,7 @@ func TestCreate_ManualAreaOverridesDimensions(t *testing.T) {
 
 	orgID, _ := ctx.Value("organization_id").(string)
 	unit, _ := p.Units().GetByID(ctx, id, vo.ID(orgID))
-	if unit.Area != 500000 {
-		t.Errorf("area: got %v, want 500000 (ручной ввод должен побеждать над dimensions)", unit.Area)
+	if unit.Area != 0.005 {
+		t.Errorf("area: got %v, want 0.005 (ручной ввод должен побеждать над dimensions)", unit.Area)
 	}
 }

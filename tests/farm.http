@@ -47,11 +47,21 @@ Authorization: Bearer {{token}}
 }
 ###
 
-POST http://localhost:8080/api/queries/spatial.list_production_units
+POST http://{{host}}/api/queries/spatial.list_production_units
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {}
+
+###
+
+POST http://{{host}}/api/queries/spatial.get_production_unit
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "13fecc15-f78e-4cfa-8f01-cf6326d5a9ba"
+}
 ###
 POST http://{{host}}/api/commands/account.switch_organization
 Authorization: Bearer {{token}}

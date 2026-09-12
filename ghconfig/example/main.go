@@ -69,7 +69,7 @@ func buildRealDeviceConfig() *ghconfig.Config {
 			},
 			{
 				LogicalID: "relay.channel1", Type: "bool", Persistent: true,
-				Source:            ghconfig.NewLocalGPIOSource(26, true),
+				Source:            ghconfig.NewLocalGPIOSource(26, false),
 				ModbusTCPRegister: &ghconfig.ModbusTCPRegister{Type: ghconfig.RegCoil, Address: 1},
 				MqttTopic:         "points/relay.channel1",
 				FailSafePolicy:    ghconfig.FailSafeSafeValue,
@@ -77,7 +77,7 @@ func buildRealDeviceConfig() *ghconfig.Config {
 			},
 			{
 				LogicalID: "relay.channel2", Type: "bool", Persistent: true,
-				Source:            ghconfig.NewLocalGPIOSource(27, true),
+				Source:            ghconfig.NewLocalGPIOSource(27, false),
 				ModbusTCPRegister: &ghconfig.ModbusTCPRegister{Type: ghconfig.RegCoil, Address: 2},
 				MqttTopic:         "points/relay.channel2",
 				FailSafePolicy:    ghconfig.FailSafeSafeValue,
@@ -85,7 +85,7 @@ func buildRealDeviceConfig() *ghconfig.Config {
 			},
 			{
 				LogicalID: "relay.channel3", Type: "bool", Persistent: true,
-				Source:            ghconfig.NewLocalGPIOSource(32, true),
+				Source:            ghconfig.NewLocalGPIOSource(32, false),
 				ModbusTCPRegister: &ghconfig.ModbusTCPRegister{Type: ghconfig.RegCoil, Address: 3},
 				MqttTopic:         "points/relay.channel3",
 				FailSafePolicy:    ghconfig.FailSafeSafeValue,
@@ -93,7 +93,7 @@ func buildRealDeviceConfig() *ghconfig.Config {
 			},
 			{
 				LogicalID: "relay.channel4", Type: "bool", Persistent: true,
-				Source:            ghconfig.NewLocalGPIOSource(33, true),
+				Source:            ghconfig.NewLocalGPIOSource(33, false),
 				ModbusTCPRegister: &ghconfig.ModbusTCPRegister{Type: ghconfig.RegCoil, Address: 4},
 				MqttTopic:         "points/relay.channel4",
 				FailSafePolicy:    ghconfig.FailSafeSafeValue,

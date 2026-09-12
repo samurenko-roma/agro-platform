@@ -20,7 +20,15 @@ import (
 // Rule Engine, ни от Scheduler, ни от будущих записей через Modbus TCP
 // — единственный способ узнать состояние был Modbus TCP напрямую или
 // физический осмотр платы).
-const realDeviceChecksum = "sha256:a95eb1984bffcf236f1d70c63cc9d40813ec3eef27999039df37cf3631e15ca0"
+//
+// ОБНОВЛЕНО ПОВТОРНО: active_low для всех 4 реле изменён с true на
+// false — реальное железо оказалось active-HIGH, не active-LOW, как
+// было изначально предположено (см. историю решений — было явно
+// задокументировано как непроверенное допущение). Подтверждено по
+// факту после наблюдения реального поведения на плате: "true =
+// физически выключено, false = физически включено" означало обратную
+// полярность относительно исходного предположения.
+const realDeviceChecksum = "sha256:49b414d70b508f98dc167f830e1e20994491ccc97ea8aab56e9f7c77c7d68536"
 
 func realDeviceConfig() *Config {
 	db02 := 0.2
@@ -78,7 +86,7 @@ func realDeviceConfig() *Config {
 			},
 			{
 				LogicalID: "relay.channel1", Type: "bool", Persistent: true,
-				Source:            NewLocalGPIOSource(26, true),
+				Source:            NewLocalGPIOSource(26, false),
 				ModbusTCPRegister: &ModbusTCPRegister{Type: RegCoil, Address: 1},
 				MqttTopic:         "points/relay.channel1",
 				FailSafePolicy:    FailSafeSafeValue,
@@ -86,7 +94,7 @@ func realDeviceConfig() *Config {
 			},
 			{
 				LogicalID: "relay.channel2", Type: "bool", Persistent: true,
-				Source:            NewLocalGPIOSource(27, true),
+				Source:            NewLocalGPIOSource(27, false),
 				ModbusTCPRegister: &ModbusTCPRegister{Type: RegCoil, Address: 2},
 				MqttTopic:         "points/relay.channel2",
 				FailSafePolicy:    FailSafeSafeValue,
@@ -94,7 +102,7 @@ func realDeviceConfig() *Config {
 			},
 			{
 				LogicalID: "relay.channel3", Type: "bool", Persistent: true,
-				Source:            NewLocalGPIOSource(32, true),
+				Source:            NewLocalGPIOSource(32, false),
 				ModbusTCPRegister: &ModbusTCPRegister{Type: RegCoil, Address: 3},
 				MqttTopic:         "points/relay.channel3",
 				FailSafePolicy:    FailSafeSafeValue,
@@ -102,7 +110,7 @@ func realDeviceConfig() *Config {
 			},
 			{
 				LogicalID: "relay.channel4", Type: "bool", Persistent: true,
-				Source:            NewLocalGPIOSource(33, true),
+				Source:            NewLocalGPIOSource(33, false),
 				ModbusTCPRegister: &ModbusTCPRegister{Type: RegCoil, Address: 4},
 				MqttTopic:         "points/relay.channel4",
 				FailSafePolicy:    FailSafeSafeValue,

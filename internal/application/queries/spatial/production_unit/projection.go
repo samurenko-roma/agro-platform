@@ -4,6 +4,7 @@ import (
 	"context"
 
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 )
 
 type CapacityDTO struct {
@@ -28,9 +29,10 @@ type ClimateDTO struct {
 // @name ProductUnitListItem
 type DTO struct {
 	ID         vo.ID          `json:"id"`
+	Name       string         `json:"name"`
 	ParentID   *vo.ID         `json:"parentId"`
 	Type       string         `json:"type"`
-	Area       float64        `json:"area"`
+	Area       pu.AreaInput   `json:"area"`
 	Status     string         `json:"status"`
 	Code       string         `json:"code"`
 	Geometry   *vo.Geometry   `json:"geometry"`
@@ -39,8 +41,8 @@ type DTO struct {
 }
 
 type Projection interface {
-	Get(ctx context.Context, id vo.ID) (*DTO, error)
+	Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*DTO, error)
 	ListRoots(ctx context.Context, ownerId vo.ID) ([]*DTO, error)
-	Tree(ctx context.Context, rootID *vo.ID) (*DTO, error)
-	Children(ctx context.Context, parentID vo.ID) ([]*DTO, error)
+	//Tree(ctx context.Context, rootID *vo.ID) (*DTO, error)
+	//Children(ctx context.Context, parentID vo.ID) ([]*DTO, error)
 }

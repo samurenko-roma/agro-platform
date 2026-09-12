@@ -80,7 +80,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			unit.SetGeometry(*cmd.Geometry)
 		}
 		if cmd.Area != nil {
-			m2, err := cmd.Area.Unit.ToSquareMeters(cmd.Area.Value)
+			m2, err := cmd.Area.Unit.ToHectares(cmd.Area.Value)
 			if err != nil {
 				return nil, err
 			}
@@ -91,6 +91,32 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 
+		if cmd.Children != nil {
+			seq, err := spatialProvider.Units().GetNextSequence(ctx, vo.ID(orgId), &unit.ID, pu.Bed)
+			for _, child := range cmd.Children {
+				if err != nil {
+					return nil, err
+				}
+
+				code := pu.BuildCode(unit.Code, pu.Bed, seq)
+				ch := pu.New(vo.ID(orgId), &unit.ID, pu.Bed, code, &child.Name, seq)
+
+				if child.Dimensions != nil {
+					ch.AddDimensions(child.Dimensions)
+				}
+				if child.Area != nil {
+					m2, err := child.Area.Unit.ToHectares(child.Area.Value)
+					if err != nil {
+						return nil, err
+					}
+					ch.SetArea(m2)
+				}
+				if err := spatialProvider.Units().Save(ctx, ch); err != nil {
+					return nil, err
+				}
+				seq++
+			}
+		}
 		exec.RegisterAggregate(unit)
 		return response.Id(unit.ID), nil
 	})

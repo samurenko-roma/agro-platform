@@ -7,7 +7,7 @@ import (
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
-type DTO struct {
+type ListItem struct {
 	CropName      string          `json:"cropName"`
 	AllocatedArea float64         `json:"allocatedArea"`
 	TasksCount    *int            `json:"tasksCount"`
@@ -47,7 +47,7 @@ type FilterCycle struct {
 }
 
 type Projection interface {
-	//Get(ctx context.Context, id vo.ID) (*DTO, error)
-	List(ctx context.Context, filter FilterCycle) ([]*DTO, error)
+	//Get(ctx context.Context, id vo.ID) (*ListItem, error)
+	List(ctx context.Context, filter FilterCycle) ([]*ListItem, error)
 	Summary(ctx context.Context, ownerId vo.ID, cycleId vo.ID) (*SummaryDTO, error)
 }

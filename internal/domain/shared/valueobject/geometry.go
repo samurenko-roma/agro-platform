@@ -9,7 +9,7 @@ type GeometryType string
 
 const (
 	Rect    GeometryType = "RECT"
-	Polygon GeometryType = "POLYGON"
+	Polygon GeometryType = "Polygon"
 	Point   GeometryType = "POINT"
 )
 

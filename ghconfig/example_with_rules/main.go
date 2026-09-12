@@ -39,10 +39,10 @@ func main() {
 			// ошибке был local_gpio — датчики температуры/влажности на
 			// этом проекте физически висят на RS485, GPIO у них нет).
 			{LogicalID: "sensor1.temperature", Type: "float32", Source: ghconfig.NewModbusRTUSource("rtu1", 4, 1, 0.1, true)},
-			{LogicalID: "relay.channel1", Type: "bool", Source: ghconfig.NewLocalGPIOSource(26, true)},
-			{LogicalID: "relay.channel2", Type: "bool", Source: ghconfig.NewLocalGPIOSource(27, true)},
-			{LogicalID: "relay.channel3", Type: "bool", Source: ghconfig.NewLocalGPIOSource(32, true)},
-			{LogicalID: "relay.channel4", Type: "bool", Source: ghconfig.NewLocalGPIOSource(33, true)},
+			{LogicalID: "relay.channel1", Type: "bool", Source: ghconfig.NewLocalGPIOSource(26, false)},
+			{LogicalID: "relay.channel2", Type: "bool", Source: ghconfig.NewLocalGPIOSource(27, false)},
+			{LogicalID: "relay.channel3", Type: "bool", Source: ghconfig.NewLocalGPIOSource(32, false)},
+			{LogicalID: "relay.channel4", Type: "bool", Source: ghconfig.NewLocalGPIOSource(33, false)},
 			// irrigation.pump — отдельная демо-точка специально под CYCLE
 			// ниже (все 4 реле уже заняты другими примерами выше).
 			{LogicalID: "irrigation.pump", Type: "bool", Source: ghconfig.NewLocalGPIOSource(15, true)},

@@ -8,6 +8,7 @@ import (
 	productionunit "github.com/samurenkoroma/agro-platform/internal/application/queries/spatial/production_unit"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 )
 
 // ErrProductionUnitNotFound — узел с запрошенным id не найден (или все узлы
@@ -22,10 +23,11 @@ func New(db uow.DB) productionunit.Projection {
 	return &projection{db: db}
 }
 
-func (p *projection) Get(ctx context.Context, id vo.ID) (*productionunit.DTO, error) {
-	sql := `SELECT id,parent_id,type,status,code,area,ST_AsGeoJSON(geometry),properties FROM production_units WHERE id = $1`
+func (p *projection) Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*productionunit.DTO, error) {
 
-	row := p.db.QueryRow(ctx, sql, id)
+	sql := `SELECT id,parent_id,type,status,code,area,ST_AsGeoJSON(geometry),properties, properties->'metadata'->'name' as name FROM production_units WHERE id = $1 AND owner_id = $2`
+
+	row := p.db.QueryRow(ctx, sql, id, ownerId)
 
 	dto, err := scanDTO(row)
 	if err != nil {
@@ -36,7 +38,7 @@ func (p *projection) Get(ctx context.Context, id vo.ID) (*productionunit.DTO, er
 }
 
 func (p *projection) ListRoots(ctx context.Context, ownerId vo.ID) ([]*productionunit.DTO, error) {
-	sql := `SELECT id,parent_id,type,status,code, area,ST_AsGeoJSON(geometry),properties
+	sql := `SELECT id,parent_id,type,status,code, area,ST_AsGeoJSON(geometry),properties,properties->'metadata'->>'name' as name
 FROM production_units 
 WHERE owner_id = $1 AND parent_id IS NULL AND archived_at IS NULL 
 ORDER BY code`
@@ -65,7 +67,7 @@ ORDER BY code`
 }
 
 func (p *projection) Children(ctx context.Context, parentID vo.ID) ([]*productionunit.DTO, error) {
-	sql := `SELECT id,parent_id,type,status,code,area,ST_AsGeoJSON(geometry),properties
+	sql := `SELECT id,parent_id,type,status,code,area,ST_AsGeoJSON(geometry),properties,properties->'metadata'->>'name' as name
 FROM production_units
 WHERE parent_id = $1 AND archived_at IS NULL
 ORDER BY code`
@@ -92,7 +94,7 @@ func (p *projection) Tree(ctx context.Context, rootID *vo.ID) (*productionunit.D
 
 	sql := `
 WITH RECURSIVE tree AS (
-	SELECT id, parent_id, type, status, code, area, geometry, properties
+	SELECT id, parent_id, type, status, code, area, geometry, properties, properties->'metadata'->>'name' as name
 	FROM production_units
 	WHERE (
 		($1::uuid IS NULL AND parent_id IS NULL)
@@ -103,13 +105,13 @@ WITH RECURSIVE tree AS (
 
 	UNION ALL
 
-	SELECT c.id, c.parent_id, c.type, c.status, c.code, c.area, c.geometry, c.properties
+	SELECT c.id, c.parent_id, c.type, c.status, c.code, c.area, c.geometry, c.properties, c.properties->'metadata'->>'name' as name
 	FROM production_units c
 	INNER JOIN tree t
 		ON c.parent_id = t.id
 	WHERE c.archived_at IS NULL
 )
-SELECT id, parent_id, type, status, code, area, ST_AsGeoJSON(geometry), properties
+SELECT id, parent_id, type, status, code, area, ST_AsGeoJSON(geometry), properties, properties->'metadata'->>'name' as name
 FROM tree
 ORDER BY code
 `
@@ -129,6 +131,7 @@ ORDER BY code
 		Area       float64
 		Geometry   *vo.Geometry
 		Properties map[string]any
+		Name       string
 	}
 
 	var nodes []rawNode
@@ -147,6 +150,7 @@ ORDER BY code
 			&item.Area,
 			&geometryRaw,
 			&propertiesRaw,
+			&item.Name,
 		); err != nil {
 			return nil, err
 		}
@@ -211,9 +215,10 @@ ORDER BY code
 			Type:       n.Type,
 			Status:     n.Status,
 			Code:       n.Code,
-			Area:       n.Area,
+			Area:       pu.AreaInput{Value: n.Area, Unit: "HECTARE"},
 			Geometry:   n.Geometry,
 			Properties: n.Properties,
+			Name:       n.Name,
 			Children:   make([]*productionunit.DTO, 0),
 		}
 
@@ -235,6 +240,7 @@ func scanDTO(row scanner) (*productionunit.DTO, error) {
 
 	var result productionunit.DTO
 	var geometryRaw *string
+	var area float64
 	var propertiesRaw []byte
 
 	err := row.Scan(
@@ -243,13 +249,16 @@ func scanDTO(row scanner) (*productionunit.DTO, error) {
 		&result.Type,
 		&result.Status,
 		&result.Code,
-		&result.Area,
+		&area,
 		&geometryRaw,
 		&propertiesRaw,
+		&result.Name,
 	)
 	if err != nil {
 		return nil, err
 	}
+
+	result.Area = pu.AreaInput{Value: area, Unit: "HECTARE"}
 
 	if geometryRaw != nil {
 		geom, err := vo.GeometryFromGeoJSON([]byte(*geometryRaw))
@@ -266,6 +275,5 @@ func scanDTO(row scanner) (*productionunit.DTO, error) {
 		}
 		result.Properties = props
 	}
-
 	return &result, nil
 }

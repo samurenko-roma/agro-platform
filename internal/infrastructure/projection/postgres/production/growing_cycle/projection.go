@@ -17,7 +17,7 @@ func New(db uow.DB) growingcycle.Projection {
 	return &projection{db: db}
 }
 
-func (p *projection) List(ctx context.Context, filter growingcycle.FilterCycle) ([]*growingcycle.DTO, error) {
+func (p *projection) List(ctx context.Context, filter growingcycle.FilterCycle) ([]*growingcycle.ListItem, error) {
 
 	sql := `
 SELECT
@@ -42,12 +42,12 @@ ORDER BY crop.name DESC;
 	}
 	defer rows.Close()
 
-	result := make([]*growingcycle.DTO, 0)
+	result := make([]*growingcycle.ListItem, 0)
 	cropIDs := make([]vo.ID, 0)
-	index := make(map[vo.ID]*growingcycle.DTO)
+	index := make(map[vo.ID]*growingcycle.ListItem)
 
 	for rows.Next() {
-		item := &growingcycle.DTO{}
+		item := &growingcycle.ListItem{}
 		var cropId vo.ID
 		if err := rows.Scan(
 			&cropId,
@@ -195,8 +195,8 @@ type scanner interface {
 	Scan(dest ...any) error
 }
 
-func scanDTO(row scanner) (*growingcycle.DTO, error) {
-	var item growingcycle.DTO
+func scanDTO(row scanner) (*growingcycle.ListItem, error) {
+	var item growingcycle.ListItem
 
 	if err := row.Scan(
 		&item.CropName,

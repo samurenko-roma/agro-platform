@@ -36,6 +36,6 @@ func (h *handler) Ask(ctx context.Context, payload any) (any, error) {
 	if !ok {
 		return nil, queries.ErrInvalidQueryType
 	}
-
-	return h.units.Get(ctx, vo.ID(q.Id))
+	orgId, ok := ctx.Value("organization_id").(string)
+	return h.units.Get(ctx, vo.ID(q.Id), vo.ID(orgId))
 }

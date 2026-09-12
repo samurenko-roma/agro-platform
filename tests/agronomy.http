@@ -11,26 +11,21 @@ Content-Type: application/json
 
 ###
 
-POST http://localhost:8080/api/queries/
+POST http://{{host}}/api/queries/agronomy.get_crop
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "query": "agronomy.get_crop",
-  "data": {}
+    "id": "ea6c501f-51a6-4ef9-b803-759875a4f84a"
 }
 
 ###
 
-POST http://{{host}}/api/queries/
+POST http://{{host}}/api/queries/agronomy.list_crops
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "query": "agronomy.list_crops",
-  "data": {
-    "categories": ["овощные", "клубнеплоды"]
-  }
 }
 
 ###

@@ -85,9 +85,6 @@ func New(
 // Площадь = width * length (м²).
 func (obj *ProductionUnit) AddDimensions(dim *Dimensions) {
 	obj.Properties.Dimensions = dim
-	if dim.Width != nil && dim.Length != nil {
-		obj.Area = *dim.Width * *dim.Length
-	}
 	obj.UpdatedAt = time.Now()
 }
 
