@@ -4,7 +4,6 @@ import (
 	"context"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
-	"github.com/samurenkoroma/agro-platform/internal/application/queries/account/dto"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	account "github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
@@ -22,14 +21,14 @@ type RegisterRequest struct {
 	FirstName        string  `json:"first_name"`
 	LastName         string  `json:"last_name"`
 	Phone            string  `json:"phone"`
-	OrganizationName *string `json:"organization_name,omitempty"`
+	OrganizationName *string `json:"company,omitempty"`
 }
 
 // RegisterResponse ответ на регистрацию
 type RegisterResponse struct {
-	TokenPair    *jwt.TokenPair           `json:"tokenPair"`
-	User         User                     `json:"user"`
-	Organization dto.UserOrganizationInfo `json:"organization"`
+	TokenPair    *jwt.TokenPair `json:"tokenPair"`
+	User         User           `json:"user"`
+	CurrentOrgId string         `json:"currentOrgId,omitempty"`
 }
 
 // Register godoc
@@ -122,12 +121,8 @@ func (h *AuthHandler) Register(ctx context.Context, payload any) (any, error) {
 				Email: newUser.Email,
 				Role:  newUser.Role.String(),
 			},
-			Organization: dto.UserOrganizationInfo{
-				OrganizationID:   newOrg.ID,
-				OrganizationName: newOrg.Name,
-				Role:             string(membership.Role),
-				RoleName:         membership.GetRoleName(),
-			}}, nil
+			CurrentOrgId: newOrg.ID,
+		}, nil
 	})
 
 }

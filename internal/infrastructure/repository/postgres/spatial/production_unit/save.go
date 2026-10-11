@@ -15,8 +15,8 @@ func (r *productionUnitRepository) Save(ctx context.Context, unit *pu.Production
 	}
 
 	var geomArg any
-	if unit.Geometry.Type != "" {
-		geoJSON, err := unit.Geometry.ToGeoJSON()
+	if !unit.Geometry.IsZero() {
+		geoJSON, err := json.Marshal(unit.Geometry)
 		if err != nil {
 			return fmt.Errorf("failed to marshal geometry: %w", err)
 		}

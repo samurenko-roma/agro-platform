@@ -49,7 +49,7 @@ func (r *productionUnitRepository) GetByID(ctx context.Context, id vo.ID, orgId 
 	}
 
 	if geometryRaw != nil {
-		geom, err := vo.GeometryFromGeoJSON([]byte(*geometryRaw))
+		geom, err := vo.GeometryFromJSON([]byte(*geometryRaw))
 		if err != nil {
 			return nil, err
 		}

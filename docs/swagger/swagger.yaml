@@ -376,6 +376,8 @@ definitions:
     - Sotka
   productionunit.Children:
     properties:
+      area:
+        $ref: '#/definitions/productionunit.AreaInput'
       dimensions:
         $ref: '#/definitions/productionunit.Dimensions'
       name:
@@ -417,7 +419,13 @@ definitions:
       dimensions:
         $ref: '#/definitions/productionunit.Dimensions'
       geometry:
-        $ref: '#/definitions/valueobject.Geometry'
+        allOf:
+        - $ref: '#/definitions/valueobject.Geometry'
+        description: |-
+          Geometry — контур узла в виде стандартного GeoJSON geometry-объекта
+          (Point/Polygon/MultiPolygon/...). Необязателен: по факту нужен
+          только для типа FIELD, откуда вычисляется площадь. Пример:
+          {"type":"Polygon","coordinates":[[[lon,lat],...]]}
       name:
         type: string
       parentId:
@@ -441,6 +449,8 @@ definitions:
       geometry:
         $ref: '#/definitions/valueobject.Geometry'
       id:
+        type: string
+      name:
         type: string
       parentId:
         type: string
@@ -600,50 +610,29 @@ definitions:
     - startDate
     - status
     type: object
-  valueobject.Coordinates:
-    properties:
-      x:
-        type: number
-      "y":
-        type: number
-      z:
-        type: number
-    type: object
-  valueobject.Dimension:
-    properties:
-      height:
-        type: number
-      length:
-        type: number
-      width:
-        type: number
-    type: object
   valueobject.Geometry:
     properties:
-      dimension:
-        $ref: '#/definitions/valueobject.Dimension'
-      polygon:
+      coordinates:
         items:
-          items:
-            format: float64
-            type: number
-          type: array
+          type: integer
         type: array
-      position:
-        $ref: '#/definitions/valueobject.Coordinates'
       type:
         $ref: '#/definitions/valueobject.GeometryType'
     type: object
   valueobject.GeometryType:
     enum:
-    - RECT
-    - POLYGON
-    - POINT
+    - Point
+    - MultiPoint
+    - LineString
+    - Polygon
+    - MultiPolygon
     type: string
     x-enum-varnames:
-    - Rect
-    - Polygon
-    - Point
+    - GeometryPoint
+    - GeometryMultiPoint
+    - GeometryLineString
+    - GeometryPolygon
+    - GeometryMultiPolygon
   valueobject.Maturity:
     properties:
       daysToHarvest:
@@ -1262,29 +1251,6 @@ paths:
       security:
       - BearerAuth: []
       summary: Получить узел вместе с поддеревом
-      tags:
-      - spatial
-  /api/queries/spatial.get_production_unit_children:
-    post:
-      consumes:
-      - application/json
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  items:
-                    $ref: '#/definitions/productionunit.DTO'
-                  type: array
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Список детских узлов
       tags:
       - spatial
   /api/queries/spatial.list_production_units:

@@ -88,11 +88,31 @@ func (obj *ProductionUnit) AddDimensions(dim *Dimensions) {
 	obj.UpdatedAt = time.Now()
 }
 
-// SetGeometry задаёт геопривязку контура узла (актуально для полевых типов:
-// FIELD, PLOT, BLOCK, BED — контур на карте фермы).
-func (obj *ProductionUnit) SetGeometry(geometry vo.Geometry) {
+// SetGeometry задаёт геопривязку контура узла в виде стандартного GeoJSON
+// (актуально для полевых типов: FIELD, PLOT, BLOCK, BED — контур на карте
+// фермы; на практике сейчас нужен только для FIELD, но поле остаётся
+// применимым к любому типу узла).
+//
+// Если geometry — Polygon/MultiPolygon (т.е. у неё в принципе есть
+// площадь), она пересчитывается автоматически из координат. Для Point/
+// LineString площадь не трогается — вызывающий код может задать её через
+// SetArea отдельно.
+func (obj *ProductionUnit) SetGeometry(geometry vo.Geometry) error {
+	if err := geometry.Validate(); err != nil {
+		return err
+	}
+
+	area, ok, err := geometry.Area()
+	if err != nil {
+		return err
+	}
+
 	obj.Geometry = geometry
+	if ok {
+		obj.Area = area
+	}
 	obj.UpdatedAt = time.Now()
+	return nil
 }
 
 func (obj *ProductionUnit) Occupy() {

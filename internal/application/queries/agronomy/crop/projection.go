@@ -3,6 +3,7 @@ package crop
 import (
 	"context"
 
+	"github.com/samurenkoroma/agro-platform/internal/domain/agronomy/aggregate/crop"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
@@ -12,20 +13,28 @@ type ListFilter struct {
 	Archived *bool
 }
 
+type Variety struct {
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	DaysToHarvest int    `json:"daysToHarvest"`
+}
+
 type Detail struct {
-	ID       vo.ID       `json:"id"`
-	Name     string      `json:"name"`
-	Category string      `json:"category"`
-	Family   string      `json:"family"`
-	Agronomy string      `json:"agronomy"`
-	Metadata vo.Metadata `json:"metadata"`
+	ID        vo.ID                `json:"id"`
+	Name      string               `json:"name"`
+	Category  string               `json:"category"`
+	Family    string               `json:"family"`
+	Agronomy  crop.AgronomyProfile `json:"agronomy"`
+	Metadata  vo.Metadata          `json:"metadata"`
+	Varieties []Variety            `json:"varieties"`
 }
 type ListItem struct {
-	ID       vo.ID   `json:"id"`
-	Name     string  `json:"name"`
-	Category string  `json:"category"`
-	Family   string  `json:"family"`
-	ImageUrl *string `json:"imageUrl"`
+	ID             vo.ID   `json:"id"`
+	Name           string  `json:"name"`
+	Category       string  `json:"category"`
+	Family         string  `json:"family"`
+	ImageUrl       *string `json:"imageUrl"`
+	VarietiesCount uint    `json:"varietiesCount"`
 }
 
 type Projection interface {

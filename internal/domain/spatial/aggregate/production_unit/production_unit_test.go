@@ -87,6 +87,47 @@ func TestAddDimensions_WithoutWidthOrLength_AreaUnchanged(t *testing.T) {
 	}
 }
 
+// --- SetGeometry ---
+
+func TestSetGeometry_Polygon_ComputesAreaFromGeoJSON(t *testing.T) {
+	unit := newUnit(t)
+	geom := vo.Geometry{
+		Type:        vo.GeometryPolygon,
+		Coordinates: []byte(`[[[0,0],[0,0.001],[0.001,0.001],[0.001,0],[0,0]]]`),
+	}
+	if err := unit.SetGeometry(geom); err != nil {
+		t.Fatalf("SetGeometry: %v", err)
+	}
+	if unit.Geometry.Type != vo.GeometryPolygon {
+		t.Errorf("geometry type: got %s, want Polygon", unit.Geometry.Type)
+	}
+	want := 12392.0
+	if diff := unit.Area - want; diff > 50 || diff < -50 {
+		t.Errorf("area: got %v, want ~%v (вычисляется из geojson polygon)", unit.Area, want)
+	}
+}
+
+func TestSetGeometry_Point_DoesNotChangeArea(t *testing.T) {
+	unit := newUnit(t)
+	geom := vo.Geometry{Type: vo.GeometryPoint, Coordinates: []byte(`[30.5,46.9]`)}
+	if err := unit.SetGeometry(geom); err != nil {
+		t.Fatalf("SetGeometry: %v", err)
+	}
+	if unit.Area != 0 {
+		t.Errorf("area should stay untouched for POINT geometry, got %v", unit.Area)
+	}
+	if unit.Geometry.Type != vo.GeometryPoint {
+		t.Errorf("geometry type: got %s, want Point", unit.Geometry.Type)
+	}
+}
+
+func TestSetGeometry_InvalidGeometry_ReturnsError(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.SetGeometry(vo.Geometry{}); err == nil {
+		t.Error("expected error for empty/invalid geometry")
+	}
+}
+
 // --- SetArea ---
 
 func TestSetArea_OverridesDimensionsArea(t *testing.T) {

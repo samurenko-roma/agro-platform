@@ -77,10 +77,16 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			unit.AddDimensions(cmd.Dimensions)
 		}
 		if cmd.Geometry != nil {
-			unit.SetGeometry(*cmd.Geometry)
+			// Geometry — стандартный GeoJSON (см. vo.Geometry), обязателен по
+			// сути только для FIELD (нужен контур на карте фермы), но
+			// принимается для любого типа. Площадь для Polygon/MultiPolygon
+			// вычисляется из geometry прямо здесь, в домене.
+			if err := unit.SetGeometry(*cmd.Geometry); err != nil {
+				return nil, err
+			}
 		}
 		if cmd.Area != nil {
-			m2, err := cmd.Area.Unit.ToHectares(cmd.Area.Value)
+			m2, err := cmd.Area.Unit.ToSquareMeters(cmd.Area.Value)
 			if err != nil {
 				return nil, err
 			}
@@ -105,7 +111,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 					ch.AddDimensions(child.Dimensions)
 				}
 				if child.Area != nil {
-					m2, err := child.Area.Unit.ToHectares(child.Area.Value)
+					m2, err := child.Area.Unit.ToSquareMeters(child.Area.Value)
 					if err != nil {
 						return nil, err
 					}

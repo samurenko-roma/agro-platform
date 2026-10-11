@@ -66,30 +66,6 @@ ORDER BY code`
 	return result, nil
 }
 
-func (p *projection) Children(ctx context.Context, parentID vo.ID) ([]*productionunit.DTO, error) {
-	sql := `SELECT id,parent_id,type,status,code,area,ST_AsGeoJSON(geometry),properties,properties->'metadata'->>'name' as name
-FROM production_units
-WHERE parent_id = $1 AND archived_at IS NULL
-ORDER BY code`
-
-	rows, err := p.db.Query(ctx, sql, parentID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	result := make([]*productionunit.DTO, 0)
-	for rows.Next() {
-		dto, err := scanDTO(rows)
-		if err != nil {
-			return nil, err
-		}
-		dto.Children = make([]*productionunit.DTO, 0)
-		result = append(result, dto)
-	}
-	return result, nil
-}
-
 func (p *projection) Tree(ctx context.Context, rootID *vo.ID) (*productionunit.DTO, error) {
 
 	sql := `
@@ -156,7 +132,7 @@ ORDER BY code
 		}
 
 		if geometryRaw != nil {
-			geom, err := vo.GeometryFromGeoJSON([]byte(*geometryRaw))
+			geom, err := vo.GeometryFromJSON([]byte(*geometryRaw))
 			if err != nil {
 				return nil, err
 			}
@@ -261,7 +237,7 @@ func scanDTO(row scanner) (*productionunit.DTO, error) {
 	result.Area = pu.AreaInput{Value: area, Unit: "HECTARE"}
 
 	if geometryRaw != nil {
-		geom, err := vo.GeometryFromGeoJSON([]byte(*geometryRaw))
+		geom, err := vo.GeometryFromJSON([]byte(*geometryRaw))
 		if err != nil {
 			return nil, err
 		}

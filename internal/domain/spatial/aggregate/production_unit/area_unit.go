@@ -26,6 +26,19 @@ func (u AreaUnit) ToHectares(value float64) (float64, error) {
 	}
 }
 
+func (u AreaUnit) ToSquareMeters(value float64) (float64, error) {
+	switch u {
+	case SquareMeters, "":
+		return value, nil
+	case Hectares:
+		return value * 10000, nil
+	case Sotka:
+		return value * 100, nil
+	default:
+		return 0, fmt.Errorf("production unit: unknown area unit %q", u)
+	}
+}
+
 // AreaInput — площадь, заданная пользователем вручную при создании узла.
 type AreaInput struct {
 	Value float64  `json:"value" validate:"required,gt=0"`

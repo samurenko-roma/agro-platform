@@ -2,102 +2,221 @@ package valueobject_test
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
-func TestGeometry_Point_RoundTrip(t *testing.T) {
-	g := vo.Geometry{Type: vo.Point, Position: &vo.Coordinates{X: 30.5, Y: 46.9}}
+func almostEqual(a, b, tolerance float64) bool {
+	return math.Abs(a-b) <= tolerance
+}
 
-	raw, err := g.ToGeoJSON()
+func TestGeometryFromJSON_Point_ParsesStandardGeoJSON(t *testing.T) {
+	raw := []byte(`{"type":"Point","coordinates":[30.5,46.9]}`)
+
+	g, err := vo.GeometryFromJSON(raw)
 	if err != nil {
-		t.Fatalf("ToGeoJSON: %v", err)
+		t.Fatalf("GeometryFromJSON: %v", err)
+	}
+	if g.Type != vo.GeometryPoint {
+		t.Errorf("type: got %s, want Point", g.Type)
 	}
 
-	back, err := vo.GeometryFromGeoJSON(raw)
-	if err != nil {
-		t.Fatalf("GeometryFromGeoJSON: %v", err)
+	var coords []float64
+	if err := json.Unmarshal(g.Coordinates, &coords); err != nil {
+		t.Fatalf("unmarshal coordinates: %v", err)
 	}
-	if back.Type != vo.Point {
-		t.Errorf("type: got %s, want POINT", back.Type)
-	}
-	if back.Position == nil || back.Position.X != 30.5 || back.Position.Y != 46.9 {
-		t.Errorf("position mismatch: %+v", back.Position)
+	if len(coords) != 2 || coords[0] != 30.5 || coords[1] != 46.9 {
+		t.Errorf("coordinates mismatch: %v", coords)
 	}
 }
 
-func TestGeometry_Rect_BecomesClosedPolygon(t *testing.T) {
+func TestGeometry_RoundTripsThroughJSONUnchanged(t *testing.T) {
+	raw := []byte(`{"type":"Polygon","coordinates":[[[0,0],[0,1],[1,1],[1,0],[0,0]]]}`)
+
+	g, err := vo.GeometryFromJSON(raw)
+	if err != nil {
+		t.Fatalf("GeometryFromJSON: %v", err)
+	}
+
+	out, err := json.Marshal(g)
+	if err != nil {
+		t.Fatalf("Marshal: %v", err)
+	}
+
+	var want, got map[string]any
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want["type"] != got["type"] {
+		t.Errorf("type mismatch after round-trip: %v vs %v", want["type"], got["type"])
+	}
+}
+
+func TestGeometryFromJSON_UnsupportedType_ReturnsError(t *testing.T) {
+	raw := []byte(`{"type":"Feature","coordinates":[[0,0],[1,1]]}`)
+	if _, err := vo.GeometryFromJSON(raw); err == nil {
+		t.Error("expected error for unsupported geojson type")
+	}
+}
+
+func TestGeometryFromJSON_MissingType_ReturnsError(t *testing.T) {
+	raw := []byte(`{"coordinates":[[0,0],[1,1]]}`)
+	if _, err := vo.GeometryFromJSON(raw); err == nil {
+		t.Error("expected error for missing type")
+	}
+}
+
+func TestGeometryFromJSON_MissingCoordinates_ReturnsError(t *testing.T) {
+	raw := []byte(`{"type":"Polygon"}`)
+	if _, err := vo.GeometryFromJSON(raw); err == nil {
+		t.Error("expected error for missing coordinates")
+	}
+}
+
+func TestGeometryFromJSON_InvalidJSON_ReturnsError(t *testing.T) {
+	if _, err := vo.GeometryFromJSON([]byte(`not json`)); err == nil {
+		t.Error("expected error for invalid json")
+	}
+}
+
+func TestGeometry_IsZero(t *testing.T) {
+	if !(vo.Geometry{}).IsZero() {
+		t.Error("zero-value geometry should be IsZero()")
+	}
+	g := vo.Geometry{Type: vo.GeometryPoint, Coordinates: []byte(`[0,0]`)}
+	if g.IsZero() {
+		t.Error("populated geometry should not be IsZero()")
+	}
+}
+
+// --- Area ---
+
+func TestGeometry_Area_Point_NotApplicable(t *testing.T) {
+	g := vo.Geometry{Type: vo.GeometryPoint, Coordinates: []byte(`[30.5,46.9]`)}
+	area, ok, err := g.Area()
+	if err != nil {
+		t.Fatalf("Area: %v", err)
+	}
+	if ok {
+		t.Error("expected ok=false: POINT has no area")
+	}
+	if area != 0 {
+		t.Errorf("expected area 0 for POINT, got %v", area)
+	}
+}
+
+func TestGeometry_Area_LineString_NotApplicable(t *testing.T) {
+	g := vo.Geometry{Type: vo.GeometryLineString, Coordinates: []byte(`[[0,0],[1,1]]`)}
+	_, ok, err := g.Area()
+	if err != nil {
+		t.Fatalf("Area: %v", err)
+	}
+	if ok {
+		t.Error("expected ok=false: LineString has no area")
+	}
+}
+
+func TestGeometry_Area_Polygon_ComputesSquareMeters(t *testing.T) {
+	// Небольшой квадрат ~111м x 111м на экваторе (0.001° по каждой стороне).
 	g := vo.Geometry{
-		Type:      vo.Rect,
-		Position:  &vo.Coordinates{X: 0, Y: 0},
-		Dimension: &vo.Dimension{Width: 10, Length: 5},
+		Type:        vo.GeometryPolygon,
+		Coordinates: []byte(`[[[0,0],[0,0.001],[0.001,0.001],[0.001,0],[0,0]]]`),
 	}
-
-	raw, err := g.ToGeoJSON()
+	area, ok, err := g.Area()
 	if err != nil {
-		t.Fatalf("ToGeoJSON: %v", err)
+		t.Fatalf("Area: %v", err)
 	}
-
-	var parsed map[string]any
-	json.Unmarshal(raw, &parsed)
-	if parsed["type"] != "Polygon" {
-		t.Errorf("geoJSON type: got %v, want Polygon", parsed["type"])
+	if !ok {
+		t.Fatal("expected ok=true for Polygon")
 	}
-
-	back, err := vo.GeometryFromGeoJSON(raw)
-	if err != nil {
-		t.Fatalf("GeometryFromGeoJSON: %v", err)
-	}
-	if back.Type != vo.Polygon {
-		t.Errorf("type after round-trip: got %s, want POLYGON (RECT нормализуется в POLYGON)", back.Type)
-	}
-	if len(back.Polygon) != 5 {
-		t.Errorf("expected closed ring with 5 points (4 угла + повтор первой), got %d", len(back.Polygon))
-	}
-	first, last := back.Polygon[0], back.Polygon[len(back.Polygon)-1]
-	if first[0] != last[0] || first[1] != last[1] {
-		t.Error("ring should be closed (first point == last point)")
+	want := 12392.0
+	if !almostEqual(area, want, 50) {
+		t.Errorf("area: got %v, want ~%v", area, want)
 	}
 }
 
-func TestGeometry_Polygon_AutoClosesRing(t *testing.T) {
+func TestGeometry_Area_Polygon_DoesNotRequireClosedRing(t *testing.T) {
+	closed := vo.Geometry{Type: vo.GeometryPolygon, Coordinates: []byte(`[[[0,0],[0,0.001],[0.001,0.001],[0.001,0],[0,0]]]`)}
+	unclosed := vo.Geometry{Type: vo.GeometryPolygon, Coordinates: []byte(`[[[0,0],[0,0.001],[0.001,0.001],[0.001,0]]]`)}
+
+	closedArea, _, err := closed.Area()
+	if err != nil {
+		t.Fatalf("Area (closed): %v", err)
+	}
+	unclosedArea, _, err := unclosed.Area()
+	if err != nil {
+		t.Fatalf("Area (unclosed): %v", err)
+	}
+	if !almostEqual(closedArea, unclosedArea, 0.01) {
+		t.Errorf("expected same area regardless of explicit ring closure: %v vs %v", closedArea, unclosedArea)
+	}
+}
+
+func TestGeometry_Area_Polygon_SubtractsHoles(t *testing.T) {
+	outerOnly := vo.Geometry{
+		Type:        vo.GeometryPolygon,
+		Coordinates: []byte(`[[[0,0],[0,0.002],[0.002,0.002],[0.002,0],[0,0]]]`),
+	}
+	withHole := vo.Geometry{
+		Type: vo.GeometryPolygon,
+		Coordinates: []byte(`[
+			[[0,0],[0,0.002],[0.002,0.002],[0.002,0],[0,0]],
+			[[0.0005,0.0005],[0.0005,0.0015],[0.0015,0.0015],[0.0015,0.0005],[0.0005,0.0005]]
+		]`),
+	}
+
+	outerArea, _, err := outerOnly.Area()
+	if err != nil {
+		t.Fatalf("Area (outer): %v", err)
+	}
+	holeArea, ok, err := withHole.Area()
+	if err != nil {
+		t.Fatalf("Area (with hole): %v", err)
+	}
+	if !ok {
+		t.Fatal("expected ok=true")
+	}
+	if holeArea >= outerArea {
+		t.Errorf("area with hole (%v) should be smaller than without (%v)", holeArea, outerArea)
+	}
+}
+
+func TestGeometry_Area_Polygon_TooFewPointsInRing_ReturnsError(t *testing.T) {
+	g := vo.Geometry{Type: vo.GeometryPolygon, Coordinates: []byte(`[[[0,0],[1,1]]]`)}
+	if _, _, err := g.Area(); err == nil {
+		t.Error("expected error for ring with fewer than 3 points")
+	}
+}
+
+func TestGeometry_Area_Polygon_NoRings_ReturnsError(t *testing.T) {
+	g := vo.Geometry{Type: vo.GeometryPolygon, Coordinates: []byte(`[]`)}
+	if _, _, err := g.Area(); err == nil {
+		t.Error("expected error for polygon without rings")
+	}
+}
+
+func TestGeometry_Area_MultiPolygon_SumsParts(t *testing.T) {
 	g := vo.Geometry{
-		Type:    vo.Polygon,
-		Polygon: [][]float64{{0, 0}, {10, 0}, {10, 10}, {0, 10}}, // не замкнут
+		Type: vo.GeometryMultiPolygon,
+		Coordinates: []byte(`[
+			[[[0,0],[0,0.001],[0.001,0.001],[0.001,0],[0,0]]],
+			[[[10,10],[10,10.001],[10.001,10.001],[10.001,10],[10,10]]]
+		]`),
 	}
-
-	raw, err := g.ToGeoJSON()
+	area, ok, err := g.Area()
 	if err != nil {
-		t.Fatalf("ToGeoJSON: %v", err)
+		t.Fatalf("Area: %v", err)
 	}
-
-	back, err := vo.GeometryFromGeoJSON(raw)
-	if err != nil {
-		t.Fatalf("GeometryFromGeoJSON: %v", err)
+	if !ok {
+		t.Fatal("expected ok=true for MultiPolygon")
 	}
-	if len(back.Polygon) != 5 {
-		t.Errorf("expected ring auto-closed to 5 points, got %d", len(back.Polygon))
-	}
-}
-
-func TestGeometry_Polygon_TooFewPoints_ReturnsError(t *testing.T) {
-	g := vo.Geometry{Type: vo.Polygon, Polygon: [][]float64{{0, 0}, {1, 1}}}
-	if _, err := g.ToGeoJSON(); err == nil {
-		t.Error("expected error for polygon with fewer than 3 points")
-	}
-}
-
-func TestGeometry_Point_WithoutPosition_ReturnsError(t *testing.T) {
-	g := vo.Geometry{Type: vo.Point}
-	if _, err := g.ToGeoJSON(); err == nil {
-		t.Error("expected error for POINT without position")
-	}
-}
-
-func TestGeometryFromGeoJSON_UnsupportedType_ReturnsError(t *testing.T) {
-	raw := []byte(`{"type":"LineString","coordinates":[[0,0],[1,1]]}`)
-	if _, err := vo.GeometryFromGeoJSON(raw); err == nil {
-		t.Error("expected error for unsupported GeoJSON type")
+	want := 24595.0
+	if !almostEqual(area, want, 50) {
+		t.Errorf("area: got %v, want ~%v", area, want)
 	}
 }

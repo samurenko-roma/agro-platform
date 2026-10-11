@@ -899,48 +899,6 @@
                 }
             }
         },
-        "/api/queries/spatial.get_production_unit_children": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "spatial"
-                ],
-                "summary": "Список детских узлов",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/definitions/productionunit.DTO"
-                                            }
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        },
         "/api/queries/spatial.list_production_units": {
             "post": {
                 "security": [
@@ -1741,6 +1699,9 @@
         "productionunit.Children": {
             "type": "object",
             "properties": {
+                "area": {
+                    "$ref": "#/definitions/productionunit.AreaInput"
+                },
                 "dimensions": {
                     "$ref": "#/definitions/productionunit.Dimensions"
                 },
@@ -1801,7 +1762,12 @@
                     "$ref": "#/definitions/productionunit.Dimensions"
                 },
                 "geometry": {
-                    "$ref": "#/definitions/valueobject.Geometry"
+                    "description": "Geometry — контур узла в виде стандартного GeoJSON geometry-объекта\n(Point/Polygon/MultiPolygon/...). Необязателен: по факту нужен\nтолько для типа FIELD, откуда вычисляется площадь. Пример:\n{\"type\":\"Polygon\",\"coordinates\":[[[lon,lat],...]]}",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/valueobject.Geometry"
+                        }
+                    ]
                 },
                 "name": {
                     "type": "string"
@@ -1833,6 +1799,9 @@
                     "$ref": "#/definitions/valueobject.Geometry"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 },
                 "parentId": {
@@ -2057,52 +2026,14 @@
                 }
             }
         },
-        "valueobject.Coordinates": {
-            "type": "object",
-            "properties": {
-                "x": {
-                    "type": "number"
-                },
-                "y": {
-                    "type": "number"
-                },
-                "z": {
-                    "type": "number"
-                }
-            }
-        },
-        "valueobject.Dimension": {
-            "type": "object",
-            "properties": {
-                "height": {
-                    "type": "number"
-                },
-                "length": {
-                    "type": "number"
-                },
-                "width": {
-                    "type": "number"
-                }
-            }
-        },
         "valueobject.Geometry": {
             "type": "object",
             "properties": {
-                "dimension": {
-                    "$ref": "#/definitions/valueobject.Dimension"
-                },
-                "polygon": {
+                "coordinates": {
                     "type": "array",
                     "items": {
-                        "type": "array",
-                        "items": {
-                            "type": "number",
-                            "format": "float64"
-                        }
+                        "type": "integer"
                     }
-                },
-                "position": {
-                    "$ref": "#/definitions/valueobject.Coordinates"
                 },
                 "type": {
                     "$ref": "#/definitions/valueobject.GeometryType"
@@ -2112,14 +2043,18 @@
         "valueobject.GeometryType": {
             "type": "string",
             "enum": [
-                "RECT",
-                "POLYGON",
-                "POINT"
+                "Point",
+                "MultiPoint",
+                "LineString",
+                "Polygon",
+                "MultiPolygon"
             ],
             "x-enum-varnames": [
-                "Rect",
-                "Polygon",
-                "Point"
+                "GeometryPoint",
+                "GeometryMultiPoint",
+                "GeometryLineString",
+                "GeometryPolygon",
+                "GeometryMultiPolygon"
             ]
         },
         "valueobject.Maturity": {

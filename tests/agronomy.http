@@ -16,7 +16,7 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "id": "ea6c501f-51a6-4ef9-b803-759875a4f84a"
+    "id": "c61edfcc-88f1-479d-a351-13673ea3c264"
 }
 
 ###
