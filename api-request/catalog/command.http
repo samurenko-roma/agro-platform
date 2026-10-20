@@ -1,0 +1,59 @@
+### CULTIVATYED ITEM
+POST http://{{host}}/api/commands/catalog.create_item
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "kind": "PLANT",
+  "category": "VEGETABLE",
+  "family": "Паслёновые",
+  "name": "Баклажан"
+}
+
+####
+#POST http://{{host}}/api/commands/catalog.update_item_profile
+#Content-Type: application/json
+#Authorization: Bearer {{token}}
+#
+#{
+#  "name": "shalasawdadawdawdh",
+#  "category": "awdawdawdaw"
+#}
+#
+####
+#POST http://localhost:8080/api/commands/catalog.archive_item
+#Content-Type: application/json
+#Authorization: Bearer {{token}}
+#
+#{
+#  "name": "shalasawdadawdawdh",
+#  "category": "awdawdawdaw"
+#}
+
+### Cultivated variant
+POST http://{{host}}/api/commands/catalog.create_variant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cultivatedItemId": "f0afe564-3435-4a5b-8b7a-8dd8e088be69",
+  "name": "Черный принц",
+  "variantType": "VARIETY",
+  "variantProfile": {
+    "Maturity": {
+      "DaysToHarvest": 25
+    }
+  }
+}
+
+###
+POST http://localhost:8080/api/commands/catalog.archive_variant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "shalasawdadawdawdh",
+  "category": "awdawdawdaw"
+}
+
+###

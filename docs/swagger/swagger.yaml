@@ -46,13 +46,13 @@ definitions:
     type: object
   auth.RegisterRequest:
     properties:
+      company:
+        type: string
       email:
         type: string
       first_name:
         type: string
       last_name:
-        type: string
-      organization_name:
         type: string
       password:
         type: string
@@ -63,8 +63,8 @@ definitions:
     type: object
   auth.RegisterResponse:
     properties:
-      organization:
-        $ref: '#/definitions/dto.UserOrganizationInfo'
+      currentOrgId:
+        type: string
       tokenPair:
         $ref: '#/definitions/jwt.TokenPair'
       user:
@@ -81,69 +81,61 @@ definitions:
       role:
         type: string
     type: object
-  crop.AgronomyProfile:
+  cultivateditem.CreateItemCommand:
     properties:
-      lightRequirement:
-        $ref: '#/definitions/crop.LightRequirement'
-      maturity:
-        $ref: '#/definitions/valueobject.Maturity'
-      phenophaseGDD:
-        items:
-          $ref: '#/definitions/crop.PhenophaseGDD'
-        type: array
-      thermalRequirements:
-        $ref: '#/definitions/crop.ThermalRequirements'
-      tolerance:
-        $ref: '#/definitions/crop.Tolerance'
-      waterRequirement:
-        $ref: '#/definitions/crop.WaterRequirement'
-    type: object
-  crop.CreateCropCommand:
-    properties:
-      agronomy:
-        $ref: '#/definitions/crop.AgronomyProfile'
       category:
         type: string
       description:
         type: string
       family:
         type: string
+      growingProfile:
+        items:
+          type: integer
+        type: array
+      kind:
+        enum:
+        - PLANT
+        - MUSHROOM
+        - ANIMAL
+        type: string
+      latinName:
+        type: string
       name:
         type: string
     required:
+    - category
+    - family
+    - kind
     - name
     type: object
-  crop.Detail:
+  cultivateditem.Detail:
     properties:
-      agronomy:
-        type: string
       category:
         type: string
       family:
         type: string
+      growingProfile:
+        description: полиморфный, отдаём как есть
+        items:
+          type: integer
+        type: array
       id:
+        type: string
+      kind:
+        type: string
+      latinName:
         type: string
       metadata:
         $ref: '#/definitions/valueobject.Metadata'
       name:
         type: string
+      variants:
+        items:
+          $ref: '#/definitions/cultivateditem.Variety'
+        type: array
     type: object
-  crop.LightRequirement:
-    properties:
-      dayLengthMin:
-        format: int32
-        type: integer
-      dayLengthOpt:
-        format: int32
-        type: integer
-      photoperiodType:
-        type: string
-      ppfdmin:
-        type: integer
-      ppfdopt:
-        type: integer
-    type: object
-  crop.ListItem:
+  cultivateditem.ListItem:
     properties:
       category:
         type: string
@@ -153,10 +145,14 @@ definitions:
         type: string
       imageUrl:
         type: string
+      kind:
+        type: string
       name:
         type: string
+      variantsCount:
+        type: integer
     type: object
-  crop.ListQuery:
+  cultivateditem.ListQuery:
     properties:
       archived:
         type: boolean
@@ -164,67 +160,109 @@ definitions:
         items:
           type: string
         type: array
+      kind:
+        type: string
       search:
         type: string
     type: object
-  crop.OneQuery:
+  cultivateditem.OneQuery:
     properties:
       id:
         type: string
     required:
     - id
     type: object
-  crop.PhenophaseGDD:
+  cultivateditem.UpdateProfileCommand:
     properties:
-      code:
-        description: '"BBCH-10"'
+      growingProfile:
+        items:
+          type: integer
+        type: array
+      id:
         type: string
-      description:
-        description: описание фазы
+    required:
+    - growingProfile
+    - id
+    type: object
+  cultivateditem.Variety:
+    properties:
+      daysToHarvest:
         type: string
-      gddrequired:
-        description: накопленное GDD для достижения
-        format: float64
-        type: number
-      isCritical:
-        description: критическая фаза?
-        type: boolean
+      id:
+        type: string
       name:
-        description: '"Первый настоящий лист"'
+        type: string
+      variantType:
         type: string
     type: object
-  crop.ThermalRequirements:
+  cultivatedvariant.CreateVariantCommand:
     properties:
-      baseTemperature:
-        format: float64
-        type: number
-      upperTemperature:
-        format: float64
-        type: number
+      breeder:
+        type: string
+      cultivatedItemId:
+        type: string
+      name:
+        type: string
+      variantProfile:
+        type: object
+      variantType:
+        enum:
+        - VARIETY
+        - BREED
+        - STRAIN
+        type: string
+    required:
+    - cultivatedItemId
+    - name
+    - variantType
     type: object
-  crop.Tolerance:
+  cultivatedvariant.Detail:
     properties:
-      humidityMax:
-        format: int32
-        type: integer
-      humidityMin:
-        format: int32
-        type: integer
-      temperatureMax:
-        format: int32
-        type: integer
-      temperatureMin:
-        format: int32
-        type: integer
+      breeder:
+        type: string
+      cultivatedItemId:
+        type: string
+      id:
+        type: string
+      metadata:
+        $ref: '#/definitions/valueobject.Metadata'
+      name:
+        type: string
+      variantProfile:
+        items:
+          type: integer
+        type: array
+      variantType:
+        type: string
     type: object
-  crop.WaterRequirement:
+  cultivatedvariant.ListItem:
     properties:
-      dailyNeedMin:
-        format: float64
-        type: number
-      dailyNeedOpt:
-        format: float64
-        type: number
+      cultivatedItemId:
+        type: string
+      daysToHarvest:
+        type: integer
+      id:
+        type: string
+      itemName:
+        type: string
+      name:
+        type: string
+      variantType:
+        type: string
+    type: object
+  cultivatedvariant.ListQuery:
+    properties:
+      cultivatedItemId:
+        type: string
+      variantType:
+        type: string
+    type: object
+  cultivatedvariant.OneQuery:
+    properties:
+      id:
+        type: string
+    required:
+    - id
     type: object
   dto.UserOrganizationInfo:
     properties:
@@ -236,34 +274,6 @@ definitions:
         type: string
       roleName:
         type: string
-    type: object
-  github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.LightRequirement:
-    properties:
-      criticalPhases:
-        items:
-          type: string
-        type: array
-      dayLengthMin:
-        type: integer
-      dayLengthOpt:
-        type: integer
-      photoperiodType:
-        type: string
-      ppfdMin:
-        type: integer
-      ppfdOpt:
-        type: integer
-    type: object
-  github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.WaterRequirement:
-    properties:
-      criticalPhases:
-        items:
-          type: string
-        type: array
-      dailyNeedMin:
-        type: integer
-      dailyNeedOpt:
-        type: integer
     type: object
   github_com_samurenkoroma_agro-platform_internal_application_queries_production_growing_cycle.AllocationDTO:
     properties:
@@ -592,24 +602,6 @@ definitions:
       success:
         type: boolean
     type: object
-  season.CreateSeasonCmd:
-    properties:
-      description:
-        type: string
-      endDate:
-        type: string
-      name:
-        type: string
-      startDate:
-        type: string
-      status:
-        type: string
-    required:
-    - endDate
-    - name
-    - startDate
-    - status
-    type: object
   valueobject.Geometry:
     properties:
       coordinates:
@@ -633,103 +625,8 @@ definitions:
     - GeometryLineString
     - GeometryPolygon
     - GeometryMultiPolygon
-  valueobject.Maturity:
-    properties:
-      daysToHarvest:
-        type: integer
-      gddtoHarvest:
-        format: float64
-        type: number
-    type: object
   valueobject.Metadata:
     additionalProperties: {}
-    type: object
-  variety.CreateVarietyCommand:
-    properties:
-      cropId:
-        type: string
-      daysToMaturity:
-        type: integer
-      name:
-        type: string
-    required:
-    - cropId
-    - daysToMaturity
-    - name
-    type: object
-  variety.Detail:
-    properties:
-      baseTemperature:
-        type: number
-      daysToMaturity:
-        type: integer
-      description:
-        type: string
-      growingTypes:
-        items:
-          type: string
-        type: array
-      id:
-        type: string
-      image:
-        type: string
-      lightRequirement:
-        $ref: '#/definitions/github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.LightRequirement'
-      maxTemperature:
-        type: number
-      name:
-        type: string
-      phenophases:
-        items:
-          $ref: '#/definitions/variety.Phenophase'
-        type: array
-      speciesKey:
-        type: string
-      speciesName:
-        type: string
-      waterRequirement:
-        $ref: '#/definitions/github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.WaterRequirement'
-      yieldPotential:
-        type: string
-    type: object
-  variety.ListItem:
-    properties:
-      cropId:
-        type: string
-      cropName:
-        type: string
-      daysToMaturity:
-        type: integer
-      id:
-        type: string
-      name:
-        type: string
-    type: object
-  variety.ListQuery:
-    properties:
-      cropId:
-        description: tomato, eggplant, cucumber
-        type: string
-    type: object
-  variety.OneQuery:
-    properties:
-      id:
-        type: string
-    required:
-    - id
-    type: object
-  variety.Phenophase:
-    properties:
-      code:
-        type: string
-      description:
-        type: string
-      gddRequired:
-        type: integer
-      isCritical:
-        type: boolean
-      name:
-        type: string
     type: object
 host: api.lab.note
 info:
@@ -808,19 +705,92 @@ paths:
       summary: Переключиться на другую организацию
       tags:
       - account
-  /api/commands/agronomy.create_crop:
+  /api/commands/catalog.create_item:
     post:
       consumes:
       - application/json
-      description: 'Создать культуру в справочнике (Crop) — биология вида: температуры,
-        GDD, водопотребление'
+      description: Создать CultivatedItem — справочную сущность (растение, гриб, животное)
       parameters:
-      - description: Название, категория, семейство, агрономический профиль
+      - description: Название, kind, категория, growingProfile
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/crop.CreateCropCommand'
+          $ref: '#/definitions/cultivateditem.CreateItemCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            $ref: '#/definitions/response.ErrResponse'
+        "409":
+          description: уже существует
+          schema:
+            $ref: '#/definitions/response.ErrResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать культуру/гриб/животное
+      tags:
+      - catalog
+  /api/commands/catalog.create_variant:
+    post:
+      consumes:
+      - application/json
+      description: Создать CultivatedVariant — подсущность культуры
+      parameters:
+      - description: ID культуры, имя, variantType, variantProfile
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/cultivatedvariant.CreateVariantCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            $ref: '#/definitions/response.ErrResponse'
+        "409":
+          description: уже существует
+          schema:
+            $ref: '#/definitions/response.ErrResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать сорт/породу/штамм
+      tags:
+      - catalog
+  /api/commands/catalog.update_item_profile:
+    post:
+      consumes:
+      - application/json
+      description: Обновить Профиль
+      parameters:
+      - description: id, growingProfile
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/cultivateditem.UpdateProfileCommand'
       produces:
       - application/json
       responses:
@@ -839,80 +809,9 @@ paths:
             $ref: '#/definitions/response.ErrResponse'
       security:
       - BearerAuth: []
-      summary: Создать культуру
+      summary: Обновить профиль
       tags:
-      - agronomy
-  /api/commands/agronomy.create_season:
-    post:
-      consumes:
-      - application/json
-      description: Создать агрономический сезон (период планирования)
-      parameters:
-      - description: Название, даты начала/конца, статус
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/season.CreateSeasonCmd'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-        "409":
-          description: VALIDATION_ERROR
-          schema:
-            $ref: '#/definitions/response.ErrResponse'
-      security:
-      - BearerAuth: []
-      summary: Создать агрономический сезон (период планирования)
-      tags:
-      - agronomy
-  /api/commands/agronomy.create_variety:
-    post:
-      consumes:
-      - application/json
-      description: Создать сорт культуры (Variety) — конкретный коммерческий сорт
-        с зрелостью/спейсингом
-      parameters:
-      - description: Название, ID культуры, дни до созревания
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/variety.CreateVarietyCommand'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/response.ErrResponse'
-        "409":
-          description: сорт с таким именем уже существует у этой культуры
-          schema:
-            $ref: '#/definitions/response.ErrResponse'
-      security:
-      - BearerAuth: []
-      summary: Создать сорт культуры
-      tags:
-      - agronomy
+      - catalog
   /api/commands/spatial.archive_production_unit:
     post:
       consumes:
@@ -1063,17 +962,17 @@ paths:
       summary: Текущий пользователь
       tags:
       - account
-  /api/queries/agronomy.get_crop:
+  /api/queries/catalog.get_item:
     post:
       consumes:
       - application/json
       parameters:
-      - description: ID культуры
+      - description: ID
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/crop.OneQuery'
+          $ref: '#/definitions/cultivateditem.OneQuery'
       produces:
       - application/json
       responses:
@@ -1084,24 +983,24 @@ paths:
             - $ref: '#/definitions/response.SuccessResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/crop.Detail'
+                  $ref: '#/definitions/cultivateditem.Detail'
               type: object
       security:
       - BearerAuth: []
       summary: Получить культуру по ID
       tags:
-      - agronomy
-  /api/queries/agronomy.get_variety:
+      - catalog
+  /api/queries/catalog.get_variant:
     post:
       consumes:
       - application/json
       parameters:
-      - description: ID сорта
+      - description: ID
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/variety.OneQuery'
+          $ref: '#/definitions/cultivatedvariant.OneQuery'
       produces:
       - application/json
       responses:
@@ -1112,24 +1011,23 @@ paths:
             - $ref: '#/definitions/response.SuccessResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/variety.Detail'
+                  $ref: '#/definitions/cultivatedvariant.Detail'
               type: object
       security:
       - BearerAuth: []
-      summary: Получить сорт по ID
+      summary: Получить сорт/породу/штамм по ID
       tags:
-      - agronomy
-  /api/queries/agronomy.list_crops:
+      - catalog
+  /api/queries/catalog.list_items:
     post:
       consumes:
       - application/json
-      description: Список культур (с фильтром по категории)
       parameters:
-      - description: Фильтр по категориям/поиску (опционально)
+      - description: Фильтр
         in: body
         name: request
         schema:
-          $ref: '#/definitions/crop.ListQuery'
+          $ref: '#/definitions/cultivateditem.ListQuery'
       produces:
       - application/json
       responses:
@@ -1141,31 +1039,15 @@ paths:
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/crop.ListItem'
+                    $ref: '#/definitions/cultivateditem.ListItem'
                   type: array
               type: object
       security:
       - BearerAuth: []
-      summary: Список культур
+      summary: Список культур/грибов/животных
       tags:
-      - agronomy
-  /api/queries/agronomy.list_seasons:
-    post:
-      consumes:
-      - application/json
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/response.SuccessResponse'
-      security:
-      - BearerAuth: []
-      summary: Список сезонов организации
-      tags:
-      - agronomy
-  /api/queries/agronomy.list_varieties:
+      - catalog
+  /api/queries/catalog.list_variants:
     post:
       consumes:
       - application/json
@@ -1175,7 +1057,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/variety.ListQuery'
+          $ref: '#/definitions/cultivatedvariant.ListQuery'
       produces:
       - application/json
       responses:
@@ -1187,14 +1069,14 @@ paths:
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/variety.ListItem'
+                    $ref: '#/definitions/cultivatedvariant.ListItem'
                   type: array
               type: object
       security:
       - BearerAuth: []
-      summary: Список сортов культуры
+      summary: Список сортов/пород/штаммов
       tags:
-      - agronomy
+      - catalog
   /api/queries/production.list_growing_cycles:
     post:
       consumes:

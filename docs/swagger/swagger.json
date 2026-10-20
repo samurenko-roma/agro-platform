@@ -122,14 +122,14 @@
                 }
             }
         },
-        "/api/commands/agronomy.create_crop": {
+        "/api/commands/catalog.create_item": {
             "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Создать культуру в справочнике (Crop) — биология вида: температуры, GDD, водопотребление",
+                "description": "Создать CultivatedItem — справочную сущность (растение, гриб, животное)",
                 "consumes": [
                     "application/json"
                 ],
@@ -137,17 +137,17 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
-                "summary": "Создать культуру",
+                "summary": "Создать культуру/гриб/животное",
                 "parameters": [
                     {
-                        "description": "Название, категория, семейство, агрономический профиль",
+                        "description": "Название, kind, категория, growingProfile",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/crop.CreateCropCommand"
+                            "$ref": "#/definitions/cultivateditem.CreateItemCommand"
                         }
                     }
                 ],
@@ -175,18 +175,24 @@
                         "schema": {
                             "$ref": "#/definitions/response.ErrResponse"
                         }
+                    },
+                    "409": {
+                        "description": "уже существует",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrResponse"
+                        }
                     }
                 }
             }
         },
-        "/api/commands/agronomy.create_season": {
+        "/api/commands/catalog.create_variant": {
             "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Создать агрономический сезон (период планирования)",
+                "description": "Создать CultivatedVariant — подсущность культуры",
                 "consumes": [
                     "application/json"
                 ],
@@ -194,17 +200,17 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
-                "summary": "Создать агрономический сезон (период планирования)",
+                "summary": "Создать сорт/породу/штамм",
                 "parameters": [
                     {
-                        "description": "Название, даты начала/конца, статус",
+                        "description": "ID культуры, имя, variantType, variantProfile",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/season.CreateSeasonCmd"
+                            "$ref": "#/definitions/cultivatedvariant.CreateVariantCommand"
                         }
                     }
                 ],
@@ -227,23 +233,29 @@
                             ]
                         }
                     },
-                    "409": {
+                    "400": {
                         "description": "VALIDATION_ERROR",
                         "schema": {
                             "$ref": "#/definitions/response.ErrResponse"
                         }
+                    },
+                    "409": {
+                        "description": "уже существует",
+                        "schema": {
+                            "$ref": "#/definitions/response.ErrResponse"
+                        }
                     }
                 }
             }
         },
-        "/api/commands/agronomy.create_variety": {
+        "/api/commands/catalog.update_item_profile": {
             "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Создать сорт культуры (Variety) — конкретный коммерческий сорт с зрелостью/спейсингом",
+                "description": "Обновить Профиль",
                 "consumes": [
                     "application/json"
                 ],
@@ -251,17 +263,17 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
-                "summary": "Создать сорт культуры",
+                "summary": "Обновить профиль",
                 "parameters": [
                     {
-                        "description": "Название, ID культуры, дни до созревания",
+                        "description": "id, growingProfile",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/variety.CreateVarietyCommand"
+                            "$ref": "#/definitions/cultivateditem.UpdateProfileCommand"
                         }
                     }
                 ],
@@ -284,14 +296,8 @@
                             ]
                         }
                     },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "сорт с таким именем уже существует у этой культуры",
+                    "400": {
+                        "description": "VALIDATION_ERROR",
                         "schema": {
                             "$ref": "#/definitions/response.ErrResponse"
                         }
@@ -563,7 +569,7 @@
                 }
             }
         },
-        "/api/queries/agronomy.get_crop": {
+        "/api/queries/catalog.get_item": {
             "post": {
                 "security": [
                     {
@@ -577,17 +583,17 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
                 "summary": "Получить культуру по ID",
                 "parameters": [
                     {
-                        "description": "ID культуры",
+                        "description": "ID",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/crop.OneQuery"
+                            "$ref": "#/definitions/cultivateditem.OneQuery"
                         }
                     }
                 ],
@@ -603,7 +609,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/crop.Detail"
+                                            "$ref": "#/definitions/cultivateditem.Detail"
                                         }
                                     }
                                 }
@@ -613,7 +619,7 @@
                 }
             }
         },
-        "/api/queries/agronomy.get_variety": {
+        "/api/queries/catalog.get_variant": {
             "post": {
                 "security": [
                     {
@@ -627,17 +633,17 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
-                "summary": "Получить сорт по ID",
+                "summary": "Получить сорт/породу/штамм по ID",
                 "parameters": [
                     {
-                        "description": "ID сорта",
+                        "description": "ID",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/variety.OneQuery"
+                            "$ref": "#/definitions/cultivatedvariant.OneQuery"
                         }
                     }
                 ],
@@ -653,7 +659,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/variety.Detail"
+                                            "$ref": "#/definitions/cultivatedvariant.Detail"
                                         }
                                     }
                                 }
@@ -663,14 +669,13 @@
                 }
             }
         },
-        "/api/queries/agronomy.list_crops": {
+        "/api/queries/catalog.list_items": {
             "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Список культур (с фильтром по категории)",
                 "consumes": [
                     "application/json"
                 ],
@@ -678,16 +683,16 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
-                "summary": "Список культур",
+                "summary": "Список культур/грибов/животных",
                 "parameters": [
                     {
-                        "description": "Фильтр по категориям/поиску (опционально)",
+                        "description": "Фильтр",
                         "name": "request",
                         "in": "body",
                         "schema": {
-                            "$ref": "#/definitions/crop.ListQuery"
+                            "$ref": "#/definitions/cultivateditem.ListQuery"
                         }
                     }
                 ],
@@ -705,7 +710,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/crop.ListItem"
+                                                "$ref": "#/definitions/cultivateditem.ListItem"
                                             }
                                         }
                                     }
@@ -716,7 +721,7 @@
                 }
             }
         },
-        "/api/queries/agronomy.list_seasons": {
+        "/api/queries/catalog.list_variants": {
             "post": {
                 "security": [
                     {
@@ -730,36 +735,9 @@
                     "application/json"
                 ],
                 "tags": [
-                    "agronomy"
+                    "catalog"
                 ],
-                "summary": "Список сезонов организации",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/response.SuccessResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/queries/agronomy.list_varieties": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "agronomy"
-                ],
-                "summary": "Список сортов культуры",
+                "summary": "Список сортов/пород/штаммов",
                 "parameters": [
                     {
                         "description": "ID культуры",
@@ -767,7 +745,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/variety.ListQuery"
+                            "$ref": "#/definitions/cultivatedvariant.ListQuery"
                         }
                     }
                 ],
@@ -785,7 +763,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/variety.ListItem"
+                                                "$ref": "#/definitions/cultivatedvariant.ListItem"
                                             }
                                         }
                                     }
@@ -1203,6 +1181,9 @@
         "auth.RegisterRequest": {
             "type": "object",
             "properties": {
+                "company": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -1210,9 +1191,6 @@
                     "type": "string"
                 },
                 "last_name": {
-                    "type": "string"
-                },
-                "organization_name": {
                     "type": "string"
                 },
                 "password": {
@@ -1229,8 +1207,8 @@
         "auth.RegisterResponse": {
             "type": "object",
             "properties": {
-                "organization": {
-                    "$ref": "#/definitions/dto.UserOrganizationInfo"
+                "currentOrgId": {
+                    "type": "string"
                 },
                 "tokenPair": {
                     "$ref": "#/definitions/jwt.TokenPair"
@@ -1257,41 +1235,15 @@
                 }
             }
         },
-        "crop.AgronomyProfile": {
-            "type": "object",
-            "properties": {
-                "lightRequirement": {
-                    "$ref": "#/definitions/crop.LightRequirement"
-                },
-                "maturity": {
-                    "$ref": "#/definitions/valueobject.Maturity"
-                },
-                "phenophaseGDD": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/crop.PhenophaseGDD"
-                    }
-                },
-                "thermalRequirements": {
-                    "$ref": "#/definitions/crop.ThermalRequirements"
-                },
-                "tolerance": {
-                    "$ref": "#/definitions/crop.Tolerance"
-                },
-                "waterRequirement": {
-                    "$ref": "#/definitions/crop.WaterRequirement"
-                }
-            }
-        },
-        "crop.CreateCropCommand": {
+        "cultivateditem.CreateItemCommand": {
             "type": "object",
             "required": [
+                "category",
+                "family",
+                "kind",
                 "name"
             ],
             "properties": {
-                "agronomy": {
-                    "$ref": "#/definitions/crop.AgronomyProfile"
-                },
                 "category": {
                     "type": "string"
                 },
@@ -1301,24 +1253,51 @@
                 "family": {
                     "type": "string"
                 },
+                "growingProfile": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "PLANT",
+                        "MUSHROOM",
+                        "ANIMAL"
+                    ]
+                },
+                "latinName": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 }
             }
         },
-        "crop.Detail": {
+        "cultivateditem.Detail": {
             "type": "object",
             "properties": {
-                "agronomy": {
-                    "type": "string"
-                },
                 "category": {
                     "type": "string"
                 },
                 "family": {
                     "type": "string"
                 },
+                "growingProfile": {
+                    "description": "полиморфный, отдаём как есть",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
                 "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "latinName": {
                     "type": "string"
                 },
                 "metadata": {
@@ -1326,32 +1305,16 @@
                 },
                 "name": {
                     "type": "string"
+                },
+                "variants": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cultivateditem.Variety"
+                    }
                 }
             }
         },
-        "crop.LightRequirement": {
-            "type": "object",
-            "properties": {
-                "dayLengthMin": {
-                    "type": "integer",
-                    "format": "int32"
-                },
-                "dayLengthOpt": {
-                    "type": "integer",
-                    "format": "int32"
-                },
-                "photoperiodType": {
-                    "type": "string"
-                },
-                "ppfdmin": {
-                    "type": "integer"
-                },
-                "ppfdopt": {
-                    "type": "integer"
-                }
-            }
-        },
-        "crop.ListItem": {
+        "cultivateditem.ListItem": {
             "type": "object",
             "properties": {
                 "category": {
@@ -1366,12 +1329,18 @@
                 "imageUrl": {
                     "type": "string"
                 },
+                "kind": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
+                },
+                "variantsCount": {
+                    "type": "integer"
                 }
             }
         },
-        "crop.ListQuery": {
+        "cultivateditem.ListQuery": {
             "type": "object",
             "properties": {
                 "archived": {
@@ -1383,12 +1352,15 @@
                         "type": "string"
                     }
                 },
+                "kind": {
+                    "type": "string"
+                },
                 "search": {
                     "type": "string"
                 }
             }
         },
-        "crop.OneQuery": {
+        "cultivateditem.OneQuery": {
             "type": "object",
             "required": [
                 "id"
@@ -1399,76 +1371,142 @@
                 }
             }
         },
-        "crop.PhenophaseGDD": {
+        "cultivateditem.UpdateProfileCommand": {
+            "type": "object",
+            "required": [
+                "growingProfile",
+                "id"
+            ],
+            "properties": {
+                "growingProfile": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "cultivateditem.Variety": {
             "type": "object",
             "properties": {
-                "code": {
-                    "description": "\"BBCH-10\"",
+                "daysToHarvest": {
                     "type": "string"
                 },
-                "description": {
-                    "description": "описание фазы",
+                "id": {
                     "type": "string"
-                },
-                "gddrequired": {
-                    "description": "накопленное GDD для достижения",
-                    "type": "number",
-                    "format": "float64"
-                },
-                "isCritical": {
-                    "description": "критическая фаза?",
-                    "type": "boolean"
                 },
                 "name": {
-                    "description": "\"Первый настоящий лист\"",
+                    "type": "string"
+                },
+                "variantType": {
                     "type": "string"
                 }
             }
         },
-        "crop.ThermalRequirements": {
+        "cultivatedvariant.CreateVariantCommand": {
             "type": "object",
+            "required": [
+                "cultivatedItemId",
+                "name",
+                "variantType"
+            ],
             "properties": {
-                "baseTemperature": {
-                    "type": "number",
-                    "format": "float64"
+                "breeder": {
+                    "type": "string"
                 },
-                "upperTemperature": {
-                    "type": "number",
-                    "format": "float64"
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "variantProfile": {
+                    "type": "object"
+                },
+                "variantType": {
+                    "type": "string",
+                    "enum": [
+                        "VARIETY",
+                        "BREED",
+                        "STRAIN"
+                    ]
                 }
             }
         },
-        "crop.Tolerance": {
+        "cultivatedvariant.Detail": {
             "type": "object",
             "properties": {
-                "humidityMax": {
-                    "type": "integer",
-                    "format": "int32"
+                "breeder": {
+                    "type": "string"
                 },
-                "humidityMin": {
-                    "type": "integer",
-                    "format": "int32"
+                "cultivatedItemId": {
+                    "type": "string"
                 },
-                "temperatureMax": {
-                    "type": "integer",
-                    "format": "int32"
+                "id": {
+                    "type": "string"
                 },
-                "temperatureMin": {
-                    "type": "integer",
-                    "format": "int32"
+                "metadata": {
+                    "$ref": "#/definitions/valueobject.Metadata"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "variantProfile": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "variantType": {
+                    "type": "string"
                 }
             }
         },
-        "crop.WaterRequirement": {
+        "cultivatedvariant.ListItem": {
             "type": "object",
             "properties": {
-                "dailyNeedMin": {
-                    "type": "number",
-                    "format": "float64"
+                "cultivatedItemId": {
+                    "type": "string"
                 },
-                "dailyNeedOpt": {
-                    "type": "number",
-                    "format": "float64"
+                "daysToHarvest": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemName": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "variantType": {
+                    "type": "string"
+                }
+            }
+        },
+        "cultivatedvariant.ListQuery": {
+            "type": "object",
+            "properties": {
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "variantType": {
+                    "type": "string"
+                }
+            }
+        },
+        "cultivatedvariant.OneQuery": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
                 }
             }
         },
@@ -1486,49 +1524,6 @@
                 },
                 "roleName": {
                     "type": "string"
-                }
-            }
-        },
-        "github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.LightRequirement": {
-            "type": "object",
-            "properties": {
-                "criticalPhases": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "dayLengthMin": {
-                    "type": "integer"
-                },
-                "dayLengthOpt": {
-                    "type": "integer"
-                },
-                "photoperiodType": {
-                    "type": "string"
-                },
-                "ppfdMin": {
-                    "type": "integer"
-                },
-                "ppfdOpt": {
-                    "type": "integer"
-                }
-            }
-        },
-        "github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.WaterRequirement": {
-            "type": "object",
-            "properties": {
-                "criticalPhases": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "dailyNeedMin": {
-                    "type": "integer"
-                },
-                "dailyNeedOpt": {
-                    "type": "integer"
                 }
             }
         },
@@ -2000,32 +1995,6 @@
                 }
             }
         },
-        "season.CreateSeasonCmd": {
-            "type": "object",
-            "required": [
-                "endDate",
-                "name",
-                "startDate",
-                "status"
-            ],
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "endDate": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "startDate": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
         "valueobject.Geometry": {
             "type": "object",
             "properties": {
@@ -2057,153 +2026,9 @@
                 "GeometryMultiPolygon"
             ]
         },
-        "valueobject.Maturity": {
-            "type": "object",
-            "properties": {
-                "daysToHarvest": {
-                    "type": "integer"
-                },
-                "gddtoHarvest": {
-                    "type": "number",
-                    "format": "float64"
-                }
-            }
-        },
         "valueobject.Metadata": {
             "type": "object",
             "additionalProperties": {}
-        },
-        "variety.CreateVarietyCommand": {
-            "type": "object",
-            "required": [
-                "cropId",
-                "daysToMaturity",
-                "name"
-            ],
-            "properties": {
-                "cropId": {
-                    "type": "string"
-                },
-                "daysToMaturity": {
-                    "type": "integer"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "variety.Detail": {
-            "type": "object",
-            "properties": {
-                "baseTemperature": {
-                    "type": "number"
-                },
-                "daysToMaturity": {
-                    "type": "integer"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "growingTypes": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "id": {
-                    "type": "string"
-                },
-                "image": {
-                    "type": "string"
-                },
-                "lightRequirement": {
-                    "$ref": "#/definitions/github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.LightRequirement"
-                },
-                "maxTemperature": {
-                    "type": "number"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "phenophases": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/variety.Phenophase"
-                    }
-                },
-                "speciesKey": {
-                    "type": "string"
-                },
-                "speciesName": {
-                    "type": "string"
-                },
-                "waterRequirement": {
-                    "$ref": "#/definitions/github_com_samurenkoroma_agro-platform_internal_application_queries_agronomy_variety.WaterRequirement"
-                },
-                "yieldPotential": {
-                    "type": "string"
-                }
-            }
-        },
-        "variety.ListItem": {
-            "type": "object",
-            "properties": {
-                "cropId": {
-                    "type": "string"
-                },
-                "cropName": {
-                    "type": "string"
-                },
-                "daysToMaturity": {
-                    "type": "integer"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "variety.ListQuery": {
-            "type": "object",
-            "properties": {
-                "cropId": {
-                    "description": "tomato, eggplant, cucumber",
-                    "type": "string"
-                }
-            }
-        },
-        "variety.OneQuery": {
-            "type": "object",
-            "required": [
-                "id"
-            ],
-            "properties": {
-                "id": {
-                    "type": "string"
-                }
-            }
-        },
-        "variety.Phenophase": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "gddRequired": {
-                    "type": "integer"
-                },
-                "isCritical": {
-                    "type": "boolean"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
         }
     },
     "securityDefinitions": {

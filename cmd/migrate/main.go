@@ -34,6 +34,7 @@ func getModules(moduleFlag string) []module {
 	allModules := []module{
 		//{Name: "shared", Path: "shared"},
 		{Name: "account", Path: "migrations/account"},
+		{Name: "catalog", Path: "migrations/catalog"},
 		{Name: "spatial", Path: "migrations/spatial"},
 		{Name: "agronomy", Path: "migrations/agronomy"},
 		{Name: "production", Path: "migrations/production"},
@@ -52,7 +53,7 @@ func getModules(moduleFlag string) []module {
 		}
 	}
 
-	log.Fatalf("Неизвестный модуль: %s. Доступные: spatial, agronomy, production, account, operations, all", moduleFlag)
+	log.Fatalf("Неизвестный модуль: %s. Доступные: spatial, agronomy, production, catalog, account, operations, all", moduleFlag)
 	return nil
 }
 

@@ -1,0 +1,35 @@
+POST http://{{host}}/api/queries/catalog.list_items
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+}
+
+###
+POST http://{{host}}/api/queries/catalog.get_item
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "id": "23bb3aed-fda0-4314-918f-6af8579d8506"
+}
+
+###
+
+POST http://{{host}}/api/queries/catalog.get_variant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "id": "851c3783-3623-4b88-ba45-446a0cb239b8"
+}
+
+###
+
+POST http://{{host}}/api/queries/catalog.list_variants
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "id": "c61edfcc-88f1-479d-a351-13673ea3c264"
+}

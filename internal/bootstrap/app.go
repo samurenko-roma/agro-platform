@@ -40,7 +40,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 
 	appModules := []modules.Module{
 		modules.MakeAccountModule(uow, jwtService),
-		modules.MakeAgronomyModule(uow, pool),
+		modules.MakeCatalogModule(uow, pool),
 		modules.MakeSpatialModule(uow, pool),
 		modules.MakeProductionModule(uow, pool),
 		modules.MakeOperationsModule(uow, pool),

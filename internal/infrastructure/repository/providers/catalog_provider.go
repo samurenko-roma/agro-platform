@@ -1,0 +1,52 @@
+package providers
+
+import (
+	"github.com/samurenkoroma/agro-platform/internal/application/uow"
+	domain "github.com/samurenkoroma/agro-platform/internal/domain/catalog/repository"
+	inmemory "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/inmemory/catalog"
+	postgres "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/catalog"
+	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
+)
+
+type catalogProvider struct {
+	db                uow.DB
+	inMemory          bool
+	cultivatedItem    domain.CultivatedItemRepository
+	cultivatedVariant domain.CultivatedVariantRepository
+}
+
+func (p *catalogProvider) ProviderName() string {
+	return "catalog"
+}
+
+func NewCatalogProvider(db uow.DB) repository.RepositoryProvider {
+	return &catalogProvider{db: db, inMemory: false}
+}
+
+func (p *catalogProvider) CultivatedItems() domain.CultivatedItemRepository {
+	if p.cultivatedItem != nil {
+		return p.cultivatedItem
+	}
+	if p.inMemory {
+		p.cultivatedItem = inmemory.NewCultivatedItemRepository()
+	} else {
+		p.cultivatedItem = postgres.NewCultivatedItemRepository(p.db)
+	}
+
+	return p.cultivatedItem
+}
+
+func (p *catalogProvider) CultivatedVariants() domain.CultivatedVariantRepository {
+	if p.cultivatedVariant != nil {
+		return p.cultivatedVariant
+	}
+	if p.inMemory {
+		p.cultivatedVariant = inmemory.NewCultivatedVariantRepository()
+	} else {
+		p.cultivatedVariant = postgres.NewCultivatedVariantRepository(p.db)
+	}
+
+	return p.cultivatedVariant
+}
+
+var _ domain.CatalogProvider = (*catalogProvider)(nil)

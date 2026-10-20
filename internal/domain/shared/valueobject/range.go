@@ -11,24 +11,18 @@ type Range struct {
 	Max float64
 }
 
-func NewRange(
-	min float64,
-	max float64,
-) (Range, error) {
-
+func NewRange(min float64, max float64) (Range, error) {
 	if min > max {
 		return Range{}, ErrInvalidRange
 	}
 
-	return Range{
-		Min: min,
-		Max: max,
-	}, nil
+	return Range{Min: min, Max: max}, nil
 }
 
-func (r Range) Contains(
-	v float64,
-) bool {
-	return v >= r.Min &&
-		v <= r.Max
+func (r Range) Contains(v float64) bool {
+	return v >= r.Min && v <= r.Max
+}
+
+func (r Range) IsValid() bool {
+	return r.Min < r.Max
 }

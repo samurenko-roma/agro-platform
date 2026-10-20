@@ -1,0 +1,72 @@
+internal/domain/
+├── catalog/
+│   ├── aggregate/
+│   │   ├── cultivated_item/
+│   │   │   ├── item.go
+│   │   │   ├── kind.go
+│   │   │   ├── growing_profile.go
+│   │   │   ├── agronomy_profile.go
+│   │   │   ├── mycology_profile.go
+│   │   │   ├── husbandry_profile.go
+│   │   │   ├── category.go
+│   │   │   ├── events.go
+│   │   │   └── errors.go
+│   │   └── cultivated_variant/
+│   │       ├── variant.go
+│   │       ├── variant_type.go
+│   │       ├── variant_profile.go
+│   │       ├── variety_profile.go
+│   │       ├── breed_profile.go
+│   │       ├── strain_profile.go
+│   │       ├── maturity.go
+│   │       ├── growth.go
+│   │       ├── yield.go
+│   │       ├── environment.go
+│   │       ├── harvest.go
+│   │       ├── spacing.go
+│   │       ├── events.go
+│   │       └── errors.go
+│   └── repository/
+│       ├── cultivated_item_repository.go
+│       ├── cultivated_variant_repository.go
+│       └── provider.go
+│
+└── farming/
+    ├── aggregate/
+    │   ├── crop_protocol/
+    │   │   ├── protocol.go
+    │   │   ├── stage_profile.go
+    │   │   ├── climate.go
+    │   │   ├── lighting.go
+    │   │   ├── irrigation.go
+    │   │   ├── nutrition.go
+    │   │   ├── water.go
+    │   │   ├── vpd.go
+    │   │   ├── events.go
+    │   │   └── errors.go
+    │   ├── crop_stage/
+    │   │   ├── stage.go
+    │   │   ├── bbch.go
+    │   │   └── events.go
+    │   ├── disease/
+    │   │   ├── disease.go
+    │   │   ├── pathogen.go
+    │   │   ├── host.go
+    │   │   ├── symptom.go
+    │   │   ├── severity.go
+    │   │   ├── events.go
+    │   │   └── errors.go
+    │   └── stress/
+    │       ├── stress.go
+    │       ├── trigger.go
+    │       ├── symptom.go
+    │       ├── type.go
+    │       ├── severity.go
+    │       ├── events.go
+    │       └── errors.go
+    └── repository/
+        ├── crop_protocol_repository.go
+        ├── crop_stage_repository.go
+        ├── disease_repository.go
+        ├── stress_repository.go
+        └── provider.go
