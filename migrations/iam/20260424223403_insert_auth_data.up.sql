@@ -1,8 +1,11 @@
-INSERT INTO auth_users (id, email, username, password, first_name, last_name, role, status)
+-- ============================================
+-- Супер-админ
+-- ============================================
+INSERT INTO iam.users (id, email, username, password, first_name, last_name, role, status)
 VALUES ('00000000-0000-0000-0000-000000000001',
         'admin@example.com',
         'admin',
-        '$2a$10$bwLn.9DsX7qYv3eaQevBVOdOJDozrrRhjUAkUKgZD1XlaPCfiUdnm', 
+        '$2a$10$bwLn.9DsX7qYv3eaQevBVOdOJDozrrRhjUAkUKgZD1XlaPCfiUdnm',
         'Admin',
         'User',
         'super_admin',
@@ -10,10 +13,9 @@ VALUES ('00000000-0000-0000-0000-000000000001',
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================
--- Создание тестовой организации
+-- Тестовая организация
 -- ============================================
-
-INSERT INTO auth_organizations (id, name, tax_id, address, phone, email, is_active)
+INSERT INTO iam.organizations (id, name, tax_id, address, phone, email, is_active)
 VALUES ('11111111-1111-1111-1111-111111111111',
         'Тестовая ферма',
         '1234567890',
@@ -24,10 +26,9 @@ VALUES ('11111111-1111-1111-1111-111111111111',
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================
--- Создание членства для супер-админа
+-- Членство супер-админа в тестовой организации
 -- ============================================
-
-INSERT INTO auth_memberships (id, user_id, organization_id, role, is_active)
+INSERT INTO iam.memberships (id, user_id, organization_id, role, is_active)
 VALUES ('22222222-2222-2222-2222-222222222222',
         '00000000-0000-0000-0000-000000000001',
         '11111111-1111-1111-1111-111111111111',

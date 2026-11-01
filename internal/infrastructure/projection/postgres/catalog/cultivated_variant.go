@@ -81,7 +81,7 @@ func (p *variantProjection) List(ctx context.Context, filter variantquery.ListFi
 	}
 	defer rows.Close()
 
-	var items []variantquery.ListItem
+	items := []variantquery.ListItem{}
 	for rows.Next() {
 		var (
 			id, itemID, itemName, name, variantType string

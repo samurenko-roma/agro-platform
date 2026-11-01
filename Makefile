@@ -16,7 +16,7 @@ tidy:
 	go mod tidy
 
 
-DB_DSN ?= postgres://tiun:tiun@lab.raspi:5432/tiun?sslmode=disable
+DB_DSN ?= postgres://polevod:polevod@lab.raspi:5432/polevod?sslmode=disable
 
 
 # Запуск всех seed-данных

@@ -17,10 +17,10 @@ func (a AgronomyProfile) Validate() error {
 	if a.ThermalRequirements.BaseTemperature > a.ThermalRequirements.UpperTemperature {
 		return ErrInvalidThermalRange
 	}
-	if a.Tolerance.Temperature.IsValid() {
+	if !a.Tolerance.Temperature.IsValid() {
 		return ErrInvalidTemperatureTolerance
 	}
-	if a.Tolerance.Humidity.IsValid() {
+	if !a.Tolerance.Humidity.IsValid() {
 		return ErrInvalidHumidityTolerance
 	}
 	if a.WaterRequirement.DailyNeedMin > a.WaterRequirement.DailyNeedOpt {

@@ -18,12 +18,12 @@ func (v VarietyProfile) Validate() error {
 		return ErrInvalidMaturity
 	}
 	if v.Environment.Temperature != nil {
-		if v.Environment.Temperature.IsValid() {
+		if !v.Environment.Temperature.IsValid() {
 			return ErrInvalidTemperatureTolerance
 		}
 	}
 	if v.Environment.Humidity != nil {
-		if v.Environment.Humidity.IsValid() {
+		if !v.Environment.Humidity.IsValid() {
 			return ErrInvalidHumidityTolerance
 		}
 	}

@@ -1,1 +1,0 @@
-DROP TABLE IF EXISTS production_growing_cycles;
