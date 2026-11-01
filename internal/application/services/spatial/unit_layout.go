@@ -18,13 +18,13 @@ type LayoutGenerator interface {
 type generator struct {
 	repo     repository.ProductionUnitRepository
 	exec     uow.Execution
-	topology topology.TopologyRules
+	topology pu.TopologyRules
 }
 
 func (g generator) Generate(ctx context.Context, parent *pu.ProductionUnit, schema pu.LayoutSchema) error {
 	nextSeq := make(map[pu.ProductionUnitType]int)
 
-	for _, element := range schema.Beds {
+	for _, element := range schema.Elements {
 		unitType := element.Type.ToUpper()
 
 		if !g.topology.CanAttach(parent.Type, unitType) {

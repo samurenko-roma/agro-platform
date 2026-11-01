@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 
 	_ "github.com/lib/pq"
-	"github.com/samurenkoroma/agro-platform/internal/application/commands/agronomy/crop"
+	cmd "github.com/samurenkoroma/agro-platform/internal/application/commands/catalog/cultivated_item"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	crop2 "github.com/samurenkoroma/agro-platform/internal/domain/agronomy/aggregate/crop"
+	cultivateditem "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/inmemory"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
@@ -76,22 +76,22 @@ func seedCropTypes(uow uow.UnitOfWork, data seedData, dryRun bool) error {
 			continue
 		}
 
-		var agronomy crop2.AgronomyProfile
+		var agronomy cultivateditem.AgronomyProfile
 		json.Unmarshal(ct.Agronomy, &agronomy)
-		cmd := &crop.CreateCropCommand{
-			Agronomy: agronomy,
+		payload := &cmd.CreateItemCommand{
+			//GrowingProfile: agronomy,
 			Name:     ct.Name,
 			Category: ct.Category,
 			Family:   ct.Family,
 		}
 
 		// Создаём обработчик
-		handler := crop.NewHandler(uow)
+		handler := cmd.NewHandler(uow)
 
 		// Выполняем команду
-		if _, err := handler.Create(context.Background(), cmd); err != nil {
+		if _, err := handler.Create(context.Background(), payload); err != nil {
 			// Если уже существует — пропускаем
-			if errors.Is(err, crop.ErrCropAlreadyExist) {
+			if errors.Is(err, cmd.ErrItemAlreadyExists) {
 				log.Printf("Skipping. CropType '%s' already exists", ct.Name)
 				continue
 			}

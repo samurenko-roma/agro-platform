@@ -15,7 +15,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
-var topologyRules topology.TopologyRules = topology.DefaultTopology{}
+var topologyRules pu.TopologyRules = topology.DefaultTopology{}
 
 // Create production unit
 // @Summary Создать узел

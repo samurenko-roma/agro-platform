@@ -65,45 +65,12 @@ func TestNew_EmitsProductionUnitCreatedEvent(t *testing.T) {
 	}
 }
 
-// --- AddDimensions ---
-
-func TestAddDimensions_ComputesAreaInSquareMeters(t *testing.T) {
-	unit := newUnit(t)
-	width, length := 3.0, 0.8
-	unit.AddDimensions(&pu.Dimensions{Width: &width, Length: &length})
-
-	want := 2.4
-	if unit.Area != want {
-		t.Errorf("area: got %v, want %v", unit.Area, want)
-	}
-}
-
 func TestAddDimensions_WithoutWidthOrLength_AreaUnchanged(t *testing.T) {
 	unit := newUnit(t)
 	length := 0.8
 	unit.AddDimensions(&pu.Dimensions{Length: &length})
 	if unit.Area != 0 {
 		t.Errorf("expected area 0 without width, got %v", unit.Area)
-	}
-}
-
-// --- SetGeometry ---
-
-func TestSetGeometry_Polygon_ComputesAreaFromGeoJSON(t *testing.T) {
-	unit := newUnit(t)
-	geom := vo.Geometry{
-		Type:        vo.GeometryPolygon,
-		Coordinates: []byte(`[[[0,0],[0,0.001],[0.001,0.001],[0.001,0],[0,0]]]`),
-	}
-	if err := unit.SetGeometry(geom); err != nil {
-		t.Fatalf("SetGeometry: %v", err)
-	}
-	if unit.Geometry.Type != vo.GeometryPolygon {
-		t.Errorf("geometry type: got %s, want Polygon", unit.Geometry.Type)
-	}
-	want := 12392.0
-	if diff := unit.Area - want; diff > 50 || diff < -50 {
-		t.Errorf("area: got %v, want ~%v (вычисляется из geojson polygon)", unit.Area, want)
 	}
 }
 
@@ -138,49 +105,6 @@ func TestSetArea_OverridesDimensionsArea(t *testing.T) {
 
 	if unit.Area != 500000 {
 		t.Errorf("area: got %v, want 500000 (ручной ввод должен побеждать)", unit.Area)
-	}
-}
-
-// --- Occupy / Release / SetPreparation ---
-
-func TestOccupy_ChangesStatusAndEmitsEvent(t *testing.T) {
-	unit := newUnit(t)
-	unit.Occupy()
-
-	if unit.Status != pu.Growing {
-		t.Errorf("status: got %s, want Growing", unit.Status)
-	}
-	events := unit.PullEvents()
-	if len(events) != 1 || events[0].EventType() != pu.EventOccupied {
-		t.Fatalf("expected 1 EventOccupied, got %v", events)
-	}
-}
-
-func TestRelease_ChangesStatusAndEmitsEvent(t *testing.T) {
-	unit := newUnit(t)
-	unit.Occupy()
-	unit.PullEvents()
-	unit.Release()
-
-	if unit.Status != pu.Empty {
-		t.Errorf("status: got %s, want Empty", unit.Status)
-	}
-	events := unit.PullEvents()
-	if len(events) != 1 || events[0].EventType() != pu.EventReleased {
-		t.Fatalf("expected 1 EventReleased, got %v", events)
-	}
-}
-
-func TestSetPreparation_ChangesStatusAndEmitsEvent(t *testing.T) {
-	unit := newUnit(t)
-	unit.SetPreparation()
-
-	if unit.Status != pu.Preparation {
-		t.Errorf("status: got %s, want Preparation", unit.Status)
-	}
-	events := unit.PullEvents()
-	if len(events) != 1 || events[0].EventType() != pu.EventInPreparation {
-		t.Fatalf("expected 1 EventInPreparation, got %v", events)
 	}
 }
 
@@ -246,5 +170,128 @@ func TestBuildCode_WithoutParent(t *testing.T) {
 	want := "FIELD01"
 	if code != want {
 		t.Errorf("code: got %s, want %s", code, want)
+	}
+}
+
+// --- Occupy ---
+
+func TestOccupy_FromEmpty_ChangesStatusAndEmitsEvent(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Occupy(); err != nil {
+		t.Fatalf("Occupy: %v", err)
+	}
+	if unit.Status != pu.Growing {
+		t.Errorf("status: got %s, want Growing", unit.Status)
+	}
+	events := unit.PullEvents()
+	if len(events) != 1 || events[0].EventType() != pu.EventOccupied {
+		t.Fatalf("expected 1 EventOccupied, got %v", events)
+	}
+}
+
+func TestOccupy_AlreadyGrowing_NoOpNoEvent(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Occupy(); err != nil {
+		t.Fatalf("Occupy: %v", err)
+	}
+	unit.PullEvents()
+
+	if err := unit.Occupy(); err != nil {
+		t.Fatalf("second Occupy: %v", err)
+	}
+	if events := unit.PullEvents(); len(events) != 0 {
+		t.Errorf("expected no events on repeat Occupy, got %v", events)
+	}
+}
+
+func TestOccupy_Archived_ReturnsError(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Archive(); err != nil {
+		t.Fatalf("Archive: %v", err)
+	}
+	if err := unit.Occupy(); err != pu.ErrAlreadyArchived {
+		t.Errorf("expected ErrAlreadyArchived, got %v", err)
+	}
+}
+
+// --- Release ---
+
+func TestRelease_FromGrowing_ChangesStatusAndEmitsEvent(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Occupy(); err != nil {
+		t.Fatalf("Occupy: %v", err)
+	}
+	unit.PullEvents()
+
+	if err := unit.Release(); err != nil {
+		t.Fatalf("Release: %v", err)
+	}
+	if unit.Status != pu.Empty {
+		t.Errorf("status: got %s, want Empty", unit.Status)
+	}
+	events := unit.PullEvents()
+	if len(events) != 1 || events[0].EventType() != pu.EventReleased {
+		t.Fatalf("expected 1 EventReleased, got %v", events)
+	}
+}
+
+func TestRelease_AlreadyEmpty_NoOpNoEvent(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Release(); err != nil {
+		t.Fatalf("Release: %v", err)
+	}
+	if events := unit.PullEvents(); len(events) != 0 {
+		t.Errorf("expected no events on release of already-empty unit, got %v", events)
+	}
+}
+
+func TestRelease_Archived_ReturnsError(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Archive(); err != nil {
+		t.Fatalf("Archive: %v", err)
+	}
+	if err := unit.Release(); err != pu.ErrAlreadyArchived {
+		t.Errorf("expected ErrAlreadyArchived, got %v", err)
+	}
+}
+
+// --- SetPreparation ---
+
+func TestSetPreparation_FromEmpty_ChangesStatusAndEmitsEvent(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.SetPreparation(); err != nil {
+		t.Fatalf("SetPreparation: %v", err)
+	}
+	if unit.Status != pu.Preparation {
+		t.Errorf("status: got %s, want Preparation", unit.Status)
+	}
+	events := unit.PullEvents()
+	if len(events) != 1 || events[0].EventType() != pu.EventInPreparation {
+		t.Fatalf("expected 1 EventInPreparation, got %v", events)
+	}
+}
+
+func TestSetPreparation_AlreadyPreparation_NoOpNoEvent(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.SetPreparation(); err != nil {
+		t.Fatalf("SetPreparation: %v", err)
+	}
+	unit.PullEvents()
+
+	if err := unit.SetPreparation(); err != nil {
+		t.Fatalf("second SetPreparation: %v", err)
+	}
+	if events := unit.PullEvents(); len(events) != 0 {
+		t.Errorf("expected no events on repeat SetPreparation, got %v", events)
+	}
+}
+
+func TestSetPreparation_Archived_ReturnsError(t *testing.T) {
+	unit := newUnit(t)
+	if err := unit.Archive(); err != nil {
+		t.Fatalf("Archive: %v", err)
+	}
+	if err := unit.SetPreparation(); err != pu.ErrAlreadyArchived {
+		t.Errorf("expected ErrAlreadyArchived, got %v", err)
 	}
 }

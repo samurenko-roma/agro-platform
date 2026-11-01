@@ -9,19 +9,13 @@ import (
 )
 
 type LayoutSnapshot struct {
-	ID vo.ID
-
-	FarmID vo.ID
-
-	Version int
-
+	ID          vo.ID
+	OwnerID     vo.ID
+	Version     int
 	Description *string
-
-	CreatedBy vo.ID
-
-	CreatedAt time.Time
-
-	Units []pus.ProductionUnitSnapshot
+	CreatedBy   vo.ID
+	CreatedAt   time.Time
+	Units       []pus.ProductionUnitSnapshot
 }
 
 type Aggregate struct {

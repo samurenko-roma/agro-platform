@@ -32,7 +32,7 @@ func (r *snapshotRepository) Save(ctx context.Context, snapshot *ls.Aggregate) e
 		ON CONFLICT (id) DO UPDATE SET
 			units = EXCLUDED.units
 	`,
-		snapshot.Root.ID, snapshot.Root.FarmID, snapshot.Root.Version,
+		snapshot.Root.ID, snapshot.Root.OwnerID, snapshot.Root.Version,
 		snapshot.Root.Description, snapshot.Root.CreatedBy, unitsJSON, snapshot.Root.CreatedAt,
 	)
 	return err
@@ -68,7 +68,7 @@ func scanSnapshot(row interface{ Scan(...any) error }) (*ls.Aggregate, error) {
 	var unitsJSON []byte
 
 	if err := row.Scan(
-		&root.ID, &root.FarmID, &root.Version, &root.Description,
+		&root.ID, &root.OwnerID, &root.Version, &root.Description,
 		&root.CreatedBy, &unitsJSON, &root.CreatedAt,
 	); err != nil {
 		return nil, err

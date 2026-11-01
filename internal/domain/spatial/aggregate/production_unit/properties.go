@@ -24,15 +24,9 @@ func NewProps(name, desc string) *Properties {
 	meta["name"] = name
 	meta["description"] = desc
 	return &Properties{
-		//Capacity:       Capacity{},
-		//ClimateProfile: ClimateProfile{},
 		Capabilities: []Capability{},
 		Metadata:     meta,
-		Position: &vo.Position{
-			X: 0,
-			Y: 0,
-			Z: nil,
-		},
+		Position:     nil,
 	}
 }
 
@@ -47,6 +41,7 @@ type Dimensions struct {
 	CellCount *int     `json:"cellCount,omitempty"`
 	Capacity  *float64 `json:"capacity,omitempty"`
 }
+
 type ClimateProfile struct {
 	TemperatureMin *float64 `json:"temperatureMin"`
 	TemperatureMax *float64 `json:"temperatureMax"`
@@ -60,6 +55,7 @@ type ClimateProfile struct {
 	LightPPFDMin *float64 `json:"lightPPFDMin"`
 	LightPPFDMax *float64 `json:"lightPPFDMax"`
 }
+
 type Capacity struct {
 	PlantCapacity     *int     `json:"plantCapacity"`
 	WaterVolumeLiters *float64 `json:"waterVolumeLiters"`

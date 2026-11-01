@@ -2,10 +2,6 @@ package service
 
 import pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 
-type TopologyRules interface {
-	CanAttach(parent pu.ProductionUnitType, child pu.ProductionUnitType) bool
-}
-
 type DefaultTopology struct{}
 
 func (DefaultTopology) CanAttach(parent pu.ProductionUnitType, child pu.ProductionUnitType) bool {

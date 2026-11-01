@@ -28,7 +28,7 @@ type Element struct {
 }
 
 type LayoutSchema struct {
-	Beds []Element `json:"beds"`
+	Elements []Element `json:"elements"`
 }
 
 type ProductionUnit struct {
@@ -81,56 +81,68 @@ func New(
 	return root
 }
 
+// Attach привязывает узел к родителю. Инварианты:
+//   - родитель существует и не архивный;
+//   - сам узел не архивный и ещё не имеет родителя;
+//   - типы parent→child допустимы по правилам топологии;
+//   - owner совпадает.
+//
+// Code и Sequence не меняются — задаются один раз при New.
+// Проверка циклов (parent не является потомком obj) — ответственность
+// сервиса/БД: агрегат не имеет доступа к дереву.
+func (obj *ProductionUnit) Attach(parent *ProductionUnit, rules TopologyRules) error {
+	if parent == nil {
+		return ErrParentNotFound
+	}
+	if obj.ParentID != nil {
+		return ErrAlreadyHasParent
+	}
+	if obj.ArchivedAt != nil {
+		return ErrAlreadyArchived
+	}
+	if parent.ArchivedAt != nil {
+		return ErrParentArchived
+	}
+	if rules == nil {
+		return ErrTopologyRulesRequired
+	}
+	if obj.OwnerID != parent.OwnerID {
+		return ErrCrossOwner
+	}
+	if !rules.CanAttach(parent.Type, obj.Type) {
+		return ErrInvalidHierarchy
+	}
+
+	obj.ParentID = &parent.ID
+	obj.UpdatedAt = time.Now()
+	obj.AddEvent(NewProductionUnitAttached(obj.ID, parent.ID))
+	return nil
+}
+
+func (obj *ProductionUnit) SetArea(squareMeters float64) {
+	obj.Area = squareMeters
+	obj.UpdatedAt = time.Now()
+}
+
 // AddDimensions задаёт размеры узла. Width/Length — в метрах.
-// Площадь = width * length (м²).
+// Площадь здесь НЕ вычисляется: это политика AreaCalculator (сервис),
+// зависящая от типа узла и наличия geometry.
 func (obj *ProductionUnit) AddDimensions(dim *Dimensions) {
 	obj.Properties.Dimensions = dim
 	obj.UpdatedAt = time.Now()
 }
 
-// SetGeometry задаёт геопривязку контура узла в виде стандартного GeoJSON
-// (актуально для полевых типов: FIELD, PLOT, BLOCK, BED — контур на карте
-// фермы; на практике сейчас нужен только для FIELD, но поле остаётся
-// применимым к любому типу узла).
-//
-// Если geometry — Polygon/MultiPolygon (т.е. у неё в принципе есть
-// площадь), она пересчитывается автоматически из координат. Для Point/
-// LineString площадь не трогается — вызывающий код может задать её через
-// SetArea отдельно.
+// SetGeometry задаёт геопривязку контура узла в виде стандартного GeoJSON.
+// Площадь здесь НЕ вычисляется: это политика AreaCalculator (сервис).
+// Для Polygon/MultiPolygon сервис вызовет GeometryAreaProvider (PostGIS
+// ST_Area), для прямоугольников без geometry — w*l по Dimensions.
 func (obj *ProductionUnit) SetGeometry(geometry vo.Geometry) error {
 	if err := geometry.Validate(); err != nil {
 		return err
 	}
-
-	area, ok, err := geometry.Area()
-	if err != nil {
-		return err
-	}
-
 	obj.Geometry = geometry
-	if ok {
-		obj.Area = area
-	}
 	obj.UpdatedAt = time.Now()
 	return nil
-}
-
-func (obj *ProductionUnit) Occupy() {
-	obj.Status = Growing
-	obj.UpdatedAt = time.Now()
-	obj.AddEvent(NewProductionUnitOccupied(obj.ID))
-}
-
-func (obj *ProductionUnit) Release() {
-	obj.Status = Empty
-	obj.UpdatedAt = time.Now()
-	obj.AddEvent(NewProductionUnitReleased(obj.ID))
-}
-
-func (obj *ProductionUnit) SetPreparation() {
-	obj.Status = Preparation
-	obj.UpdatedAt = time.Now()
-	obj.AddEvent(NewProductionUnitInPreparation(obj.ID))
 }
 
 func (obj *ProductionUnit) UpdateSchema(schema json.RawMessage) {
@@ -143,7 +155,7 @@ func (obj *ProductionUnit) UpdateSchema(schema json.RawMessage) {
 
 // Archive помечает узел архивным. Архивные узлы:
 //   - не отдаются в ListRoots/Tree (см. проекцию),
-//   - не могут стать родителем нового узла (см. Create),
+//   - не могут стать родителем нового узла (см. Attach),
 //   - не могут быть архивированы повторно.
 func (obj *ProductionUnit) Archive() error {
 	if obj.ArchivedAt != nil {
@@ -166,9 +178,50 @@ func BuildCode(parentCode string, unitType ProductionUnitType, seq int) string {
 	return parentCode + "-" + part
 }
 
-// SetArea задаёт площадь явно (ручной ввод пользователя). Перекрывает то,
-// что было бы вычислено из Dimensions — это осознанный override.
-func (obj *ProductionUnit) SetArea(squareMeters float64) {
-	obj.Area = squareMeters
+// Occupy переводит узел в статус Growing.
+// Идемпотентен: если уже Growing — no-op без события.
+// Архивный узел изменить нельзя.
+func (obj *ProductionUnit) Occupy() error {
+	if obj.ArchivedAt != nil {
+		return ErrAlreadyArchived
+	}
+	if obj.Status == Growing {
+		return nil
+	}
+	obj.Status = Growing
 	obj.UpdatedAt = time.Now()
+	obj.AddEvent(NewProductionUnitOccupied(obj.ID))
+	return nil
+}
+
+// Release переводит узел в статус Empty.
+// Идемпотентен: если уже Empty — no-op без события.
+// Архивный узел изменить нельзя.
+func (obj *ProductionUnit) Release() error {
+	if obj.ArchivedAt != nil {
+		return ErrAlreadyArchived
+	}
+	if obj.Status == Empty {
+		return nil
+	}
+	obj.Status = Empty
+	obj.UpdatedAt = time.Now()
+	obj.AddEvent(NewProductionUnitReleased(obj.ID))
+	return nil
+}
+
+// SetPreparation переводит узел в статус Preparation.
+// Идемпотентен: если уже Preparation — no-op без события.
+// Архивный узел изменить нельзя.
+func (obj *ProductionUnit) SetPreparation() error {
+	if obj.ArchivedAt != nil {
+		return ErrAlreadyArchived
+	}
+	if obj.Status == Preparation {
+		return nil
+	}
+	obj.Status = Preparation
+	obj.UpdatedAt = time.Now()
+	obj.AddEvent(NewProductionUnitInPreparation(obj.ID))
+	return nil
 }

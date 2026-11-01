@@ -1,1 +1,1 @@
-DROP TABLE IF EXISTS spatial_layout_snapshots;
+DROP TABLE IF EXISTS spatial.layout_snapshots;

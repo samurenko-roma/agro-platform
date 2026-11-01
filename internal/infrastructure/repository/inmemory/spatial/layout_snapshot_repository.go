@@ -36,7 +36,7 @@ func (r *layoutSnapshotRepository) GetLatest(ctx context.Context, farmID vo.ID) 
 	defer r.mu.RUnlock()
 	var latest *ls.Aggregate
 	for _, s := range r.items {
-		if s.Root.FarmID != farmID {
+		if s.Root.OwnerID != farmID {
 			continue
 		}
 		if latest == nil || s.Root.Version > latest.Root.Version {

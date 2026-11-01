@@ -18,7 +18,7 @@ import (
 )
 
 var (
-	moduleFlag = flag.String("module", "all", "Модуль для миграции (spatial, agronomy, production, account, operations, all)")
+	moduleFlag = flag.String("module", "all", "Модуль для миграции (spatial, agronomy, production, iam, operations, all)")
 	direction  = flag.String("direction", "up", "Направление: up - накат, down - откат)")
 	steps      = flag.Int("steps", 0, "Количество ступеней накат/откат (0 = all)")
 	force      = flag.Int64("force", 0, "Принудительно установить версию")
@@ -33,7 +33,7 @@ type module struct {
 func getModules(moduleFlag string) []module {
 	allModules := []module{
 		//{Name: "shared", Path: "shared"},
-		{Name: "account", Path: "migrations/account"},
+		{Name: "iam", Path: "migrations/iam"},
 		{Name: "catalog", Path: "migrations/catalog"},
 		{Name: "spatial", Path: "migrations/spatial"},
 		{Name: "agronomy", Path: "migrations/agronomy"},
@@ -53,7 +53,7 @@ func getModules(moduleFlag string) []module {
 		}
 	}
 
-	log.Fatalf("Неизвестный модуль: %s. Доступные: spatial, agronomy, production, catalog, account, operations, all", moduleFlag)
+	log.Fatalf("Неизвестный модуль: %s. Доступные: spatial, agronomy, production, catalog, iam, operations, all", moduleFlag)
 	return nil
 }
 

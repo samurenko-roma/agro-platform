@@ -7,7 +7,7 @@
 --   ANIMAL   → { "husbandry": { ... } }
 -- ============================================================
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE SCHEMA catalog;
+CREATE SCHEMA IF NOT EXISTS catalog;
 
 CREATE TABLE catalog.cultivated_items (
                                           id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
