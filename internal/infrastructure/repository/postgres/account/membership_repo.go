@@ -21,7 +21,7 @@ func NewMembershipRepository(db uow.DB) *MembershipRepository {
 // Save сохраняет членство
 func (r *MembershipRepository) Save(ctx context.Context, m *organization.Membership) error {
 	query := `
-        INSERT INTO auth_memberships (
+        INSERT INTO iam.memberships (
             id, user_id, organization_id, role, is_active, joined_at, updated_at
         ) VALUES ($1, $2, $3, $4, $5, $6, $7)
     `
@@ -46,7 +46,7 @@ func (r *MembershipRepository) Save(ctx context.Context, m *organization.Members
 // Update обновляет членство
 func (r *MembershipRepository) Update(ctx context.Context, m *organization.Membership) error {
 	query := `
-        UPDATE auth_memberships SET
+        UPDATE iam.memberships SET
             role = $2,
             is_active = $3,
             updated_at = $4
@@ -76,7 +76,7 @@ func (r *MembershipRepository) Update(ctx context.Context, m *organization.Membe
 func (r *MembershipRepository) FindByID(ctx context.Context, id string) (*organization.Membership, error) {
 	query := `
         SELECT id, user_id, organization_id, role, is_active, joined_at, updated_at
-        FROM auth_memberships
+        FROM iam.memberships
         WHERE id = $1
     `
 
@@ -105,7 +105,7 @@ func (r *MembershipRepository) FindByID(ctx context.Context, id string) (*organi
 func (r *MembershipRepository) FindByUser(ctx context.Context, userID string) ([]*organization.Membership, error) {
 	query := `
         SELECT id, user_id, organization_id, role, is_active, joined_at, updated_at
-        FROM auth_memberships
+        FROM iam.memberships
         WHERE user_id = $1
         ORDER BY joined_at DESC
     `
@@ -141,7 +141,7 @@ func (r *MembershipRepository) FindByUser(ctx context.Context, userID string) ([
 func (r *MembershipRepository) FindByOrganization(ctx context.Context, orgID string) ([]*organization.Membership, error) {
 	query := `
         SELECT id, user_id, organization_id, role, is_active, joined_at, updated_at
-        FROM auth_memberships
+        FROM iam.memberships
         WHERE organization_id = $1
         ORDER BY joined_at DESC
     `
@@ -177,7 +177,7 @@ func (r *MembershipRepository) FindByOrganization(ctx context.Context, orgID str
 func (r *MembershipRepository) FindByUserAndOrganization(ctx context.Context, userID, orgID string) (*organization.Membership, error) {
 	query := `
         SELECT id, user_id, organization_id, role, is_active, joined_at, updated_at
-        FROM auth_memberships
+        FROM iam.memberships
         WHERE user_id = $1 AND organization_id = $2
     `
 
@@ -204,7 +204,7 @@ func (r *MembershipRepository) FindByUserAndOrganization(ctx context.Context, us
 
 // Exists проверяет существование членства
 func (r *MembershipRepository) Exists(ctx context.Context, userID, orgID string) (bool, error) {
-	query := `SELECT EXISTS(SELECT 1 FROM auth_memberships WHERE user_id = $1 AND organization_id = $2)`
+	query := `SELECT EXISTS(SELECT 1 FROM iam.memberships WHERE user_id = $1 AND organization_id = $2)`
 
 	var exists bool
 	err := r.tx.QueryRow(ctx, query, userID, orgID).Scan(&exists)
@@ -217,7 +217,7 @@ func (r *MembershipRepository) Exists(ctx context.Context, userID, orgID string)
 
 // List возвращает список членств с фильтрацией
 func (r *MembershipRepository) List(ctx context.Context, filter repository.MembershipFilter) ([]*organization.Membership, int, error) {
-	baseQuery := ` FROM auth_memberships m WHERE 1=1 `
+	baseQuery := ` FROM iam.memberships m WHERE 1=1 `
 	var args []interface{}
 	argIndex := 1
 
@@ -294,7 +294,7 @@ func (r *MembershipRepository) List(ctx context.Context, filter repository.Membe
 
 // Delete удаляет членство
 func (r *MembershipRepository) Delete(ctx context.Context, id string) error {
-	query := `DELETE FROM auth_memberships WHERE id = $1`
+	query := `DELETE FROM iam.memberships WHERE id = $1`
 
 	result, err := r.tx.Exec(ctx, query, id)
 	if err != nil {
@@ -311,7 +311,7 @@ func (r *MembershipRepository) Delete(ctx context.Context, id string) error {
 
 // Activate активирует членство
 func (r *MembershipRepository) Activate(ctx context.Context, id string) error {
-	query := `UPDATE auth_memberships SET is_active = true, updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.memberships SET is_active = true, updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, id)
 	if err != nil {
@@ -323,7 +323,7 @@ func (r *MembershipRepository) Activate(ctx context.Context, id string) error {
 
 // Deactivate деактивирует членство
 func (r *MembershipRepository) Deactivate(ctx context.Context, id string) error {
-	query := `UPDATE auth_memberships SET is_active = false, updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.memberships SET is_active = false, updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, id)
 	if err != nil {
@@ -335,7 +335,7 @@ func (r *MembershipRepository) Deactivate(ctx context.Context, id string) error 
 
 // ChangeRole изменяет роль в членстве
 func (r *MembershipRepository) ChangeRole(ctx context.Context, id string, newRole organization.OrganizationRole) error {
-	query := `UPDATE auth_memberships SET role = $2, updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.memberships SET role = $2, updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, id, string(newRole))
 	if err != nil {

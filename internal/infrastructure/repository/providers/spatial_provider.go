@@ -4,8 +4,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	inmemory "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/inmemory/spatial"
-	pgsnapshot "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial/layout_snapshot"
-	postgres "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial/production_unit"
+	postgres "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -31,7 +30,7 @@ func (p *spatialProvider) Units() domain.ProductionUnitRepository {
 	if p.inMemory {
 		p.units = inmemory.NewProductionUnitRepository()
 	} else {
-		p.units = postgres.New(p.db)
+		p.units = postgres.NewProductionUnits(p.db)
 	}
 	return p.units
 }
@@ -43,7 +42,7 @@ func (p *spatialProvider) Snapshots() domain.LayoutSnapshotRepository {
 	if p.inMemory {
 		p.snapshots = inmemory.NewLayoutSnapshotRepository()
 	} else {
-		p.snapshots = pgsnapshot.NewRepository(p.db)
+		p.snapshots = postgres.NewSnapshotRepository(p.db)
 	}
 	return p.snapshots
 }

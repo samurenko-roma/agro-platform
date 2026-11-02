@@ -21,7 +21,7 @@ func NewUserRepository(db uow.DB) repository.UserRepository {
 // Save сохраняет нового пользователя
 func (r *userRepository) Save(ctx context.Context, user *domain.User) error {
 	query := `
-        INSERT INTO auth_users (
+        INSERT INTO iam.users (
             id, email, username, password, first_name, last_name, phone,
             role, status, current_organization_id, created_at, updated_at
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
@@ -52,7 +52,7 @@ func (r *userRepository) Save(ctx context.Context, user *domain.User) error {
 // Update обновляет пользователя
 func (r *userRepository) Update(ctx context.Context, user *domain.User) error {
 	query := `
-        UPDATE auth_users SET
+        UPDATE iam.users SET
             email = $2,
             username = $3,
             password = $4,
@@ -100,7 +100,7 @@ func (r *userRepository) FindByID(ctx context.Context, id string) (*domain.User,
         SELECT id, email, username, password, first_name, last_name, phone,
                role, status, current_organization_id, last_login,
                created_at, updated_at
-        FROM auth_users
+        FROM iam.users
         WHERE id = $1
     `
 
@@ -147,7 +147,7 @@ func (r *userRepository) FindByEmail(ctx context.Context, email string) (*domain
         SELECT id, email, username, password, first_name, last_name, 
                role, status, current_organization_id, last_login,
                created_at, updated_at
-        FROM auth_users
+        FROM iam.users
         WHERE email = $1
     `
 
@@ -193,7 +193,7 @@ func (r *userRepository) FindByUsername(ctx context.Context, username string) (*
         SELECT id, email, username, password, first_name, last_name, phone,
                role, status, current_organization_id, last_login,
                created_at, updated_at
-        FROM auth_users
+        FROM iam.users
         WHERE username = $1
     `
 
@@ -236,7 +236,7 @@ func (r *userRepository) FindByUsername(ctx context.Context, username string) (*
 
 // Delete удаляет пользователя
 func (r *userRepository) Delete(ctx context.Context, id string) error {
-	query := `DELETE FROM auth_users WHERE id = $1`
+	query := `DELETE FROM iam.users WHERE id = $1`
 
 	result, err := r.tx.Exec(ctx, query, id)
 	if err != nil {
@@ -255,7 +255,7 @@ func (r *userRepository) Delete(ctx context.Context, id string) error {
 func (r *userRepository) List(ctx context.Context, filter repository.UserFilter) ([]*domain.User, int, error) {
 	// Базовый запрос
 	baseQuery := `
-        FROM auth_users u
+        FROM iam.users u
         WHERE 1=1
     `
 	var args []interface{}
@@ -285,7 +285,7 @@ func (r *userRepository) List(ctx context.Context, filter repository.UserFilter)
 
 	// Фильтр по организации (через membership)
 	if filter.OrgID != "" {
-		baseQuery += fmt.Sprintf(" AND EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = u.id AND m.organization_id = $%d)", argIndex)
+		baseQuery += fmt.Sprintf(" AND EXISTS (SELECT 1 FROM iam.memberships m WHERE m.user_id = u.id AND m.organization_id = $%d)", argIndex)
 		args = append(args, filter.OrgID)
 		argIndex++
 	}
@@ -358,7 +358,7 @@ func (r *userRepository) List(ctx context.Context, filter repository.UserFilter)
 
 // UpdateLastLogin обновляет время последнего входа
 func (r *userRepository) UpdateLastLogin(ctx context.Context, userID string) error {
-	query := `UPDATE auth_users SET last_login = NOW(), updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.users SET last_login = NOW(), updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, userID)
 	if err != nil {
@@ -377,7 +377,7 @@ func (r *userRepository) UpdateCurrentOrganization(ctx context.Context, userID, 
 		orgID = organizationID
 	}
 
-	query := `UPDATE auth_users SET current_organization_id = $2, updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.users SET current_organization_id = $2, updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, userID, orgID)
 	if err != nil {

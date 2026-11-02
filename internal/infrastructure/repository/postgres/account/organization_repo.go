@@ -21,7 +21,7 @@ func NewOrganizationRepository(db uow.DB) *OrganizationRepository {
 // Save сохраняет организацию
 func (r *OrganizationRepository) Save(ctx context.Context, org *organization.Organization) error {
 	query := `
-        INSERT INTO auth_organizations (
+        INSERT INTO iam.organizations (
             id, name, tax_id, address, phone, email, is_active, created_at, updated_at
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
     `
@@ -48,7 +48,7 @@ func (r *OrganizationRepository) Save(ctx context.Context, org *organization.Org
 // Update обновляет организацию
 func (r *OrganizationRepository) Update(ctx context.Context, org *organization.Organization) error {
 	query := `
-        UPDATE auth_organizations SET
+        UPDATE iam.organizations SET
             name = $2,
             tax_id = $3,
             address = $4,
@@ -86,7 +86,7 @@ func (r *OrganizationRepository) Update(ctx context.Context, org *organization.O
 func (r *OrganizationRepository) FindByID(ctx context.Context, id string) (*organization.Organization, error) {
 	query := `
         SELECT id, name, tax_id, address, phone, email, is_active, created_at, updated_at
-        FROM auth_organizations
+        FROM iam.organizations
         WHERE id = $1
     `
 
@@ -118,7 +118,7 @@ func (r *OrganizationRepository) FindByID(ctx context.Context, id string) (*orga
 func (r *OrganizationRepository) FindByName(ctx context.Context, name string) (*organization.Organization, error) {
 	query := `
         SELECT id, name, tax_id, address, phone, email, is_active, created_at, updated_at
-        FROM auth_organizations
+        FROM iam.organizations
         WHERE name = $1
     `
 
@@ -153,7 +153,7 @@ func (r *OrganizationRepository) FindByTaxID(ctx context.Context, taxID string) 
 	}
 
 	query := `SELECT id, name, tax_id, address, phone, email, is_active, created_at, updated_at
-        FROM auth_organizations
+        FROM iam.organizations
         WHERE tax_id = $1 `
 
 	var org organization.Organization
@@ -182,7 +182,7 @@ func (r *OrganizationRepository) FindByTaxID(ctx context.Context, taxID string) 
 
 // Delete удаляет организацию
 func (r *OrganizationRepository) Delete(ctx context.Context, id string) error {
-	query := `DELETE FROM auth_organizations WHERE id = $1`
+	query := `DELETE FROM iam.organizations WHERE id = $1`
 
 	result, err := r.tx.Exec(ctx, query, id)
 	if err != nil {
@@ -200,7 +200,7 @@ func (r *OrganizationRepository) Delete(ctx context.Context, id string) error {
 // List возвращает список организаций с фильтрацией
 func (r *OrganizationRepository) List(ctx context.Context, filter repository.OrganizationFilter) ([]*organization.Organization, int, error) {
 	baseQuery := `
-        FROM organizations o
+        FROM iam.organizations o
         WHERE 1=1
     `
 	var args []interface{}
@@ -271,8 +271,8 @@ func (r *OrganizationRepository) List(ctx context.Context, filter repository.Org
 func (r *OrganizationRepository) ListByUser(ctx context.Context, userID string) ([]*organization.Organization, error) {
 	query := `
         SELECT o.id, o.name, o.tax_id, o.address, o.phone, o.email, o.is_active, o.created_at, o.updated_at
-        FROM auth_organizations o
-        INNER JOIN auth_memberships m ON m.organization_id = o.id
+        FROM iam.organizations o
+        INNER JOIN iam.memberships m ON m.organization_id = o.id
         WHERE m.user_id = $1 AND m.is_active = true AND o.is_active = true
         ORDER BY o.created_at DESC
     `
@@ -308,7 +308,7 @@ func (r *OrganizationRepository) ListByUser(ctx context.Context, userID string) 
 
 // Activate активирует организацию
 func (r *OrganizationRepository) Activate(ctx context.Context, id string) error {
-	query := `UPDATE auth_organizations SET is_active = true, updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.organizations SET is_active = true, updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, id)
 	if err != nil {
@@ -320,7 +320,7 @@ func (r *OrganizationRepository) Activate(ctx context.Context, id string) error 
 
 // Deactivate деактивирует организацию
 func (r *OrganizationRepository) Deactivate(ctx context.Context, id string) error {
-	query := `UPDATE auth_organizations SET is_active = false, updated_at = NOW() WHERE id = $1`
+	query := `UPDATE iam.organizations SET is_active = false, updated_at = NOW() WHERE id = $1`
 
 	_, err := r.tx.Exec(ctx, query, id)
 	if err != nil {

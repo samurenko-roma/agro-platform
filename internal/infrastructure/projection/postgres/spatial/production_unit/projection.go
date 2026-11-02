@@ -11,8 +11,6 @@ import (
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 )
 
-// ErrProductionUnitNotFound — узел с запрошенным id не найден (или все узлы
-// в запрошенном поддереве архивны).
 var ErrProductionUnitNotFound = errors.New("production unit not found")
 
 type projection struct {
@@ -24,8 +22,11 @@ func New(db uow.DB) productionunit.Projection {
 }
 
 func (p *projection) Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*productionunit.DTO, error) {
-
-	sql := `SELECT id,parent_id,type,status,code,area,ST_AsGeoJSON(geometry),properties, properties->'metadata'->'name' as name FROM production_units WHERE id = $1 AND owner_id = $2`
+	sql := `SELECT id, parent_id, type, status, code, area,
+	               ST_AsGeoJSON(geometry), properties,
+	               properties->'metadata'->>'name' AS name
+	        FROM spatial.production_units
+	        WHERE id = $1 AND owner_id = $2`
 
 	row := p.db.QueryRow(ctx, sql, id, ownerId)
 
@@ -38,10 +39,12 @@ func (p *projection) Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*product
 }
 
 func (p *projection) ListRoots(ctx context.Context, ownerId vo.ID) ([]*productionunit.DTO, error) {
-	sql := `SELECT id,parent_id,type,status,code, area,ST_AsGeoJSON(geometry),properties,properties->'metadata'->>'name' as name
-FROM production_units 
-WHERE owner_id = $1 AND parent_id IS NULL AND archived_at IS NULL 
-ORDER BY code`
+	sql := `SELECT id, parent_id, type, status, code, area,
+	               ST_AsGeoJSON(geometry), properties,
+	               properties->'metadata'->>'name' AS name
+	        FROM spatial.production_units
+	        WHERE owner_id = $1 AND parent_id IS NULL AND archived_at IS NULL
+	        ORDER BY code`
 
 	rows, err := p.db.Query(ctx, sql, ownerId)
 	if err != nil {
@@ -67,27 +70,24 @@ ORDER BY code`
 }
 
 func (p *projection) Tree(ctx context.Context, rootID *vo.ID) (*productionunit.DTO, error) {
-
 	sql := `
 WITH RECURSIVE tree AS (
-	SELECT id, parent_id, type, status, code, area, geometry, properties, properties->'metadata'->>'name' as name
-	FROM production_units
-	WHERE (
-		($1::uuid IS NULL AND parent_id IS NULL)
-		OR
-		(id = $1)
-	)
-	AND archived_at IS NULL
+	SELECT id, parent_id, type, status, code, area, geometry, properties,
+	       properties->'metadata'->>'name' AS name
+	FROM spatial.production_units
+	WHERE (($1::uuid IS NULL AND parent_id IS NULL) OR (id = $1))
+	  AND archived_at IS NULL
 
 	UNION ALL
 
-	SELECT c.id, c.parent_id, c.type, c.status, c.code, c.area, c.geometry, c.properties, c.properties->'metadata'->>'name' as name
-	FROM production_units c
-	INNER JOIN tree t
-		ON c.parent_id = t.id
+	SELECT c.id, c.parent_id, c.type, c.status, c.code, c.area, c.geometry, c.properties,
+	       c.properties->'metadata'->>'name' AS name
+	FROM spatial.production_units c
+	INNER JOIN tree t ON c.parent_id = t.id
 	WHERE c.archived_at IS NULL
 )
-SELECT id, parent_id, type, status, code, area, ST_AsGeoJSON(geometry), properties, properties->'metadata'->>'name' as name
+SELECT id, parent_id, type, status, code, area, ST_AsGeoJSON(geometry), properties,
+       properties->'metadata'->>'name' AS name
 FROM tree
 ORDER BY code
 `
@@ -118,15 +118,8 @@ ORDER BY code
 		var propertiesRaw []byte
 
 		if err := rows.Scan(
-			&item.ID,
-			&item.ParentID,
-			&item.Type,
-			&item.Status,
-			&item.Code,
-			&item.Area,
-			&geometryRaw,
-			&propertiesRaw,
-			&item.Name,
+			&item.ID, &item.ParentID, &item.Type, &item.Status,
+			&item.Code, &item.Area, &geometryRaw, &propertiesRaw, &item.Name,
 		); err != nil {
 			return nil, err
 		}
@@ -161,9 +154,6 @@ ORDER BY code
 		}
 	}
 
-	// Корень поддерева определяется ЯВНО по rootID (а не поиском
-	// ParentID == nil — у запрошенного узла в общем случае есть свой
-	// родитель, для целей построения ЭТОГО поддерева это не важно).
 	rootNodeID := nodes[0].ID
 	if rootID != nil {
 		rootNodeID = *rootID
@@ -213,7 +203,6 @@ type scanner interface {
 }
 
 func scanDTO(row scanner) (*productionunit.DTO, error) {
-
 	var result productionunit.DTO
 	var geometryRaw *string
 	var area float64

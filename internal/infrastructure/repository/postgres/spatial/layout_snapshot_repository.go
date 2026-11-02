@@ -1,4 +1,4 @@
-package layoutsnapshot
+package spatial
 
 import (
 	"context"
@@ -15,7 +15,7 @@ import (
 
 type snapshotRepository struct{ db uow.DB }
 
-func NewRepository(db uow.DB) repository.LayoutSnapshotRepository {
+func NewSnapshotRepository(db uow.DB) repository.LayoutSnapshotRepository {
 	return &snapshotRepository{db: db}
 }
 
@@ -26,8 +26,8 @@ func (r *snapshotRepository) Save(ctx context.Context, snapshot *ls.Aggregate) e
 	}
 
 	_, err = r.db.Exec(ctx, `
-		INSERT INTO spatial_layout_snapshots (
-			id, farm_id, version, description, created_by, units, created_at
+		INSERT INTO spatial.layout_snapshots (
+			id, owner_id, version, description, created_by, units, created_at
 		) VALUES ($1,$2,$3,$4,$5,$6,$7)
 		ON CONFLICT (id) DO UPDATE SET
 			units = EXCLUDED.units
@@ -40,8 +40,8 @@ func (r *snapshotRepository) Save(ctx context.Context, snapshot *ls.Aggregate) e
 
 func (r *snapshotRepository) Get(ctx context.Context, id vo.ID) (*ls.Aggregate, error) {
 	row := r.db.QueryRow(ctx, `
-		SELECT id, farm_id, version, description, created_by, units, created_at
-		FROM spatial_layout_snapshots WHERE id = $1`, id)
+		SELECT id, owner_id, version, description, created_by, units, created_at
+		FROM spatial.layout_snapshots WHERE id = $1`, id)
 	snap, err := scanSnapshot(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -51,9 +51,9 @@ func (r *snapshotRepository) Get(ctx context.Context, id vo.ID) (*ls.Aggregate, 
 
 func (r *snapshotRepository) GetLatest(ctx context.Context, farmID vo.ID) (*ls.Aggregate, error) {
 	row := r.db.QueryRow(ctx, `
-		SELECT id, farm_id, version, description, created_by, units, created_at
-		FROM spatial_layout_snapshots
-		WHERE farm_id = $1
+		SELECT id, owner_id, version, description, created_by, units, created_at
+		FROM spatial.layout_snapshots
+		WHERE owner_id = $1
 		ORDER BY version DESC
 		LIMIT 1`, farmID)
 	snap, err := scanSnapshot(row)

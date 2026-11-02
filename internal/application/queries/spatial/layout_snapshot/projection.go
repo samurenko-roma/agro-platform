@@ -19,7 +19,7 @@ type UnitDTO struct {
 
 type SnapshotDTO struct {
 	ID          vo.ID     `json:"id"`
-	FarmID      vo.ID     `json:"farmId"`
+	OwnerID     vo.ID     `json:"ownerId"`
 	Version     int       `json:"version"`
 	Description *string   `json:"description,omitempty"`
 	CreatedBy   vo.ID     `json:"createdBy"`
@@ -29,5 +29,5 @@ type SnapshotDTO struct {
 
 type Projection interface {
 	Get(ctx context.Context, id vo.ID) (*SnapshotDTO, error)
-	GetLatest(ctx context.Context, farmID vo.ID) (*SnapshotDTO, error)
+	GetLatest(ctx context.Context, ownerID vo.ID) (*SnapshotDTO, error)
 }

@@ -17,8 +17,8 @@ func New(db uow.DB) lsquery.Projection { return &projection{db: db} }
 
 func (p *projection) Get(ctx context.Context, id vo.ID) (*lsquery.SnapshotDTO, error) {
 	row := p.db.QueryRow(ctx, `
-		SELECT id, farm_id, version, description, created_by, units, created_at
-		FROM spatial_layout_snapshots WHERE id = $1`, id)
+		SELECT id, owner_id, version, description, created_by, units, created_at
+		FROM spatial.layout_snapshots WHERE id = $1`, id)
 	dto, err := scanSnapshot(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -26,13 +26,13 @@ func (p *projection) Get(ctx context.Context, id vo.ID) (*lsquery.SnapshotDTO, e
 	return dto, err
 }
 
-func (p *projection) GetLatest(ctx context.Context, farmID vo.ID) (*lsquery.SnapshotDTO, error) {
+func (p *projection) GetLatest(ctx context.Context, ownerID vo.ID) (*lsquery.SnapshotDTO, error) {
 	row := p.db.QueryRow(ctx, `
-		SELECT id, farm_id, version, description, created_by, units, created_at
-		FROM spatial_layout_snapshots
-		WHERE farm_id = $1
+		SELECT id, owner_id, version, description, created_by, units, created_at
+		FROM spatial.layout_snapshots
+		WHERE owner_id = $1
 		ORDER BY version DESC
-		LIMIT 1`, farmID)
+		LIMIT 1`, ownerID)
 	dto, err := scanSnapshot(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -44,7 +44,7 @@ func scanSnapshot(row interface{ Scan(...any) error }) (*lsquery.SnapshotDTO, er
 	var dto lsquery.SnapshotDTO
 	var unitsJSON []byte
 	if err := row.Scan(
-		&dto.ID, &dto.FarmID, &dto.Version, &dto.Description,
+		&dto.ID, &dto.OwnerID, &dto.Version, &dto.Description,
 		&dto.CreatedBy, &unitsJSON, &dto.CreatedAt,
 	); err != nil {
 		return nil, err
