@@ -43,7 +43,9 @@ func onAllocationAllocated(unitOfWork uow.UnitOfWork) bus.EventHandler {
 				return nil, fmt.Errorf("production unit %s not found", evt.ProductionUnitID)
 			}
 
-			unit.Occupy()
+			if err := unit.Occupy(); err != nil {
+				return nil, fmt.Errorf("occupy production unit %s: %w", evt.ProductionUnitID, err)
+			}
 
 			if err := spatial.Units().Save(ctx, unit); err != nil {
 				return nil, err
@@ -82,7 +84,9 @@ func onAllocationReleased(unitOfWork uow.UnitOfWork) bus.EventHandler {
 				return nil, fmt.Errorf("production unit %s not found", evt.ProductionUnitID)
 			}
 
-			unit.Release()
+			if err := unit.Release(); err != nil {
+				return nil, fmt.Errorf("release production unit %s: %w", evt.ProductionUnitID, err)
+			}
 
 			if err := spatial.Units().Save(ctx, unit); err != nil {
 				return nil, err

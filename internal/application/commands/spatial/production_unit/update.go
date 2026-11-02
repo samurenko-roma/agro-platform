@@ -44,6 +44,9 @@ func (h *Handler) Update(ctx context.Context, payload any) (any, error) {
 		if err != nil {
 			return nil, err
 		}
+		if unit == nil {
+			return nil, ErrProductionUnitNotFound
+		}
 
 		if cmd.Schema != nil {
 			unit.UpdateSchema(cmd.Schema)
