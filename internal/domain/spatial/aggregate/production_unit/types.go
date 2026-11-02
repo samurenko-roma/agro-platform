@@ -36,6 +36,13 @@ const (
 	DWCTank     ProductionUnitType = "DWC_TANK"
 	AeroChamber ProductionUnitType = "AEROPONIC_CHAMBER"
 
+	// ========== ЖИВОТНОВОДСТВО (Livestock) ==========
+	Paddock ProductionUnitType = "PADDOCK" // загон для животных
+	Cage    ProductionUnitType = "CAGE"    // клетка
+
+	// ========== ГРИБОВОДСТВО (Mushroom) ==========
+	SubstrateBag ProductionUnitType = "SUBSTRATE_BAG" // мешок/блок субстрата
+
 	// ========== СЛУЖЕБНЫЕ ТИПЫ (Utility) ==========
 	Reservoir ProductionUnitType = "RESERVOIR"
 	Storage   ProductionUnitType = "STORAGE"

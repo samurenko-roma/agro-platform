@@ -15,18 +15,23 @@ func (DefaultTopology) CanAttach(parent pu.ProductionUnitType, child pu.Producti
 		// Теплица
 		pu.Greenhouse: {pu.GreenhouseZone},
 		pu.GreenhouseZone: {
-			pu.Bed, pu.Rack, pu.NFTChannel, pu.DWCTank, pu.AeroChamber, pu.Slot,
+			pu.Bed, pu.Rack, pu.NFTChannel, pu.DWCTank, pu.AeroChamber,
+			pu.Slot, pu.SubstrateBag,
 		},
 
 		// Контейнерные / стеллажные
 		pu.Rack:          {pu.Shelf},
 		pu.VerticalTower: {pu.Shelf},
 		pu.Shelf:         {pu.Slot, pu.Tray, pu.Pot},
+		pu.Container:     {pu.Pot, pu.Slot, pu.Tray, pu.SubstrateBag},
 
 		// Гидропоника
 		pu.NFTChannel:  {pu.Slot},
 		pu.DWCTank:     {pu.Slot},
 		pu.AeroChamber: {pu.Slot},
+
+		// Животноводство
+		pu.Paddock: {pu.Cage},
 	}
 
 	for _, v := range allowed[parent] {
@@ -36,6 +41,10 @@ func (DefaultTopology) CanAttach(parent pu.ProductionUnitType, child pu.Producti
 	}
 
 	return false
+}
+
+func (DefaultTopology) CanBeRoot(t pu.ProductionUnitType) bool {
+	return RootTypes[t]
 }
 
 // RootTypes — типы, которые ОСМЫСЛЕННО создавать без родителя (верхний
@@ -48,6 +57,7 @@ var RootTypes = map[pu.ProductionUnitType]bool{
 	pu.Greenhouse:    true,
 	pu.Rack:          true,
 	pu.VerticalTower: true,
+	pu.Paddock:       true,
 	pu.Reservoir:     true,
 	pu.Storage:       true,
 	pu.Container:     true,
