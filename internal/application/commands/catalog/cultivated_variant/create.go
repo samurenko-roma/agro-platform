@@ -70,7 +70,10 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			return nil, ErrIncompatibleVariant
 		}
 
-		exist, _ := catalogProvider.CultivatedVariants().Exists(ctx, cmd.Name, cmd.CultivatedItemID)
+		exist, err := catalogProvider.CultivatedVariants().Exists(ctx, cmd.Name, cmd.CultivatedItemID)
+		if err != nil {
+			return nil, err
+		}
 		if exist {
 			return nil, ErrVariantAlreadyExists
 		}

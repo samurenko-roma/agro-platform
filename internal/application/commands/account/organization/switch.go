@@ -2,12 +2,12 @@ package organization
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries/account/dto"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
+	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
@@ -68,11 +68,11 @@ func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) 
 		// Проверяем членство в организации
 		membership, err := membershipRepo.FindByUserAndOrganization(ctx, userID, c.OrganizationID)
 		if err != nil {
-			return nil, errors.New("you don't have access to this organization")
+			return nil, organization.ErrNoAccessToOrganization
 		}
 
 		if !membership.IsActive {
-			return nil, errors.New("membership is not active")
+			return nil, organization.ErrMembershipInactive
 		}
 
 		// Получаем информацию об организации

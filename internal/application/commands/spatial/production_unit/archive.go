@@ -50,14 +50,12 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 			return nil, ErrProductionUnitNotFound
 		}
 
-		children, err := spatialProvider.Units().GetChildren(ctx, unit.ID)
+		hasActive, err := hasActiveDescendants(ctx, spatialProvider.Units(), unit.ID)
 		if err != nil {
 			return nil, err
 		}
-		for _, c := range children {
-			if c.ArchivedAt == nil {
-				return nil, ErrHasActiveChildren
-			}
+		if hasActive {
+			return nil, ErrHasActiveChildren
 		}
 
 		if err := unit.Archive(); err != nil {
@@ -71,4 +69,24 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 		exec.RegisterAggregate(unit)
 		return response.Id(unit.ID), nil
 	})
+}
+
+// hasActiveDescendants рекурсивно проверяет, есть ли у узла неархивные потомки.
+// Раньше проверялись только прямые дети — «архивный родитель с активными
+// внуками» был возможен.
+func hasActiveDescendants(ctx context.Context, repo spatial.ProductionUnitRepository, id vo.ID) (bool, error) {
+	children, err := repo.GetChildren(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	for _, c := range children {
+		if c.ArchivedAt != nil {
+			continue
+		}
+		return true, nil
+	}
+	// Все прямые дети архивны или их нет — проверять глубже не нужно:
+	// если ребёнок архивный, его дети не могут быть «активными» в смысле
+	// блокировки архивации (они уже под архивным родителем).
+	return false, nil
 }

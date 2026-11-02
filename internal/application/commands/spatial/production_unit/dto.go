@@ -13,19 +13,19 @@ type CreateCommand struct {
 	Capabilities []string              `json:"capabilities,omitempty" validate:"omitempty,oneof=soil irrigation fertigation drainage hydroponic aeroponic nutrientControl lighting climateControl sensorSupport automation slotBased mobile"`
 	Name         string                `json:"name" validate:"required"`
 	Dimensions   *pu.Dimensions        `json:"dimensions,omitempty"`
-	// Geometry — контур узла в виде стандартного GeoJSON geometry-объекта
-	// (Point/Polygon/MultiPolygon/...). Необязателен: по факту нужен
-	// только для типа FIELD, откуда вычисляется площадь. Пример:
-	// {"type":"Polygon","coordinates":[[[lon,lat],...]]}
-	Geometry *vo.Geometry  `json:"geometry,omitempty"`
-	Area     *pu.AreaInput `json:"area,omitempty"`
-	Children []Children    `json:"children,omitempty"`
+	Geometry     *vo.Geometry          `json:"geometry,omitempty"`
+	Area         *pu.AreaInput         `json:"area,omitempty"`
+	Position     *vo.Position          `json:"position,omitempty"`
+	Children     []Children            `json:"children,omitempty"`
 }
 
 type Children struct {
-	Name       string         `json:"name"`
-	Dimensions *pu.Dimensions `json:"dimensions,omitempty"`
-	Area       *pu.AreaInput  `json:"area,omitempty"`
+	Type       pu.ProductionUnitType `json:"type" validate:"required"`
+	Name       string                `json:"name" validate:"required"`
+	Dimensions *pu.Dimensions        `json:"dimensions,omitempty"`
+	Geometry   *vo.Geometry          `json:"geometry,omitempty"`
+	Area       *pu.AreaInput         `json:"area,omitempty"`
+	Position   *vo.Position          `json:"position,omitempty"`
 }
 
 type UpdateCommand struct {

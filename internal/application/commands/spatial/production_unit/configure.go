@@ -5,11 +5,11 @@ import (
 	"errors"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
-	spatial2 "github.com/samurenkoroma/agro-platform/internal/application/services/spatial"
+	service "github.com/samurenkoroma/agro-platform/internal/application/services/spatial"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
-	spatial "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
+	repo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
@@ -37,7 +37,7 @@ func (h *Handler) Configure(ctx context.Context, payload any) (any, error) {
 	}
 
 	return h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
-		spatialProvider, ok := provider.(spatial.SpatialProvider)
+		spatialProvider, ok := provider.(repo.SpatialProvider)
 		if !ok {
 			return nil, repository.ErrInvalidProviderType
 		}
@@ -53,9 +53,35 @@ func (h *Handler) Configure(ctx context.Context, payload any) (any, error) {
 			return nil, pu.ErrParentArchived
 		}
 
-		if err := spatial2.NewUnitLayoutGenerator(spatialProvider.Units(), exec).Generate(ctx, parent, cmd.Schema); err != nil {
+		generator := service.NewUnitLayoutGenerator(
+			spatialProvider.Units(),
+			exec,
+			h.topology,
+		)
+
+		created, err := generator.Generate(ctx, parent, cmd.Schema)
+		if err != nil {
 			return nil, err
 		}
+
+		// AreaCalculator — отдельным шагом, после создания.
+		// Generate не считает площадь (политика уровня сервиса).
+		for _, unit := range created {
+			area, ok, err := h.areaCalc.Calculate(ctx, unit)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				continue
+			}
+			unit.SetArea(area)
+			if err := spatialProvider.Units().Save(ctx, unit); err != nil {
+				return nil, err
+			}
+			// unit уже зарегистрирован в exec внутри Generate — повторная
+			// регистрация не нужна (Publish вызовется один раз на агрегат).
+		}
+
 		return response.Id(parent.ID), nil
 	})
 }

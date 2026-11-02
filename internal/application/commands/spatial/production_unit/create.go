@@ -9,13 +9,10 @@ import (
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	spatial "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
-	topology "github.com/samurenkoroma/agro-platform/internal/domain/spatial/service"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
-
-var topologyRules pu.TopologyRules = topology.DefaultTopology{}
 
 // Create production unit
 // @Summary Создать узел
@@ -57,7 +54,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			if parent.ArchivedAt != nil {
 				return nil, pu.ErrParentArchived
 			}
-			if !topologyRules.CanAttach(parent.Type, cmd.Type) {
+			if !h.topology.CanAttach(parent.Type, cmd.Type) {
 				return nil, pu.ErrInvalidHierarchy
 			}
 			parentCode = parent.Code
@@ -73,56 +70,91 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		unit := pu.New(vo.ID(orgId), cmd.ParentID, cmd.Type, code, &cmd.Name, seq)
 		unit.Properties.AddCapabilities(cmd.Capabilities)
 
+		if cmd.Position != nil {
+			unit.Properties.Position = cmd.Position
+		}
 		if cmd.Dimensions != nil {
 			unit.AddDimensions(cmd.Dimensions)
 		}
 		if cmd.Geometry != nil {
-			// Geometry — стандартный GeoJSON (см. vo.Geometry), обязателен по
-			// сути только для FIELD (нужен контур на карте фермы), но
-			// принимается для любого типа. Площадь для Polygon/MultiPolygon
-			// вычисляется из geometry прямо здесь, в домене.
 			if err := unit.SetGeometry(*cmd.Geometry); err != nil {
 				return nil, err
 			}
 		}
+
+		// Площадь: приоритет — ручной override, иначе — AreaCalculator.
 		if cmd.Area != nil {
 			m2, err := cmd.Area.Unit.ToSquareMeters(cmd.Area.Value)
 			if err != nil {
 				return nil, err
 			}
 			unit.SetArea(m2)
+		} else if area, ok, err := h.areaCalc.Calculate(ctx, unit); err != nil {
+			return nil, err
+		} else if ok {
+			unit.SetArea(area)
 		}
 
 		if err := spatialProvider.Units().Save(ctx, unit); err != nil {
 			return nil, err
 		}
 
-		if cmd.Children != nil {
-			seq, err := spatialProvider.Units().GetNextSequence(ctx, vo.ID(orgId), &unit.ID, pu.Bed)
-			for _, child := range cmd.Children {
-				if err != nil {
-					return nil, err
+		if len(cmd.Children) > 0 {
+			// Счётчики seq по типу — разные типы детей имеют независимые счётчики.
+			nextSeq := make(map[pu.ProductionUnitType]int)
+			for i := range cmd.Children {
+				child := &cmd.Children[i]
+
+				if child.Type == "" {
+					return nil, pu.ErrInvalidHierarchy
+				}
+				if !h.topology.CanAttach(unit.Type, child.Type) {
+					return nil, pu.ErrInvalidHierarchy
 				}
 
-				code := pu.BuildCode(unit.Code, pu.Bed, seq)
-				ch := pu.New(vo.ID(orgId), &unit.ID, pu.Bed, code, &child.Name, seq)
+				seq, ok := nextSeq[child.Type]
+				if !ok {
+					s, err := spatialProvider.Units().GetNextSequence(ctx, vo.ID(orgId), &unit.ID, child.Type)
+					if err != nil {
+						return nil, err
+					}
+					seq = s
+				}
 
+				code := pu.BuildCode(unit.Code, child.Type, seq)
+				ch := pu.New(vo.ID(orgId), &unit.ID, child.Type, code, &child.Name, seq)
+
+				if child.Position != nil {
+					ch.Properties.Position = child.Position
+				}
 				if child.Dimensions != nil {
 					ch.AddDimensions(child.Dimensions)
 				}
+				if child.Geometry != nil {
+					if err := ch.SetGeometry(*child.Geometry); err != nil {
+						return nil, err
+					}
+				}
+
 				if child.Area != nil {
 					m2, err := child.Area.Unit.ToSquareMeters(child.Area.Value)
 					if err != nil {
 						return nil, err
 					}
 					ch.SetArea(m2)
+				} else if area, ok, err := h.areaCalc.Calculate(ctx, ch); err != nil {
+					return nil, err
+				} else if ok {
+					ch.SetArea(area)
 				}
+
 				if err := spatialProvider.Units().Save(ctx, ch); err != nil {
 					return nil, err
 				}
-				seq++
+				nextSeq[child.Type] = seq + 1
 			}
 		}
+
 		exec.RegisterAggregate(unit)
 		return response.Id(unit.ID), nil
 	})

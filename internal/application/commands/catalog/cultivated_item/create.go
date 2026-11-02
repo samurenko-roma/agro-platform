@@ -64,7 +64,10 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			return nil, repository.ErrInvalidProviderType
 		}
 
-		exist, _ := catalogProvider.CultivatedItems().Exists(ctx, cmd.Name)
+		exist, err := catalogProvider.CultivatedItems().Exists(ctx, cmd.Name)
+		if err != nil {
+			return nil, err
+		}
 		if exist {
 			return nil, ErrItemAlreadyExists
 		}
