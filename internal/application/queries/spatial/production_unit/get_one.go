@@ -2,6 +2,7 @@ package productionunit
 
 import (
 	"context"
+	"errors"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
@@ -13,9 +14,7 @@ type handler struct {
 }
 
 func NewGetOne(units Projection) queries.Handler {
-	return &handler{
-		units: units,
-	}
+	return &handler{units: units}
 }
 
 type GetOneQuery struct {
@@ -37,5 +36,8 @@ func (h *handler) Ask(ctx context.Context, payload any) (any, error) {
 		return nil, queries.ErrInvalidQueryType
 	}
 	orgId, ok := ctx.Value("organization_id").(string)
+	if !ok {
+		return nil, errors.New("organization_id is required")
+	}
 	return h.units.Get(ctx, vo.ID(q.Id), vo.ID(orgId))
 }

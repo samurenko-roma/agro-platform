@@ -39,12 +39,26 @@ func (p *projection) Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*product
 }
 
 func (p *projection) ListRoots(ctx context.Context, ownerId vo.ID) ([]*productionunit.DTO, error) {
-	sql := `SELECT id, parent_id, type, status, code, area,
-	               ST_AsGeoJSON(geometry), properties,
-	               properties->'metadata'->>'name' AS name
-	        FROM spatial.production_units
-	        WHERE owner_id = $1 AND parent_id IS NULL AND archived_at IS NULL
-	        ORDER BY code`
+	sql := `
+WITH RECURSIVE tree AS (
+	SELECT id, parent_id, type, status, code, area, geometry, properties,
+	       properties->'metadata'->>'name' AS name
+	FROM spatial.production_units
+	WHERE owner_id = $1 AND parent_id IS NULL AND archived_at IS NULL
+
+	UNION ALL
+
+	SELECT c.id, c.parent_id, c.type, c.status, c.code, c.area, c.geometry, c.properties,
+	       c.properties->'metadata'->>'name' AS name
+	FROM spatial.production_units c
+	INNER JOIN tree t ON c.parent_id = t.id
+	WHERE c.archived_at IS NULL
+)
+SELECT id, parent_id, type, status, code, area, ST_AsGeoJSON(geometry), properties,
+       properties->'metadata'->>'name' AS name
+FROM tree
+ORDER BY code
+`
 
 	rows, err := p.db.Query(ctx, sql, ownerId)
 	if err != nil {
@@ -52,20 +66,87 @@ func (p *projection) ListRoots(ctx context.Context, ownerId vo.ID) ([]*productio
 	}
 	defer rows.Close()
 
-	result := make([]*productionunit.DTO, 0)
-
-	for rows.Next() {
-		item, err := scanDTO(rows)
-		if err != nil {
-			return nil, err
-		}
-		dto, err := p.Tree(ctx, &item.ID)
-		if err != nil {
-			continue
-		}
-		result = append(result, dto)
+	type rawNode struct {
+		ID         vo.ID
+		ParentID   *vo.ID
+		Type       string
+		Status     string
+		Code       string
+		Area       float64
+		Geometry   *vo.Geometry
+		Properties map[string]any
+		Name       string
 	}
 
+	var nodes []rawNode
+	for rows.Next() {
+		var item rawNode
+		var geometryRaw *string
+		var propertiesRaw []byte
+
+		if err := rows.Scan(
+			&item.ID, &item.ParentID, &item.Type, &item.Status,
+			&item.Code, &item.Area, &geometryRaw, &propertiesRaw, &item.Name,
+		); err != nil {
+			return nil, err
+		}
+		if geometryRaw != nil {
+			geom, err := vo.GeometryFromJSON([]byte(*geometryRaw))
+			if err != nil {
+				return nil, err
+			}
+			item.Geometry = &geom
+		}
+		if propertiesRaw != nil {
+			if err := json.Unmarshal(propertiesRaw, &item.Properties); err != nil {
+				return nil, err
+			}
+		}
+		nodes = append(nodes, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	// Строим карты и собираем деревья от корней (parent_id == nil).
+	nodeMap := make(map[vo.ID]rawNode)
+	childrenMap := make(map[vo.ID][]vo.ID)
+	var rootIDs []vo.ID
+
+	for _, n := range nodes {
+		nodeMap[n.ID] = n
+		if n.ParentID != nil {
+			childrenMap[*n.ParentID] = append(childrenMap[*n.ParentID], n.ID)
+		} else {
+			rootIDs = append(rootIDs, n.ID)
+		}
+	}
+
+	var build func(id vo.ID) *productionunit.DTO
+	build = func(id vo.ID) *productionunit.DTO {
+		n := nodeMap[id]
+		result := productionunit.DTO{
+			ID:         n.ID,
+			ParentID:   n.ParentID,
+			Type:       n.Type,
+			Status:     n.Status,
+			Code:       n.Code,
+			Area:       pu.AreaInput{Value: n.Area, Unit: "HECTARE"},
+			Geometry:   n.Geometry,
+			Properties: n.Properties,
+			Name:       n.Name,
+			Children:   make([]*productionunit.DTO, 0),
+		}
+		for _, childID := range childrenMap[id] {
+			result.Children = append(result.Children, build(childID))
+		}
+		return &result
+	}
+
+	result := make([]*productionunit.DTO, 0, len(rootIDs))
+	for _, rootID := range rootIDs {
+		result = append(result, build(rootID))
+	}
 	return result, nil
 }
 

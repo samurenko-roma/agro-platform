@@ -116,7 +116,7 @@ func (r *productionUnitRepository) Save(ctx context.Context, unit *pu.Production
 					status     = excluded.status,
 					type       = excluded.type,
 					properties = excluded.properties,
-					geometry   = excluded.geometry,
+					geometry    = COALESCE(excluded.geometry, spatial.production_units.geometry),
 					updated_at = excluded.updated_at,
 					archived_at = excluded.archived_at`
 
