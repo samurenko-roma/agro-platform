@@ -45,9 +45,6 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		return nil, ErrInvalidKind
 	}
 	category := cultivateditem.Category(cmd.Category)
-	if !category.IsValid() {
-		return nil, ErrInvalidCategory
-	}
 
 	var profile cultivateditem.GrowingProfile
 	if len(cmd.GrowingProfile) > 0 && string(cmd.GrowingProfile) != "null" {

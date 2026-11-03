@@ -25,4 +25,5 @@ var (
 	ErrInvalidKind                  = errors.New("invalid item kind")
 	ErrInvalidCategory              = errors.New("invalid category")
 	ErrProfileRequired              = errors.New("growing profile is required for this operation")
+	ErrAlreadyArchived              = errors.New("cultivated item already archived")
 )

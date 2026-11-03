@@ -31,7 +31,9 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 
-		variant.Archive()
+		if err := variant.Archive(); err != nil {
+			return nil, err
+		}
 
 		if err := catalogProvider.CultivatedVariants().Save(ctx, variant); err != nil {
 			return nil, err

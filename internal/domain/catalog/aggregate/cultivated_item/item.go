@@ -28,7 +28,7 @@ func New(name string, kind Kind, category Category, family string) (*CultivatedI
 	if !kind.IsValid() {
 		return nil, ErrInvalidKind
 	}
-	if !category.IsValid() {
+	if !category.IsValidFor(kind) {
 		return nil, ErrInvalidCategory
 	}
 	now := time.Now()
@@ -90,9 +90,15 @@ func (a *CultivatedItem) Validate() error {
 	return nil
 }
 
-func (a *CultivatedItem) Archive() {
+// Archive помечает культуру архивной. Идемпотентен: повторный вызов
+// возвращает ErrAlreadyArchived без изменения состояния и без события.
+func (a *CultivatedItem) Archive() error {
+	if a.ArchivedAt != nil {
+		return ErrAlreadyArchived
+	}
 	now := time.Now()
 	a.ArchivedAt = &now
 	a.UpdatedAt = now
 	a.AddEvent(NewItemArchived(a.ID))
+	return nil
 }

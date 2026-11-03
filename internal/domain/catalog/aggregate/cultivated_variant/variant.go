@@ -57,9 +57,16 @@ func (v *CultivatedVariant) ClearVariantProfile() {
 	v.UpdatedAt = time.Now()
 	//v.AddEvent(NewProfileCleared(v.ID))
 }
-func (v *CultivatedVariant) Archive() {
+
+// Archive помечает сорт/породу/штамм архивным. Идемпотентен: повторный
+// вызов возвращает ErrAlreadyArchived без изменения состояния и без события.
+func (v *CultivatedVariant) Archive() error {
+	if v.ArchivedAt != nil {
+		return ErrAlreadyArchived
+	}
 	now := time.Now()
 	v.ArchivedAt = &now
 	v.UpdatedAt = now
 	v.AddEvent(NewVariantArchived(v.ID))
+	return nil
 }

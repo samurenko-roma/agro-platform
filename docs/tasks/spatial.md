@@ -29,13 +29,14 @@
   когда задействуем.
 - [ ] Реализация GeometryAreaProvider (PostGIS ST_Area) — в репозитории.
 
-## Catalog — рефакторинг после spatial
-
-- [ ] Validate() профилей — инвертированные IsValid() поправлены (сделано).
-- [ ] YieldPotential.Validate / EnvironmentTolerance.Validate — дописать или удалить.
-- [ ] Дубли BreedProfile/HusbandryProfile, MycologyProfile/StrainProfile.
-- [ ] Category: только растения или общая.
-- [ ] VariantType ↔ Kind — проверять соответствие.
-- [ ] SetGrowingProfile/SetVariantProfile — вызывать Validate() в сеттере.
-- [ ] Archive() — идемпотентность.
-- [ ] Сериализация профилей — дискриминатор + type-switch.
+### 1.4. Category для animals/mushrooms — закрыто
+- [x] Category расширена: PLANT (11), ANIMAL (7: CATTLE/POULTRY/RABBIT/SHEEP/PIG/BEE/FISH),
+  MUSHROOM (2: EDIBLE/MEDICINAL).
+- [x] Category.IsValidFor(kind) — проверка в New.
+- [x] Category.IsValid() — удалён.
+- [x] Create: убрана дублирующая проверка category.IsValid().
+- [x] Family — обязателен для всех Kind (оставлено).
+- [x] Тесты: category_test.go (IsValidFor), item_test.go (mismatch/ok).
+- [ ] ВАЖНО: фронт должен знать — category теперь зависит от Kind.
+  Для ANIMAL слать CATTLE/POULTRY/..., для MUSHROOM — EDIBLE/MEDICINAL.
+  Одновременно с релизом обновить валидацию на фронте.

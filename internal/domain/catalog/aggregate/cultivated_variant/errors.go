@@ -18,4 +18,5 @@ var (
 	ErrInvalidCycleDays            = errors.New("cycle days must be > 0")
 	ErrInvalidFruitingTemperature  = errors.New("fruiting temperature min must be <= max")
 	ErrProfileRequired             = errors.New("growing profile is required for this operation")
+	ErrAlreadyArchived             = errors.New("cultivated variant already archived")
 )
