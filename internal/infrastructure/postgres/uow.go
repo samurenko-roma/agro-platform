@@ -62,7 +62,10 @@ func (u *unitOfWork) Execute(ctx context.Context, build func(db uow.DB) reposito
 	}
 	log.Debug("uow: transaction committed")
 	if err := u.dispatchEvents(ctx, exec); err != nil {
-		return nil, err
+		// Данные уже закоммичены — возвращать ошибку нельзя, иначе клиент
+		// решит, что ничего не сохранилось. Логируем; для надёжной доставки
+		// нужен outbox (отдельная задача).
+		log.Error("uow: event dispatch failed (data already committed)", "error", err)
 	}
 	log.Debug("uow: events dispatched")
 	return data, nil
