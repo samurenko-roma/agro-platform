@@ -9,6 +9,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
+	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 )
 
 type AuthMiddleware struct {
@@ -43,10 +44,10 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 
 		ctx := r.Context()
-		ctx = context.WithValue(ctx, "user_id", claims.UserID)
+		ctx = context.WithValue(ctx, ctxkeys.UserID, claims.UserID)
 		ctx = context.WithValue(ctx, "username", claims.Username)
 		ctx = context.WithValue(ctx, "email", claims.Email)
-		ctx = context.WithValue(ctx, "organization_id", claims.OrganizationID)
+		ctx = context.WithValue(ctx, ctxkeys.OrganizationID, claims.OrganizationID)
 		ctx = context.WithValue(ctx, "org_role", organization.OrganizationRole(claims.OrgRole))
 		ctx = context.WithValue(ctx, "role", user.Role(claims.Role))
 
@@ -56,7 +57,7 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 
 // GetOrganizationID извлекает ID текущей организации из контекста
 func GetOrganizationID(ctx context.Context) string {
-	if orgID, ok := ctx.Value("organization_id").(string); ok {
+	if orgID, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID); ok {
 		return orgID
 	}
 	return ""

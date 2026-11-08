@@ -275,55 +275,6 @@ definitions:
       roleName:
         type: string
     type: object
-  github_com_samurenkoroma_agro-platform_internal_application_queries_production_growing_cycle.AllocationDTO:
-    properties:
-      area:
-        type: number
-      cycleId:
-        type: string
-      cycleName:
-        type: string
-      daysToMaturity:
-        type: integer
-      endDate:
-        type: string
-      productionUnitId:
-        type: string
-      productionUnitName:
-        type: string
-      progress:
-        type: integer
-      stage:
-        type: string
-      startDate:
-        type: string
-      status:
-        type: string
-      varietyName:
-        type: string
-    type: object
-  growingcycle.ListItem:
-    properties:
-      allocatedArea:
-        type: number
-      allocations:
-        items:
-          $ref: '#/definitions/github_com_samurenkoroma_agro-platform_internal_application_queries_production_growing_cycle.AllocationDTO'
-        type: array
-      count:
-        type: integer
-      cropName:
-        type: string
-      progress:
-        type: integer
-      tasksCount:
-        type: integer
-    type: object
-  growingcycle.ListQuery:
-    properties:
-      unitId:
-        type: string
-    type: object
   jwt.TokenPair:
     properties:
       accessToken:
@@ -390,8 +341,17 @@ definitions:
         $ref: '#/definitions/productionunit.AreaInput'
       dimensions:
         $ref: '#/definitions/productionunit.Dimensions'
+      geometry:
+        $ref: '#/definitions/valueobject.Geometry'
       name:
         type: string
+      position:
+        $ref: '#/definitions/valueobject.Position'
+      type:
+        $ref: '#/definitions/productionunit.ProductionUnitType'
+    required:
+    - name
+    - type
     type: object
   productionunit.ConfigureCommand:
     properties:
@@ -429,17 +389,13 @@ definitions:
       dimensions:
         $ref: '#/definitions/productionunit.Dimensions'
       geometry:
-        allOf:
-        - $ref: '#/definitions/valueobject.Geometry'
-        description: |-
-          Geometry — контур узла в виде стандартного GeoJSON geometry-объекта
-          (Point/Polygon/MultiPolygon/...). Необязателен: по факту нужен
-          только для типа FIELD, откуда вычисляется площадь. Пример:
-          {"type":"Polygon","coordinates":[[[lon,lat],...]]}
+        $ref: '#/definitions/valueobject.Geometry'
       name:
         type: string
       parentId:
         type: string
+      position:
+        $ref: '#/definitions/valueobject.Position'
       type:
         $ref: '#/definitions/productionunit.ProductionUnitType'
     required:
@@ -519,7 +475,7 @@ definitions:
     type: object
   productionunit.LayoutSchema:
     properties:
-      beds:
+      elements:
         items:
           $ref: '#/definitions/productionunit.Element'
         type: array
@@ -543,9 +499,39 @@ definitions:
     - NFT_CHANNEL
     - DWC_TANK
     - AEROPONIC_CHAMBER
+    - PADDOCK
+    - CAGE
+    - SUBSTRATE_BAG
     - RESERVOIR
     - STORAGE
     type: string
+    x-enum-comments:
+      Cage: клетка
+      Paddock: загон для животных
+      SubstrateBag: мешок/блок субстрата
+    x-enum-descriptions:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - загон для животных
+    - клетка
+    - мешок/блок субстрата
+    - ""
+    - ""
     x-enum-varnames:
     - Field
     - Plot
@@ -564,6 +550,9 @@ definitions:
     - NFTChannel
     - DWCTank
     - AeroChamber
+    - Paddock
+    - Cage
+    - SubstrateBag
     - Reservoir
     - Storage
   productionunit.UpdateCommand:
@@ -627,6 +616,18 @@ definitions:
     - GeometryMultiPolygon
   valueobject.Metadata:
     additionalProperties: {}
+    type: object
+  valueobject.Position:
+    properties:
+      x:
+        format: float64
+        type: number
+      "y":
+        format: float64
+        type: number
+      z:
+        format: float64
+        type: number
     type: object
 host: api.lab.note
 info:
@@ -1077,36 +1078,6 @@ paths:
       summary: Список сортов/пород/штаммов
       tags:
       - catalog
-  /api/queries/production.list_growing_cycles:
-    post:
-      consumes:
-      - application/json
-      description: Список посевов
-      parameters:
-      - description: Фильтр по unit
-        in: body
-        name: request
-        schema:
-          $ref: '#/definitions/growingcycle.ListQuery'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  items:
-                    $ref: '#/definitions/growingcycle.ListItem'
-                  type: array
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Список посевов
-      tags:
-      - production
   /api/queries/spatial.get_production_unit:
     post:
       consumes:

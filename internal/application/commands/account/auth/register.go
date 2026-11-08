@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
@@ -60,10 +61,14 @@ func (h *AuthHandler) Register(ctx context.Context, payload any) (any, error) {
 		orgRepo := authProvider.Organizations()
 		membershipRepo := authProvider.Memberships()
 
-		if existing, _ := userRepo.FindByEmail(ctx, cmd.Email); existing != nil {
+		if existing, err := userRepo.FindByEmail(ctx, cmd.Email); err != nil && !errors.Is(err, account.ErrUserNotFound) {
+			return nil, err
+		} else if existing != nil {
 			return nil, account.ErrUserAlreadyExists
 		}
-		if existing, _ := userRepo.FindByUsername(ctx, cmd.Username); existing != nil {
+		if existing, err := userRepo.FindByUsername(ctx, cmd.Username); err != nil && !errors.Is(err, account.ErrUserNotFound) {
+			return nil, err
+		} else if existing != nil {
 			return nil, account.ErrUserAlreadyExists
 		}
 

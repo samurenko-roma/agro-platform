@@ -2,7 +2,6 @@ package productionunit
 
 import (
 	"context"
-	"errors"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	service "github.com/samurenkoroma/agro-platform/internal/application/services/spatial"
@@ -12,6 +11,7 @@ import (
 	repo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
+	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -31,9 +31,9 @@ func (h *Handler) Configure(ctx context.Context, payload any) (any, error) {
 		return nil, command.ErrInvalidCommandType
 	}
 
-	orgId, ok := ctx.Value("organization_id").(string)
+	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
 	if !ok {
-		return nil, errors.New("organization_id is required")
+		return nil, command.ErrMissingOrganizationID
 	}
 
 	return h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {

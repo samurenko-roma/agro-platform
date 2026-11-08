@@ -2,11 +2,11 @@ package productionunit
 
 import (
 	"context"
-	"errors"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	_ "github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
+	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 )
 
 type handler struct {
@@ -35,9 +35,9 @@ func (h *handler) Ask(ctx context.Context, payload any) (any, error) {
 	if !ok {
 		return nil, queries.ErrInvalidQueryType
 	}
-	orgId, ok := ctx.Value("organization_id").(string)
+	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
 	if !ok {
-		return nil, errors.New("organization_id is required")
+		return nil, queries.ErrMissingOrganizationID
 	}
 	return h.units.Get(ctx, vo.ID(q.Id), vo.ID(orgId))
 }

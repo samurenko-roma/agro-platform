@@ -13,6 +13,7 @@ import (
 	spatial "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
+	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -22,11 +23,11 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		return nil, command.ErrInvalidCommandType
 	}
 
-	orgId, ok := ctx.Value("organization_id").(string)
+	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
 	if !ok {
-		return nil, errors.New("organization_id is required")
+		return nil, command.ErrMissingOrganizationID
 	}
-	userId, ok := ctx.Value("user_id").(string)
+	userId, ok := ctxkeys.FromContext(ctx, ctxkeys.UserID)
 	if !ok {
 		return nil, errors.New("user_id is required")
 	}

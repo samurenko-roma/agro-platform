@@ -21,13 +21,13 @@ func (m MycologyProfile) Validate() error {
 	if m.FruitingWaves < 0 {
 		return ErrInvalidFruitingWaves
 	}
-	if m.FruitingTemperature.Min > m.FruitingTemperature.Max {
+	if m.FruitingTemperature.IsInvalid() {
 		return ErrInvalidFruitingTemperature
 	}
-	if m.IncubationTemperature.Min > m.IncubationTemperature.Max {
+	if m.IncubationTemperature.IsInvalid() {
 		return ErrInvalidIncubationTemperature
 	}
-	if m.Humidity.Min > m.Humidity.Max {
+	if m.Humidity.IsInvalid() {
 		return ErrInvalidHumidity
 	}
 	return nil

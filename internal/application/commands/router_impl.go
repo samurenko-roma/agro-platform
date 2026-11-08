@@ -26,7 +26,7 @@ func (r *router) Register(cmd string, handler Handler, decoder DecoderFunc) {
 func (r *router) Dispatch(ctx context.Context, commandName string, cmd any) (any, error) {
 	handler, ok := r.handlers[commandName]
 	if !ok {
-		return nil, errors.New("command handler not found")
+		return nil, ErrCommandNotFound
 	}
 	return handler(ctx, cmd)
 }

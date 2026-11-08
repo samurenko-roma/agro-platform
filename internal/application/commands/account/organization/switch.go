@@ -12,6 +12,7 @@ import (
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
+	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -43,7 +44,7 @@ func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) 
 	}
 
 	// Получаем текущего пользователя из контекста
-	userID, ok := ctx.Value("user_id").(string)
+	userID, ok := ctxkeys.FromContext(ctx, ctxkeys.UserID)
 	if !ok {
 		return nil, user.ErrUnauthorized
 	}

@@ -1,28 +1,25 @@
 package valueobject
 
-import "errors"
-
-var ErrInvalidRange = errors.New(
-	"invalid range",
-)
-
+// Range — диапазон [Min, Max]. Nil-поля = «не задано».
 type Range struct {
-	Min float64
-	Max float64
+	Min *float64 `json:"Min,omitempty"`
+	Max *float64 `json:"Max,omitempty"`
 }
 
-func NewRange(min float64, max float64) (Range, error) {
-	if min > max {
-		return Range{}, ErrInvalidRange
+// IsZero — true, если ни Min, ни Max не заданы.
+func (r Range) IsZero() bool {
+	return r.Min == nil && r.Max == nil
+}
+
+// IsInvalid — true, если оба заданы и Min > Max.
+func (r Range) IsInvalid() bool {
+	if r.Min == nil || r.Max == nil {
+		return false
 	}
-
-	return Range{Min: min, Max: max}, nil
+	return *r.Min > *r.Max
 }
 
-func (r Range) Contains(v float64) bool {
-	return v >= r.Min && v <= r.Max
-}
-
+// IsValid — !IsInvalid. Удобно для проверок.
 func (r Range) IsValid() bool {
-	return r.Min < r.Max
+	return !r.IsInvalid()
 }

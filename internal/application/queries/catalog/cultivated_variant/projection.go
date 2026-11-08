@@ -18,7 +18,7 @@ type Detail struct {
 	Name             string          `json:"name"`
 	VariantType      string          `json:"variantType"`
 	Breeder          *string         `json:"breeder,omitempty"`
-	VariantProfile   json.RawMessage `json:"variantProfile"`
+	VariantProfile   json.RawMessage `json:"variantProfile,omitempty"`
 	Metadata         vo.Metadata     `json:"metadata"`
 }
 

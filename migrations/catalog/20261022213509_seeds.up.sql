@@ -11,32 +11,6 @@ VALUES ('f271762a-8322-4269-9351-14039e1f8d5c',
             "ThermalRequirements": {
               "BaseTemperature": 10,
               "UpperTemperature": 32
-            },
-            "Tolerance": {
-              "Temperature": {
-                "Min": 15,
-                "Max": 30
-              },
-              "Humidity": {
-                "Min": 60,
-                "Max": 80
-              }
-            },
-            "WaterRequirement": {
-              "DailyNeedMin": 1.5,
-              "DailyNeedOpt": 2.5
-            },
-            "LightRequirement": {
-              "PPFDMin": 300,
-              "PPFDOpt": 600,
-              "DayLengthMin": 12,
-              "DayLengthOpt": 14,
-              "PhotoperiodType": "neutral"
-            },
-            "PhenophaseGDD": [],
-            "Maturity": {
-              "DaysToHarvest": 95,
-              "GDDToHarvest": 1200
             }
           }
         }'::jsonb)
@@ -71,8 +45,7 @@ VALUES ('851c3783-3623-4b88-ba45-446a0cb239b8',
               "PerSquareMeterKG": 12
             },
             "Environment": {
-              "TemperatureMin": 18,
-              "TemperatureMax": 28
+              "Temperature": {"Min": 18,"Max": 28}
             },
             "Harvest": {
               "Mode": "MULTI",

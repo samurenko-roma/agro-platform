@@ -28,7 +28,7 @@ type Detail struct {
 	Kind           string          `json:"kind"`
 	Category       string          `json:"category"`
 	Family         string          `json:"family"`
-	GrowingProfile json.RawMessage `json:"growingProfile"` // полиморфный, отдаём как есть
+	GrowingProfile json.RawMessage `json:"growingProfile,omitempty"`
 	Metadata       vo.Metadata     `json:"metadata"`
 	Varieties      []Variety       `json:"variants"`
 }

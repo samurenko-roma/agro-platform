@@ -2,9 +2,9 @@ package eventhandlers
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
+	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/production/aggregate/allocation"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
@@ -12,6 +12,7 @@ import (
 	spatialrepo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	spatialProviders "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/bus"
+	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -26,9 +27,9 @@ func onAllocationAllocated(unitOfWork uow.UnitOfWork) bus.EventHandler {
 		if !ok {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		orgId, ok := ctx.Value("organization_id").(string)
+		orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
 		if !ok {
-			return errors.New("organization_id is required")
+			return commands.ErrMissingOrganizationID
 		}
 		_, err := unitOfWork.Execute(ctx, spatialProviders.NewSpatialProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
 			spatial, ok := p.(spatialrepo.SpatialProvider)
@@ -65,9 +66,9 @@ func onAllocationReleased(unitOfWork uow.UnitOfWork) bus.EventHandler {
 		if !ok {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		orgId, ok := ctx.Value("organization_id").(string)
+		orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
 		if !ok {
-			return errors.New("organization_id is required")
+			return commands.ErrMissingOrganizationID
 		}
 
 		_, err := unitOfWork.Execute(ctx, spatialProviders.NewSpatialProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {

@@ -47,8 +47,6 @@ func (h *AuthHandler) Login(ctx context.Context, payload any) (any, error) {
 		// Приводим провайдер к нужному типу
 		authProvider, ok := provider.(domain.AccountProvider)
 		if !ok {
-			if !ok {
-			}
 			return nil, repository.ErrInvalidProviderType
 		}
 
@@ -98,7 +96,9 @@ func (h *AuthHandler) Login(ctx context.Context, payload any) (any, error) {
 
 		// Обновляем время последнего входа
 		user.UpdateLastLogin()
-		userRepo.Update(ctx, user)
+		if err := userRepo.Update(ctx, user); err != nil {
+			return nil, err
+		}
 
 		exec.RegisterAggregate(user)
 		return LoginResult{

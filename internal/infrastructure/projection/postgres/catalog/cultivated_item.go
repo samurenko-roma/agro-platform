@@ -73,7 +73,7 @@ func (p *itemProjection) Get(ctx context.Context, id vo.ID) (*itemquery.Detail, 
 	}
 
 	var profileRaw json.RawMessage
-	if growingProfile != nil {
+	if len(growingProfile) > 0 {
 		profileRaw = json.RawMessage(growingProfile)
 	}
 

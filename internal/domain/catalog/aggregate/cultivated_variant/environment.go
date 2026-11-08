@@ -2,15 +2,10 @@ package cultivatedvariant
 
 import vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 
+// EnvironmentTolerance — толерантность сорта.
+//
+// На MVP — только Temperature/Humidity. PH/EC/CO2 вернём в MVP.
 type EnvironmentTolerance struct {
 	Temperature *vo.Range
 	Humidity    *vo.Range
-	PH          *vo.Range
-	EC          *vo.Range
-	CO2         *vo.Range
-}
-
-func (e EnvironmentTolerance) Validate() error {
-	// Min <= Max для каждой пары
-	return nil
 }

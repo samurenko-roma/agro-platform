@@ -30,12 +30,12 @@ func (p *variantProjection) Get(ctx context.Context, id vo.ID) (*variantquery.De
 	var (
 		rowID, itemID, name, variantType string
 		breeder                          sql.NullString
-		profileJSON, metadataJSON        []byte
+		profileRaw, metadataJSON         []byte
 	)
 
 	err := p.db.QueryRow(ctx, q, id).Scan(
 		&rowID, &itemID, &name, &variantType, &breeder,
-		&profileJSON, &metadataJSON,
+		&profileRaw, &metadataJSON,
 	)
 	if err != nil {
 		return nil, err
@@ -46,13 +46,18 @@ func (p *variantProjection) Get(ctx context.Context, id vo.ID) (*variantquery.De
 		return nil, err
 	}
 
+	var profileJSON json.RawMessage
+	if profileRaw != nil { // []byte из БД
+		profileJSON = json.RawMessage(profileRaw)
+	}
+
 	return &variantquery.Detail{
 		ID:               vo.ID(rowID),
 		CultivatedItemID: vo.ID(itemID),
 		Name:             name,
 		VariantType:      variantType,
 		Breeder:          nullableString(breeder),
-		VariantProfile:   json.RawMessage(profileJSON),
+		VariantProfile:   profileJSON,
 		Metadata:         meta,
 	}, nil
 }

@@ -18,7 +18,7 @@ func (s StrainProfile) Validate() error {
 	if s.CycleDays <= 0 {
 		return ErrInvalidCycleDays
 	}
-	if s.FruitingTempRange.Min > s.FruitingTempRange.Max {
+	if s.FruitingTempRange.IsInvalid() {
 		return ErrInvalidFruitingTemperature
 	}
 	return nil
