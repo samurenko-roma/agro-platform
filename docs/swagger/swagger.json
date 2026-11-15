@@ -305,6 +305,206 @@
                 }
             }
         },
+        "/api/commands/cultivation.add_growing_plan_stage": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "удалить этап в плане выращивания",
+                "parameters": [
+                    {
+                        "description": "planId + stage",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.RemoveStageCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.archive_growing_plan": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Архивировать план выращивания",
+                "parameters": [
+                    {
+                        "description": "ID плана",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.ArchiveCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.create_growing_plan": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Создать план выращивания",
+                "parameters": [
+                    {
+                        "description": "Параметры плана",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.CreateCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.update_growing_plan": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Обновить план выращивания (name/description)",
+                "parameters": [
+                    {
+                        "description": "ID и новые поля",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.UpdateCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/commands/spatial.archive_production_unit": {
             "post": {
                 "security": [
@@ -774,6 +974,108 @@
                 }
             }
         },
+        "/api/queries/cultivation.get_growing_plan": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Получить план выращивания",
+                "parameters": [
+                    {
+                        "description": "ID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.GetOneQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/growingplan.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/queries/cultivation.list_growing_plans": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Список планов выращивания",
+                "parameters": [
+                    {
+                        "description": "Фильтр",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.ListQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/growingplan.ListItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/queries/spatial.get_production_unit": {
             "post": {
                 "security": [
@@ -1232,7 +1534,6 @@
                     "type": "string"
                 },
                 "growingProfile": {
-                    "description": "полиморфный, отдаём как есть",
                     "type": "array",
                     "items": {
                         "type": "integer"
@@ -1256,7 +1557,7 @@
                 "variants": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/cultivateditem.Variety"
+                        "$ref": "#/definitions/cultivateditem.Variant"
                     }
                 }
             }
@@ -1336,9 +1637,12 @@
                 }
             }
         },
-        "cultivateditem.Variety": {
+        "cultivateditem.Variant": {
             "type": "object",
             "properties": {
+                "breeder": {
+                    "type": "string"
+                },
                 "daysToHarvest": {
                     "type": "string"
                 },
@@ -1471,6 +1775,450 @@
                 },
                 "roleName": {
                     "type": "string"
+                }
+            }
+        },
+        "growingplan.AddStageCommand": {
+            "type": "object",
+            "required": [
+                "planId",
+                "stage"
+            ],
+            "properties": {
+                "planId": {
+                    "type": "string"
+                },
+                "stage": {
+                    "$ref": "#/definitions/growingplan.StageDTO"
+                }
+            }
+        },
+        "growingplan.ArchiveCommand": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.CreateCommand": {
+            "type": "object",
+            "required": [
+                "cultivatedItemId",
+                "name"
+            ],
+            "properties": {
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "cultivatedVariantId": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.Detail": {
+            "type": "object",
+            "properties": {
+                "archivedAt": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "cultivatedVariantId": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "estimatedCost": {
+                    "type": "number"
+                },
+                "estimatedDurationDays": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/valueobject.Metadata"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/growingplan.Stage"
+                    }
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.GetOneQuery": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.ListItem": {
+            "type": "object",
+            "properties": {
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "cultivatedVariantId": {
+                    "type": "string"
+                },
+                "estimatedDurationDays": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stagesCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "growingplan.ListQuery": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "cultivatedVariantId": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.Operation": {
+            "type": "object",
+            "properties": {
+                "conditions": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "description": "локальный id (внутри плана)",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "recurrence": {
+                    "description": "nil = однократно",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/growingplan.Recurrence"
+                        }
+                    ]
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/growingplan.Resource"
+                    }
+                },
+                "workHours": {
+                    "type": "number"
+                }
+            }
+        },
+        "growingplan.OperationDTO": {
+            "type": "object",
+            "required": [
+                "id",
+                "name"
+            ],
+            "properties": {
+                "conditions": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "recurrence": {
+                    "$ref": "#/definitions/growingplan.RecurrenceDTO"
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/growingplan.ResourceDTO"
+                    }
+                },
+                "workHours": {
+                    "type": "number"
+                }
+            }
+        },
+        "growingplan.Recurrence": {
+            "type": "object",
+            "properties": {
+                "everyDays": {
+                    "type": "integer"
+                },
+                "maxTimes": {
+                    "description": "nil = без ограничения",
+                    "type": "integer"
+                }
+            }
+        },
+        "growingplan.RecurrenceDTO": {
+            "type": "object",
+            "properties": {
+                "everyDays": {
+                    "type": "integer"
+                },
+                "maxTimes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "growingplan.RemoveStageCommand": {
+            "type": "object",
+            "required": [
+                "planId",
+                "stageId"
+            ],
+            "properties": {
+                "planId": {
+                    "type": "string"
+                },
+                "stageId": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.Resource": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "perArea": {
+                    "description": "true = на м², false = на растение/грядку",
+                    "type": "boolean"
+                },
+                "type": {
+                    "$ref": "#/definitions/growingplan.ResourceType"
+                },
+                "unit": {
+                    "description": "\"л\", \"кг\", \"г\"",
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.ResourceDTO": {
+            "type": "object",
+            "required": [
+                "name",
+                "type",
+                "unit"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "perArea": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "$ref": "#/definitions/growingplan.ResourceType"
+                },
+                "unit": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.ResourceType": {
+            "type": "string",
+            "enum": [
+                "WATER",
+                "FERTILIZER",
+                "SOIL_AMENDMENT",
+                "SEED",
+                "OTHER"
+            ],
+            "x-enum-varnames": [
+                "ResourceWater",
+                "ResourceFertilizer",
+                "ResourceSoilAmendment",
+                "ResourceSeed",
+                "ResourceOther"
+            ]
+        },
+        "growingplan.Stage": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "durationDays": {
+                    "description": "длительность этапа",
+                    "type": "integer"
+                },
+                "id": {
+                    "description": "локальный id",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "offsetDays": {
+                    "description": "от начала плана",
+                    "type": "integer"
+                },
+                "operations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/growingplan.Operation"
+                    }
+                },
+                "order": {
+                    "type": "integer"
+                },
+                "type": {
+                    "$ref": "#/definitions/growingplan.StageType"
+                }
+            }
+        },
+        "growingplan.StageDTO": {
+            "type": "object",
+            "required": [
+                "id",
+                "name",
+                "type"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "durationDays": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "offsetDays": {
+                    "type": "integer"
+                },
+                "operations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/growingplan.OperationDTO"
+                    }
+                },
+                "order": {
+                    "type": "integer"
+                },
+                "type": {
+                    "$ref": "#/definitions/growingplan.StageType"
+                }
+            }
+        },
+        "growingplan.StageType": {
+            "type": "string",
+            "enum": [
+                "PREPARATION",
+                "PLANTING",
+                "CARE",
+                "HARVEST",
+                "OTHER"
+            ],
+            "x-enum-comments": {
+                "StageCare": "уход (полив, подкормка, ...)",
+                "StageHarvest": "сбор урожая",
+                "StageOther": "прочее",
+                "StagePlanting": "посадка/посев",
+                "StagePreparation": "подготовка почвы/помещения"
+            },
+            "x-enum-descriptions": [
+                "подготовка почвы/помещения",
+                "посадка/посев",
+                "уход (полив, подкормка, ...)",
+                "сбор урожая",
+                "прочее"
+            ],
+            "x-enum-varnames": [
+                "StagePreparation",
+                "StagePlanting",
+                "StageCare",
+                "StageHarvest",
+                "StageOther"
+            ]
+        },
+        "growingplan.UpdateCommand": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.UpdateStageCommand": {
+            "type": "object",
+            "required": [
+                "planId",
+                "stage"
+            ],
+            "properties": {
+                "planId": {
+                    "type": "string"
+                },
+                "stage": {
+                    "$ref": "#/definitions/growingplan.StageDTO"
                 }
             }
         },

@@ -38,6 +38,7 @@ func getModules(moduleFlag string) []module {
 		{Name: "spatial", Path: "migrations/spatial"},
 		{Name: "agronomy", Path: "migrations/agronomy"},
 		{Name: "production", Path: "migrations/production"},
+		{Name: "cultivation", Path: "migrations/cultivation"},
 		{Name: "operations", Path: "migrations/operations"},
 		{Name: "inventory", Path: "migrations/inventory"},
 		//{Name: "shared", Path: "shared/infrastructure/persistence/postgres/migrations"},
@@ -53,7 +54,7 @@ func getModules(moduleFlag string) []module {
 		}
 	}
 
-	log.Fatalf("Неизвестный модуль: %s. Доступные: spatial, agronomy, production, catalog, iam, operations, all", moduleFlag)
+	log.Fatalf("Неизвестный модуль: %s. Доступные: spatial, agronomy, production, catalog, iam, operations,cultivation, all", moduleFlag)
 	return nil
 }
 

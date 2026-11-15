@@ -116,7 +116,6 @@ definitions:
       family:
         type: string
       growingProfile:
-        description: полиморфный, отдаём как есть
         items:
           type: integer
         type: array
@@ -132,7 +131,7 @@ definitions:
         type: string
       variants:
         items:
-          $ref: '#/definitions/cultivateditem.Variety'
+          $ref: '#/definitions/cultivateditem.Variant'
         type: array
     type: object
   cultivateditem.ListItem:
@@ -184,8 +183,10 @@ definitions:
     - growingProfile
     - id
     type: object
-  cultivateditem.Variety:
+  cultivateditem.Variant:
     properties:
+      breeder:
+        type: string
       daysToHarvest:
         type: string
       id:
@@ -274,6 +275,308 @@ definitions:
         type: string
       roleName:
         type: string
+    type: object
+  growingplan.AddStageCommand:
+    properties:
+      planId:
+        type: string
+      stage:
+        $ref: '#/definitions/growingplan.StageDTO'
+    required:
+    - planId
+    - stage
+    type: object
+  growingplan.ArchiveCommand:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+  growingplan.CreateCommand:
+    properties:
+      cultivatedItemId:
+        type: string
+      cultivatedVariantId:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+    required:
+    - cultivatedItemId
+    - name
+    type: object
+  growingplan.Detail:
+    properties:
+      archivedAt:
+        type: string
+      createdAt:
+        type: string
+      cultivatedItemId:
+        type: string
+      cultivatedVariantId:
+        type: string
+      description:
+        type: string
+      estimatedCost:
+        type: number
+      estimatedDurationDays:
+        type: integer
+      id:
+        type: string
+      metadata:
+        $ref: '#/definitions/valueobject.Metadata'
+      name:
+        type: string
+      stages:
+        items:
+          $ref: '#/definitions/growingplan.Stage'
+        type: array
+      updatedAt:
+        type: string
+    type: object
+  growingplan.GetOneQuery:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+  growingplan.ListItem:
+    properties:
+      cultivatedItemId:
+        type: string
+      cultivatedVariantId:
+        type: string
+      estimatedDurationDays:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      stagesCount:
+        type: integer
+    type: object
+  growingplan.ListQuery:
+    properties:
+      archived:
+        type: boolean
+      cultivatedItemId:
+        type: string
+      cultivatedVariantId:
+        type: string
+    type: object
+  growingplan.Operation:
+    properties:
+      conditions:
+        type: string
+      description:
+        type: string
+      id:
+        description: локальный id (внутри плана)
+        type: string
+      name:
+        type: string
+      recurrence:
+        allOf:
+        - $ref: '#/definitions/growingplan.Recurrence'
+        description: nil = однократно
+      resources:
+        items:
+          $ref: '#/definitions/growingplan.Resource'
+        type: array
+      workHours:
+        type: number
+    type: object
+  growingplan.OperationDTO:
+    properties:
+      conditions:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      recurrence:
+        $ref: '#/definitions/growingplan.RecurrenceDTO'
+      resources:
+        items:
+          $ref: '#/definitions/growingplan.ResourceDTO'
+        type: array
+      workHours:
+        type: number
+    required:
+    - id
+    - name
+    type: object
+  growingplan.Recurrence:
+    properties:
+      everyDays:
+        type: integer
+      maxTimes:
+        description: nil = без ограничения
+        type: integer
+    type: object
+  growingplan.RecurrenceDTO:
+    properties:
+      everyDays:
+        type: integer
+      maxTimes:
+        type: integer
+    type: object
+  growingplan.RemoveStageCommand:
+    properties:
+      planId:
+        type: string
+      stageId:
+        type: string
+    required:
+    - planId
+    - stageId
+    type: object
+  growingplan.Resource:
+    properties:
+      amount:
+        type: number
+      name:
+        type: string
+      perArea:
+        description: true = на м², false = на растение/грядку
+        type: boolean
+      type:
+        $ref: '#/definitions/growingplan.ResourceType'
+      unit:
+        description: '"л", "кг", "г"'
+        type: string
+    type: object
+  growingplan.ResourceDTO:
+    properties:
+      amount:
+        type: number
+      name:
+        type: string
+      perArea:
+        type: boolean
+      type:
+        $ref: '#/definitions/growingplan.ResourceType'
+      unit:
+        type: string
+    required:
+    - name
+    - type
+    - unit
+    type: object
+  growingplan.ResourceType:
+    enum:
+    - WATER
+    - FERTILIZER
+    - SOIL_AMENDMENT
+    - SEED
+    - OTHER
+    type: string
+    x-enum-varnames:
+    - ResourceWater
+    - ResourceFertilizer
+    - ResourceSoilAmendment
+    - ResourceSeed
+    - ResourceOther
+  growingplan.Stage:
+    properties:
+      description:
+        type: string
+      durationDays:
+        description: длительность этапа
+        type: integer
+      id:
+        description: локальный id
+        type: string
+      name:
+        type: string
+      offsetDays:
+        description: от начала плана
+        type: integer
+      operations:
+        items:
+          $ref: '#/definitions/growingplan.Operation'
+        type: array
+      order:
+        type: integer
+      type:
+        $ref: '#/definitions/growingplan.StageType'
+    type: object
+  growingplan.StageDTO:
+    properties:
+      description:
+        type: string
+      durationDays:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      offsetDays:
+        type: integer
+      operations:
+        items:
+          $ref: '#/definitions/growingplan.OperationDTO'
+        type: array
+      order:
+        type: integer
+      type:
+        $ref: '#/definitions/growingplan.StageType'
+    required:
+    - id
+    - name
+    - type
+    type: object
+  growingplan.StageType:
+    enum:
+    - PREPARATION
+    - PLANTING
+    - CARE
+    - HARVEST
+    - OTHER
+    type: string
+    x-enum-comments:
+      StageCare: уход (полив, подкормка, ...)
+      StageHarvest: сбор урожая
+      StageOther: прочее
+      StagePlanting: посадка/посев
+      StagePreparation: подготовка почвы/помещения
+    x-enum-descriptions:
+    - подготовка почвы/помещения
+    - посадка/посев
+    - уход (полив, подкормка, ...)
+    - сбор урожая
+    - прочее
+    x-enum-varnames:
+    - StagePreparation
+    - StagePlanting
+    - StageCare
+    - StageHarvest
+    - StageOther
+  growingplan.UpdateCommand:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    required:
+    - id
+    type: object
+  growingplan.UpdateStageCommand:
+    properties:
+      planId:
+        type: string
+      stage:
+        $ref: '#/definitions/growingplan.StageDTO'
+    required:
+    - planId
+    - stage
     type: object
   jwt.TokenPair:
     properties:
@@ -813,6 +1116,118 @@ paths:
       summary: Обновить профиль
       tags:
       - catalog
+  /api/commands/cultivation.add_growing_plan_stage:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: planId + stage
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.RemoveStageCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: удалить этап в плане выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.archive_growing_plan:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID плана
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.ArchiveCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Архивировать план выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.create_growing_plan:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Параметры плана
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.CreateCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Создать план выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.update_growing_plan:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID и новые поля
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.UpdateCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Обновить план выращивания (name/description)
+      tags:
+      - cultivation
   /api/commands/spatial.archive_production_unit:
     post:
       consumes:
@@ -1078,6 +1493,63 @@ paths:
       summary: Список сортов/пород/штаммов
       tags:
       - catalog
+  /api/queries/cultivation.get_growing_plan:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.GetOneQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/growingplan.Detail'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Получить план выращивания
+      tags:
+      - cultivation
+  /api/queries/cultivation.list_growing_plans:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Фильтр
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/growingplan.ListQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/growingplan.ListItem'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Список планов выращивания
+      tags:
+      - cultivation
   /api/queries/spatial.get_production_unit:
     post:
       consumes:

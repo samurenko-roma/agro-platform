@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 )
 
@@ -22,6 +21,7 @@ type ListRootsQuery struct {
 	Id string `json:"id,omitempty"`
 }
 
+// Ask docGetProductionUnits godoc
 // @Summary Список корневых узлов организации (с вложенными деревьями)
 // @Tags spatial
 // @Accept json
@@ -34,9 +34,9 @@ func (h *listRootsHandler) Ask(ctx context.Context, payload any) (any, error) {
 	if !ok {
 		return nil, queries.ErrInvalidQueryType
 	}
-	orgID, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-	if !ok {
-		return nil, queries.ErrMissingOrganizationID
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
 	}
-	return h.units.ListRoots(ctx, vo.ID(orgID))
+	return h.units.ListRoots(ctx, orgID)
 }

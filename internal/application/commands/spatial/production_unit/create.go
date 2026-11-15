@@ -5,7 +5,6 @@ import (
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	spatial "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
@@ -30,9 +29,9 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		return nil, command.ErrInvalidCommandType
 	}
 
-	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-	if !ok {
-		return nil, command.ErrMissingOrganizationID
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
 	}
 
 	return h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
@@ -44,7 +43,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		var parentCode string
 
 		if cmd.ParentID != nil {
-			parent, err := spatialProvider.Units().GetByID(ctx, *cmd.ParentID, vo.ID(orgId))
+			parent, err := spatialProvider.Units().GetByID(ctx, *cmd.ParentID, orgID)
 			if err != nil {
 				return nil, err
 			}
@@ -60,14 +59,14 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			parentCode = parent.Code
 		}
 
-		seq, err := spatialProvider.Units().GetNextSequence(ctx, vo.ID(orgId), cmd.ParentID, cmd.Type)
+		seq, err := spatialProvider.Units().GetNextSequence(ctx, orgID, cmd.ParentID, cmd.Type)
 		if err != nil {
 			return nil, err
 		}
 
 		code := pu.BuildCode(parentCode, cmd.Type, seq)
 
-		unit := pu.New(vo.ID(orgId), cmd.ParentID, cmd.Type, code, &cmd.Name, seq)
+		unit := pu.New(orgID, cmd.ParentID, cmd.Type, code, &cmd.Name, seq)
 		unit.Properties.AddCapabilities(cmd.Capabilities)
 
 		if cmd.Position != nil {
@@ -114,7 +113,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 
 				seq, ok := nextSeq[child.Type]
 				if !ok {
-					s, err := spatialProvider.Units().GetNextSequence(ctx, vo.ID(orgId), &unit.ID, child.Type)
+					s, err := spatialProvider.Units().GetNextSequence(ctx, orgID, &unit.ID, child.Type)
 					if err != nil {
 						return nil, err
 					}
@@ -122,7 +121,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 				}
 
 				code := pu.BuildCode(unit.Code, child.Type, seq)
-				ch := pu.New(vo.ID(orgId), &unit.ID, child.Type, code, &child.Name, seq)
+				ch := pu.New(orgID, &unit.ID, child.Type, code, &child.Name, seq)
 
 				if child.Position != nil {
 					ch.Properties.Position = child.Position

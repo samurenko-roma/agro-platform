@@ -23,9 +23,9 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		return nil, command.ErrInvalidCommandType
 	}
 
-	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-	if !ok {
-		return nil, command.ErrMissingOrganizationID
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
 	}
 	userId, ok := ctxkeys.FromContext(ctx, ctxkeys.UserID)
 	if !ok {
@@ -38,14 +38,12 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			return nil, repository.ErrInvalidProviderType
 		}
 
-		farmID := vo.ID(orgId)
-
-		units, err := spatialProvider.Units().ListByOwner(ctx, farmID)
+		units, err := spatialProvider.Units().ListByOwner(ctx, orgID)
 		if err != nil {
 			return nil, err
 		}
 
-		latest, err := spatialProvider.Snapshots().GetLatest(ctx, farmID)
+		latest, err := spatialProvider.Snapshots().GetLatest(ctx, orgID)
 		if err != nil {
 			return nil, err
 		}
@@ -54,7 +52,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			nextVersion = latest.Root.Version + 1
 		}
 
-		snapshot, err := ls.New(farmID, nextVersion, vo.ID(userId), cmd.Description)
+		snapshot, err := ls.New(orgID, nextVersion, vo.ID(userId), cmd.Description)
 		if err != nil {
 			return nil, err
 		}

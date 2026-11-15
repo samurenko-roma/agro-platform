@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 )
 
@@ -18,9 +17,9 @@ func (h *getLatestHandler) Ask(ctx context.Context, payload any) (any, error) {
 	if _, ok := payload.(*GetLatestQuery); !ok {
 		return nil, queries.ErrInvalidQueryType
 	}
-	orgID, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-	if !ok {
-		return nil, queries.ErrMissingOrganizationID
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
 	}
-	return h.proj.GetLatest(ctx, vo.ID(orgID))
+	return h.proj.GetLatest(ctx, orgID)
 }

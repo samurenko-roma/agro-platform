@@ -42,6 +42,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		modules.MakeAccountModule(uow, jwtService),
 		modules.MakeCatalogModule(uow, pool),
 		modules.MakeSpatialModule(uow, pool),
+		modules.MakeCultivationModule(uow, pool),
 		//modules.MakeWeatherModule(uow, pool),
 	}
 

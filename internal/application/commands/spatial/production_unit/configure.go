@@ -6,7 +6,6 @@ import (
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	service "github.com/samurenkoroma/agro-platform/internal/application/services/spatial"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	repo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
@@ -31,9 +30,9 @@ func (h *Handler) Configure(ctx context.Context, payload any) (any, error) {
 		return nil, command.ErrInvalidCommandType
 	}
 
-	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-	if !ok {
-		return nil, command.ErrMissingOrganizationID
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
 	}
 
 	return h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
@@ -42,7 +41,7 @@ func (h *Handler) Configure(ctx context.Context, payload any) (any, error) {
 			return nil, repository.ErrInvalidProviderType
 		}
 
-		parent, err := spatialProvider.Units().GetByID(ctx, cmd.Id, vo.ID(orgId))
+		parent, err := spatialProvider.Units().GetByID(ctx, cmd.Id, orgID)
 		if err != nil {
 			return nil, err
 		}

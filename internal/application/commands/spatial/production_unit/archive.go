@@ -31,9 +31,9 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 		return nil, command.ErrInvalidCommandType
 	}
 
-	orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-	if !ok {
-		return nil, command.ErrMissingOrganizationID
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
 	}
 
 	return h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
@@ -42,7 +42,7 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 			return nil, repository.ErrInvalidProviderType
 		}
 
-		unit, err := spatialProvider.Units().GetByID(ctx, cmd.Id, vo.ID(orgId))
+		unit, err := spatialProvider.Units().GetByID(ctx, cmd.Id, orgID)
 		if err != nil {
 			return nil, err
 		}

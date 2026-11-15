@@ -4,11 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/production/aggregate/allocation"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	spatialrepo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	spatialProviders "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/bus"
@@ -27,16 +25,16 @@ func onAllocationAllocated(unitOfWork uow.UnitOfWork) bus.EventHandler {
 		if !ok {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-		if !ok {
-			return commands.ErrMissingOrganizationID
+		orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+		if err != nil {
+			return err
 		}
-		_, err := unitOfWork.Execute(ctx, spatialProviders.NewSpatialProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		_, err = unitOfWork.Execute(ctx, spatialProviders.NewSpatialProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
 			spatial, ok := p.(spatialrepo.SpatialProvider)
 			if !ok {
 				return nil, repository.ErrInvalidProviderType
 			}
-			unit, err := spatial.Units().GetByID(ctx, evt.ProductionUnitID, vo.ID(orgId))
+			unit, err := spatial.Units().GetByID(ctx, evt.ProductionUnitID, orgID)
 			if err != nil {
 				return nil, fmt.Errorf("production unit %s: %w", evt.ProductionUnitID, err)
 			}
@@ -66,18 +64,17 @@ func onAllocationReleased(unitOfWork uow.UnitOfWork) bus.EventHandler {
 		if !ok {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		orgId, ok := ctxkeys.FromContext(ctx, ctxkeys.OrganizationID)
-		if !ok {
-			return commands.ErrMissingOrganizationID
+		orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+		if err != nil {
+			return err
 		}
-
-		_, err := unitOfWork.Execute(ctx, spatialProviders.NewSpatialProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		_, err = unitOfWork.Execute(ctx, spatialProviders.NewSpatialProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
 			spatial, ok := p.(spatialrepo.SpatialProvider)
 			if !ok {
 				return nil, repository.ErrInvalidProviderType
 			}
 
-			unit, err := spatial.Units().GetByID(ctx, evt.ProductionUnitID, vo.ID(orgId))
+			unit, err := spatial.Units().GetByID(ctx, evt.ProductionUnitID, orgID)
 			if err != nil {
 				return nil, fmt.Errorf("production unit %s: %w", evt.ProductionUnitID, err)
 			}
