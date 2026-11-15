@@ -29,10 +29,11 @@ func (p *itemProjection) Get(ctx context.Context, id vo.ID) (*itemquery.Detail, 
             COALESCE(
                 json_agg(
                     json_build_object(
-                        'id',            v.id,
-                        'name',          v.name,
-                        'variantType',   v.variant_type,
-                        'daysToHarvest', v.variant_profile
+                        'id',			v.id,
+                        'name',			v.name,
+                        'variantType',	v.variant_type,
+                        'breeder',		v.breeder,
+                        'daysToHarvest',v.variant_profile
                                          #>> '{variety,Maturity,DaysToHarvest}'
                     )
                     ORDER BY v.name
@@ -62,7 +63,7 @@ func (p *itemProjection) Get(ctx context.Context, id vo.ID) (*itemquery.Detail, 
 		return nil, fmt.Errorf("get item: %w", err)
 	}
 
-	var variants []itemquery.Variety
+	var variants []itemquery.Variant
 	if err := json.Unmarshal(variantsJSON, &variants); err != nil {
 		return nil, err
 	}

@@ -29,28 +29,8 @@ VALUES ('851c3783-3623-4b88-ba45-446a0cb239b8',
               "DaysToHarvest": 85,
               "GDDToHarvest": 1000
             },
-            "Spacing": {
-              "PlantDistanceCM": 40,
-              "RowDistanceCM": 70,
-              "PlantsPerSquareMeter": 3.5
-            },
-            "Growth": {
-              "MinHeightCM": 150,
-              "MaxHeightCM": 200,
-              "Determinate": false,
-              "SupportsTrellis": true
-            },
-            "Yield": {
-              "PerPlantKG": 3.5,
-              "PerSquareMeterKG": 12
-            },
-            "Environment": {
+            "Tolerance": {
               "Temperature": {"Min": 18,"Max": 28}
-            },
-            "Harvest": {
-              "Mode": "MULTI",
-              "ExpectedHarvestCount": 12,
-              "HarvestWindowDays": 60
             }
           }
         }'::jsonb);
@@ -68,54 +48,6 @@ VALUES ('9447268e-e5a0-44c9-8334-7f91e24a0d18',
             "ThermalRequirements": {
               "BaseTemperature": 12,
               "UpperTemperature": 35
-            },
-            "Tolerance": {
-              "Temperature": {
-                "Min": 18,
-                "Max": 30
-              },
-              "Humidity": {
-                "Min": 60,
-                "Max": 85
-              }
-            },
-            "WaterRequirement": {
-              "DailyNeedMin": 2.0,
-              "DailyNeedOpt": 3.5
-            },
-            "LightRequirement": {
-              "PPFDMin": 250,
-              "PPFDOpt": 500,
-              "DayLengthMin": 10,
-              "DayLengthOpt": 14,
-              "PhotoperiodType": "neutral"
-            },
-            "PhenophaseGDD": [
-              {
-                "Code": "BBCH-10",
-                "Name": "Первый настоящий лист",
-                "GDDRequired": 120,
-                "Description": "Появление первого настоящего листа",
-                "IsCritical": false
-              },
-              {
-                "Code": "BBCH-60",
-                "Name": "Начало цветения",
-                "GDDRequired": 400,
-                "Description": "Раскрытие первых цветков",
-                "IsCritical": true
-              },
-              {
-                "Code": "BBCH-71",
-                "Name": "Начало плодоношения",
-                "GDDRequired": 550,
-                "Description": "Формирование первых завязей",
-                "IsCritical": true
-              }
-            ],
-            "Maturity": {
-              "DaysToHarvest": 50,
-              "GDDToHarvest": 600
             }
           }
         }'::jsonb,
@@ -139,54 +71,6 @@ VALUES ('b54ffbf5-82c5-4e69-8a42-54dcbfb6e4ee',
             "ThermalRequirements": {
               "BaseTemperature": 3,
               "UpperTemperature": 30
-            },
-            "Tolerance": {
-              "Temperature": {
-                "Min": -15,
-                "TemperatureMax": 25
-              },
-              "Humidity": {
-                "Min": 50,
-                "HumidityMax": 75
-              }
-            },
-            "WaterRequirement": {
-              "DailyNeedMin": 1.5,
-              "DailyNeedOpt": 3.0
-            },
-            "LightRequirement": {
-              "PPFDMin": 300,
-              "PPFDOpt": 700,
-              "DayLengthMin": 12,
-              "DayLengthOpt": 16,
-              "PhotoperiodType": "long-day"
-            },
-            "PhenophaseGDD": [
-              {
-                "Code": "BBCH-10",
-                "Name": "Всходы",
-                "GDDRequired": 100,
-                "Description": "Появление всходов",
-                "IsCritical": true
-              },
-              {
-                "Code": "BBCH-30",
-                "Name": "Выход в трубку",
-                "GDDRequired": 600,
-                "Description": "Начало стеблевания",
-                "IsCritical": false
-              },
-              {
-                "Code": "BBCH-60",
-                "Name": "Колошение",
-                "GDDRequired": 1100,
-                "Description": "Появление колоса",
-                "IsCritical": true
-              }
-            ],
-            "Maturity": {
-              "DaysToHarvest": 280,
-              "GDDToHarvest": 1800
             }
           }
         }'::jsonb,
@@ -347,22 +231,7 @@ VALUES ('3e46378e-b249-40c9-88fb-35b8a85d02a9',
               "DaysToHarvest": 49,
               "GDDToHarvest": 550
             },
-            "Spacing": {
-              "PlantDistanceCM": 30,
-              "RowDistanceCM": 70,
-              "PlantsPerSquareMeter": 4.5
-            },
-            "Growth": {
-              "MinHeightCM": 150,
-              "MaxHeightCM": 200,
-              "Determinate": false,
-              "SupportsTrellis": true
-            },
-            "Yield": {
-              "PerPlantKG": 2.0,
-              "PerSquareMeterKG": 10.0
-            },
-            "Environment": {
+            "Tolerance": {
               "Temperature": {
                 "Min": 18,
                 "Max": 28
@@ -371,11 +240,6 @@ VALUES ('3e46378e-b249-40c9-88fb-35b8a85d02a9',
                 "Min": 60,
                 "Max": 80
               }
-            },
-            "Harvest": {
-              "Mode": "MULTI",
-              "ExpectedHarvestCount": 15,
-              "HarvestWindowDays": 45
             }
           }
         }'::jsonb,
@@ -394,22 +258,7 @@ VALUES ('ae9b5b9c-a980-4a43-a2a6-80f74ef35665',
               "DaysToHarvest": 50,
               "GDDToHarvest": 570
             },
-            "Spacing": {
-              "PlantDistanceCM": 30,
-              "RowDistanceCM": 70,
-              "PlantsPerSquareMeter": 4.5
-            },
-            "Growth": {
-              "MinHeightCM": 180,
-              "MaxHeightCM": 220,
-              "Determinate": false,
-              "SupportsTrellis": true
-            },
-            "Yield": {
-              "PerPlantKG": 2.5,
-              "PerSquareMeterKG": 11.4
-            },
-            "Environment": {
+            "Tolerance": {
               "Temperature": {
                 "Min": 18,
                 "Max": 28
@@ -418,11 +267,6 @@ VALUES ('ae9b5b9c-a980-4a43-a2a6-80f74ef35665',
                 "Min": 60,
                 "Max": 85
               }
-            },
-            "Harvest": {
-              "Mode": "MULTI",
-              "ExpectedHarvestCount": 18,
-              "HarvestWindowDays": 50
             }
           }
         }'::jsonb,
@@ -441,26 +285,11 @@ VALUES ('7ebdfc38-4fcc-4baa-a573-e8b4d297c06b',
               "DaysToHarvest": 275,
               "GDDToHarvest": 1750
             },
-            "Spacing": {
-              "RowDistanceCM": 15,
-              "PlantsPerSquareMeter": 400
-            },
-            "Growth": {
-              "MinHeightCM": 85,
-              "MaxHeightCM": 105
-            },
-            "Yield": {
-              "PerSquareMeterKG": 1.65
-            },
-            "Environment": {
+            "Tolerance": {
               "Temperature": {
                 "Min": -20,
                 "Max": 30
               }
-            },
-            "Harvest": {
-              "Mode": "SINGLE",
-              "HarvestWindowDays": 10
             }
           }
         }'::jsonb,
@@ -484,26 +313,11 @@ VALUES ('1618a1d6-4b03-40df-aa0e-33b0be74a2dd',
               "DaysToHarvest": 280,
               "GDDToHarvest": 1800
             },
-            "Spacing": {
-              "RowDistanceCM": 15,
-              "PlantsPerSquareMeter": 400
-            },
-            "Growth": {
-              "MinHeightCM": 90,
-              "MaxHeightCM": 110
-            },
-            "Yield": {
-              "PerSquareMeterKG": 1.44
-            },
-            "Environment": {
+            "Tolerance": {
               "Temperature": {
                 "Min": -18,
                 "Max": 32
               }
-            },
-            "Harvest": {
-              "Mode": "SINGLE",
-              "HarvestWindowDays": 12
             }
           }
         }'::jsonb,

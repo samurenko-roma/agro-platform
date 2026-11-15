@@ -8,7 +8,7 @@ func (DefaultTopology) CanAttach(parent pu.ProductionUnitType, child pu.Producti
 	allowed := map[pu.ProductionUnitType][]pu.ProductionUnitType{
 		// Открытый грунт
 		pu.Field: {pu.Plot, pu.Block},
-		pu.Plot:  {pu.Block},
+		pu.Plot:  {pu.Block, pu.Bed},
 		pu.Block: {pu.Bed},
 		pu.Bed:   {pu.Row},
 

@@ -14,10 +14,11 @@ type ListFilter struct {
 	Archived *bool
 }
 
-type Variety struct {
+type Variant struct {
 	ID            vo.ID   `json:"id"`
 	Name          string  `json:"name"`
 	VariantType   string  `json:"variantType"`
+	Breeder       *string `json:"breeder"`
 	DaysToHarvest *string `json:"daysToHarvest,omitempty"`
 }
 
@@ -30,7 +31,7 @@ type Detail struct {
 	Family         string          `json:"family"`
 	GrowingProfile json.RawMessage `json:"growingProfile,omitempty"`
 	Metadata       vo.Metadata     `json:"metadata"`
-	Varieties      []Variety       `json:"variants"`
+	Varieties      []Variant       `json:"variants"`
 }
 
 type ListItem struct {

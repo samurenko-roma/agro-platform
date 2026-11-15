@@ -7,10 +7,8 @@ import vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueob
 // Временно сокращён до Maturity/Spacing/Yield/Tolerance.
 // Growth и Harvest вернём в MVP (структура JSONB не меняется).
 type VarietyProfile struct {
-	Maturity  *vo.Maturity
-	Spacing   *PlantSpacing
-	Yield     *YieldPotential
-	Tolerance *EnvironmentTolerance
+	Maturity  *vo.Maturity          `json:"Maturity,omitempty"`
+	Tolerance *EnvironmentTolerance `json:"Tolerance,omitempty"`
 }
 
 func (VarietyProfile) Type() VariantType { return VariantTypeVariety }

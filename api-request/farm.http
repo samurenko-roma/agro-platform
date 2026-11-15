@@ -3,12 +3,54 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "shalasawdadawdawdh",
-  "type": "FIELD",
+  "name": "ыуа",
+  "type": "PLOT",
   "area": {
-    "unit": "HECTARE",
-    "value": 3
-  }
+    "value": 200,
+    "unit": "M2"
+  },
+  "dimensions": {
+    "width": 10,
+    "length": 20
+  },
+  "children": [
+    {
+      "type": "BED",
+      "name": "Грядка №1",
+      "dimensions": {
+        "width": 1.2,
+        "length": 10
+      },
+      "area": {
+        "value": 12,
+        "unit": "M2"
+      }
+    },
+    {
+      "type": "BED",
+      "name": "Грядка №2",
+      "dimensions": {
+        "width": 1.2,
+        "length": 10
+      },
+      "area": {
+        "value": 12,
+        "unit": "M2"
+      }
+    },
+    {
+      "type": "BED",
+      "name": "Грядка №3",
+      "dimensions": {
+        "width": 1.2,
+        "length": 10
+      },
+      "area": {
+        "value": 12,
+        "unit": "M2"
+      }
+    }
+  ]
 }
 
 ###

@@ -6,6 +6,6 @@ import vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueob
 //
 // На MVP — только Temperature/Humidity. PH/EC/CO2 вернём в MVP.
 type EnvironmentTolerance struct {
-	Temperature *vo.Range
-	Humidity    *vo.Range
+	Temperature *vo.Range `json:"Temperature,omitempty"`
+	Humidity    *vo.Range `json:"Humidity,omitempty"`
 }
