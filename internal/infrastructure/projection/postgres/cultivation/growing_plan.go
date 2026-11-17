@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"strconv"
+	"fmt"
 
 	"github.com/jackc/pgx/v5"
 	gpq "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/growing_plan"
@@ -68,7 +68,7 @@ func (p *growingPlanProjection) List(ctx context.Context, ownerID vo.ID, filter 
 		idx++
 	}
 	if filter.CultivatedVariantID != nil {
-		q += " AND cultivated_variant_id = $" + strconv.Itoa(idx)
+		q += fmt.Sprintf(" AND (cultivated_variant_id = $%d OR cultivated_variant_id IS NULL)", idx)
 		args = append(args, *filter.CultivatedVariantID)
 		idx++
 	}

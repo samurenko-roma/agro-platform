@@ -1,6 +1,6 @@
-package planting
+package batch
 
-// Spacing — схема посадки/содержания. Относится к конкретному Planting,
+// Spacing — схема посадки/содержания. Относится к конкретному Batch,
 // а не к сорту (у сорта может быть рекомендованная, у посева — фактическая).
 type Spacing struct {
 	PlantDistanceCM      *float64 `json:"plantDistanceCm,omitempty"`

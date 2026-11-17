@@ -10,7 +10,7 @@ import (
 type cultivationProvider struct {
 	db           uow.DB
 	growingPlans domain.GrowingPlanRepository
-	plantings    domain.PlantingRepository
+	batches      domain.BatchRepository
 }
 
 func NewCultivationProvider(db uow.DB) repository.RepositoryProvider {
@@ -26,11 +26,11 @@ func (p *cultivationProvider) GrowingPlans() domain.GrowingPlanRepository {
 	return p.growingPlans
 }
 
-func (p *cultivationProvider) Plantings() domain.PlantingRepository {
-	if p.plantings == nil {
-		p.plantings = postgres.NewPlantingRepository(p.db)
+func (p *cultivationProvider) Batches() domain.BatchRepository {
+	if p.batches == nil {
+		p.batches = postgres.NewBatchRepository(p.db)
 	}
-	return p.plantings
+	return p.batches
 }
 
 var _ domain.CultivationProvider = (*cultivationProvider)(nil)

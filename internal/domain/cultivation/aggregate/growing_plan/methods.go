@@ -54,7 +54,7 @@ func (p *GrowingPlan) RemoveStage(stageID string) error {
 }
 
 // Recalculate пересчитывает EstimatedDurationDays из Stages.
-// EstimatedCost пока не считаем (нужны AreaM2/PlantCount из Planting).
+// EstimatedCost пока не считаем (нужны AreaM2/Count из Batch).
 func (p *GrowingPlan) Recalculate() {
 	var maxEnd int
 	for _, s := range p.Stages {

@@ -1,7 +1,9 @@
 package modules
 
 import (
+	bCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/cultivation/batch"
 	gpCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/cultivation/growing_plan"
+	bQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/batch"
 	gpQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/growing_plan"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/cultivation"
@@ -9,53 +11,31 @@ import (
 )
 
 func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB) Module {
-	h := gpCmd.NewHandler(uow)
-	proj := cultivation.NewGrowingPlanProjection(db)
-
+	gpH := gpCmd.NewHandler(uow)
+	plH := bCmd.NewHandler(uow)
+	gpProj := cultivation.NewGrowingPlanProjection(db)
+	plProj := cultivation.NewBatchProjection(db)
 	return Module{
 		Commands: []*CommandCNF{
-			{
-				RouteName: "cultivation.create_growing_plan",
-				Handler:   h.Create,
-				Decoder:   utils.DecodeJSON[gpCmd.CreateCommand],
-			},
-			{
-				RouteName: "cultivation.update_growing_plan",
-				Handler:   h.Update,
-				Decoder:   utils.DecodeJSON[gpCmd.UpdateCommand],
-			},
-			{
-				RouteName: "cultivation.add_growing_plan_stage",
-				Handler:   h.AddStage,
-				Decoder:   utils.DecodeJSON[gpCmd.AddStageCommand],
-			},
-			{
-				RouteName: "cultivation.update_growing_plan_stage",
-				Handler:   h.UpdateStage,
-				Decoder:   utils.DecodeJSON[gpCmd.UpdateStageCommand],
-			},
-			{
-				RouteName: "cultivation.remove_growing_plan_stage",
-				Handler:   h.RemoveStage,
-				Decoder:   utils.DecodeJSON[gpCmd.RemoveStageCommand],
-			},
-			{
-				RouteName: "cultivation.archive_growing_plan",
-				Handler:   h.Archive,
-				Decoder:   utils.DecodeJSON[gpCmd.ArchiveCommand],
-			},
+			{RouteName: "cultivation.growing_plan.create", Handler: gpH.Create, Decoder: utils.DecodeJSON[gpCmd.CreateCommand]},
+			{RouteName: "cultivation.growing_plan.update", Handler: gpH.Update, Decoder: utils.DecodeJSON[gpCmd.UpdateCommand]},
+			{RouteName: "cultivation.growing_plan.add_stage", Handler: gpH.AddStage, Decoder: utils.DecodeJSON[gpCmd.AddStageCommand]},
+			{RouteName: "cultivation.growing_plan.update_stage", Handler: gpH.UpdateStage, Decoder: utils.DecodeJSON[gpCmd.UpdateStageCommand]},
+			{RouteName: "cultivation.growing_plan.remove_stage", Handler: gpH.RemoveStage, Decoder: utils.DecodeJSON[gpCmd.RemoveStageCommand]},
+			{RouteName: "cultivation.growing_plan.archive", Handler: gpH.Archive, Decoder: utils.DecodeJSON[gpCmd.ArchiveCommand]},
+			{RouteName: "cultivation.batch.create", Handler: plH.Create, Decoder: utils.DecodeJSON[bCmd.CreateCommand]},
+			{RouteName: "cultivation.batch.start", Handler: plH.Start, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
+			{RouteName: "cultivation.batch.set_fruiting", Handler: plH.SetFruiting, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
+			{RouteName: "cultivation.batch.start_harvesting", Handler: plH.StartHarvesting, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
+			{RouteName: "cultivation.batch.complete", Handler: plH.Complete, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
+			{RouteName: "cultivation.batch.fail", Handler: plH.Fail, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
+			{RouteName: "cultivation.batch.archive", Handler: plH.Archive, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
 		},
 		Queries: []*QueryCNF{
-			{
-				RouteName: "cultivation.get_growing_plan",
-				Handler:   gpQuery.NewGetOne(proj),
-				Decoder:   utils.DecodeJSON[gpQuery.GetOneQuery],
-			},
-			{
-				RouteName: "cultivation.list_growing_plans",
-				Handler:   gpQuery.NewList(proj),
-				Decoder:   utils.DecodeJSON[gpQuery.ListQuery],
-			},
+			{RouteName: "cultivation.growing_plan.get_one", Handler: gpQuery.NewGetOne(gpProj), Decoder: utils.DecodeJSON[gpQuery.GetOneQuery]},
+			{RouteName: "cultivation.growing_plans.get_list", Handler: gpQuery.NewList(gpProj), Decoder: utils.DecodeJSON[gpQuery.ListQuery]},
+			{RouteName: "cultivation.batch.get_one", Handler: bQuery.NewGetOne(plProj), Decoder: utils.DecodeJSON[bQuery.GetOneQuery]},
+			{RouteName: "cultivation.batch.get_list", Handler: bQuery.NewList(plProj), Decoder: utils.DecodeJSON[bQuery.ListQuery]},
 		},
 	}
 }

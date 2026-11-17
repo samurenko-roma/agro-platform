@@ -9,9 +9,8 @@ import (
 
 // GrowingPlan — шаблон (план) выращивания для item/variant.
 //
-// Не путать с Planting: GrowingPlan — «как выращивать» (этапы, операции,
-// ресурсы), Planting — «что выращивается на конкретной грядке» (экземпляр,
-// который может ссылаться на GrowingPlan).
+// Не путать с Batch: GrowingPlan — «как выращивать» (этапы, операции,
+// ресурсы), Batch — «что выращивается» (экземпляр, который может ссылаться на GrowingPlan).
 type GrowingPlan struct {
 	ev.BaseAggregate
 	ID                  vo.ID

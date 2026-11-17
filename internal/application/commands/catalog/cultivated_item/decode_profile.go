@@ -10,32 +10,38 @@ import (
 func decodeGrowingProfile(kind cultivateditem.Kind, raw json.RawMessage) (cultivateditem.GrowingProfile, error) {
 	switch kind {
 	case cultivateditem.KindPlant:
-		var p cultivateditem.AgronomyProfile
-		if err := json.Unmarshal(raw, &p); err != nil {
+		var wrapper struct {
+			Agronomy cultivateditem.AgronomyProfile `json:"agronomy"`
+		}
+		if err := json.Unmarshal(raw, &wrapper); err != nil {
 			return nil, err
 		}
-		if err := p.Validate(); err != nil {
+		if err := wrapper.Agronomy.Validate(); err != nil {
 			return nil, err
 		}
-		return p, nil
+		return wrapper.Agronomy, nil
 	case cultivateditem.KindMushroom:
-		var p cultivateditem.MycologyProfile
-		if err := json.Unmarshal(raw, &p); err != nil {
+		var wrapper struct {
+			Mycology cultivateditem.MycologyProfile `json:"mycology"`
+		}
+		if err := json.Unmarshal(raw, &wrapper); err != nil {
 			return nil, err
 		}
-		if err := p.Validate(); err != nil {
+		if err := wrapper.Mycology.Validate(); err != nil {
 			return nil, err
 		}
-		return p, nil
+		return wrapper.Mycology, nil
 	case cultivateditem.KindAnimal:
-		var p cultivateditem.HusbandryProfile
-		if err := json.Unmarshal(raw, &p); err != nil {
+		var wrapper struct {
+			Husbandry cultivateditem.HusbandryProfile `json:"husbandry"`
+		}
+		if err := json.Unmarshal(raw, &wrapper); err != nil {
 			return nil, err
 		}
-		if err := p.Validate(); err != nil {
+		if err := wrapper.Husbandry.Validate(); err != nil {
 			return nil, err
 		}
-		return p, nil
+		return wrapper.Husbandry, nil
 	}
 	return nil, ErrInvalidKind
 }

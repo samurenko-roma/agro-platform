@@ -173,3 +173,32 @@ func ringArea(coords [][]float64) float64 {
 func radians(deg float64) float64 {
 	return deg * math.Pi / 180
 }
+
+// NewPoint создаёт Point-геометрию из координат (WGS84, порядок GeoJSON: lon, lat).
+func NewPoint(lon, lat float64) (Geometry, error) {
+	coords, err := json.Marshal([]float64{lon, lat})
+	if err != nil {
+		return Geometry{}, fmt.Errorf("%w: %v", ErrInvalidGeometry, err)
+	}
+	g := Geometry{Type: GeometryPoint, Coordinates: coords}
+	if err := g.Validate(); err != nil {
+		return Geometry{}, err
+	}
+	return g, nil
+}
+
+// PointCoords возвращает координаты Point-геометрии (lat, lon).
+// Для не-Point возвращает ErrInvalidGeometry.
+func (g Geometry) PointCoords() (lat, lon float64, err error) {
+	if g.Type != GeometryPoint {
+		return 0, 0, fmt.Errorf("%w: not a point (got %q)", ErrInvalidGeometry, g.Type)
+	}
+	var c []float64
+	if err := json.Unmarshal(g.Coordinates, &c); err != nil {
+		return 0, 0, fmt.Errorf("%w: %v", ErrInvalidGeometry, err)
+	}
+	if len(c) != 2 {
+		return 0, 0, fmt.Errorf("%w: point must have 2 coordinates", ErrInvalidGeometry)
+	}
+	return c[1], c[0], nil // GeoJSON: [lon, lat] → возвращаем (lat, lon)
+}

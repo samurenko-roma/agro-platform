@@ -1,11 +1,11 @@
-package planting_test
+package batch_test
 
 import (
 	"testing"
 	"time"
 
+	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	gp "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/growing_plan"
-	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/planting"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
@@ -15,7 +15,7 @@ var (
 	itemID  = vo.NewID()
 )
 
-func newPlanting(t *testing.T) *pl.Planting {
+func newBatch(t *testing.T) *pl.Batch {
 	t.Helper()
 	p, err := pl.New(ownerID, unitID, itemID, nil, nil, nil)
 	if err != nil {
@@ -30,10 +30,10 @@ func TestNew_Defaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	if p.Status != pl.PlantingPlanned {
+	if p.Status != pl.BatchPlanned {
 		t.Errorf("Status: got %s, want planned", p.Status)
 	}
-	if p.PlantedAt != nil {
+	if p.StartedAt != nil {
 		t.Error("PlantedAt should be nil")
 	}
 	events := p.PullEvents()
@@ -67,7 +67,7 @@ func TestApplyPlan_CopiesStages(t *testing.T) {
 		},
 	})
 
-	p := newPlanting(t)
+	p := newBatch(t)
 	p.ApplyPlan(plan)
 
 	if p.PlanID == nil || *p.PlanID != plan.ID {
@@ -82,22 +82,22 @@ func TestApplyPlan_CopiesStages(t *testing.T) {
 }
 
 func TestApplyPlan_Nil_Noop(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	p.ApplyPlan(nil)
 	if p.PlanID != nil || len(p.Stages) != 0 {
-		t.Error("nil plan should not change Planting")
+		t.Error("nil plan should not change Batch")
 	}
 }
 
 func TestStart_SetsPlantedAt(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	if err := p.Start(); err != nil {
 		t.Fatalf("Start: %v", err)
 	}
-	if p.Status != pl.PlantingGrowing {
+	if p.Status != pl.BatchGrowing {
 		t.Errorf("Status: got %s", p.Status)
 	}
-	if p.PlantedAt == nil {
+	if p.StartedAt == nil {
 		t.Error("PlantedAt should be set")
 	}
 	events := p.PullEvents()
@@ -107,7 +107,7 @@ func TestStart_SetsPlantedAt(t *testing.T) {
 }
 
 func TestStart_AlreadyGrowing_Error(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	_ = p.Start()
 	if err := p.Start(); err != pl.ErrInvalidTransition {
 		t.Errorf("got %v, want ErrInvalidTransition", err)
@@ -115,7 +115,7 @@ func TestStart_AlreadyGrowing_Error(t *testing.T) {
 }
 
 func TestStatusFlow_PlannedGrowingFruitingHarvestingCompleted(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	if err := p.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +128,7 @@ func TestStatusFlow_PlannedGrowingFruitingHarvestingCompleted(t *testing.T) {
 	if err := p.Complete(); err != nil {
 		t.Fatal(err)
 	}
-	if p.Status != pl.PlantingCompleted {
+	if p.Status != pl.BatchCompleted {
 		t.Errorf("Status: got %s", p.Status)
 	}
 	if p.CompletedAt == nil {
@@ -137,7 +137,7 @@ func TestStatusFlow_PlannedGrowingFruitingHarvestingCompleted(t *testing.T) {
 }
 
 func TestStartHarvesting_FromGrowing_Ok(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	_ = p.Start()
 	if err := p.StartHarvesting(); err != nil {
 		t.Errorf("got %v", err)
@@ -145,18 +145,18 @@ func TestStartHarvesting_FromGrowing_Ok(t *testing.T) {
 }
 
 func TestFail_FromAnyActive(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	_ = p.Start()
 	if err := p.Fail(); err != nil {
 		t.Fatal(err)
 	}
-	if p.Status != pl.PlantingFailed {
+	if p.Status != pl.BatchFailed {
 		t.Errorf("Status: got %s", p.Status)
 	}
 }
 
 func TestArchive_Twice_Error(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	_ = p.Archive()
 	if err := p.Archive(); err != pl.ErrAlreadyArchived {
 		t.Errorf("got %v", err)
@@ -164,7 +164,7 @@ func TestArchive_Twice_Error(t *testing.T) {
 }
 
 func TestSetSpacing_Invalid(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	neg := -1.0
 	if err := p.SetSpacing(&pl.Spacing{DepthCM: &neg}); err != pl.ErrInvalidSpacing {
 		t.Errorf("got %v", err)
@@ -172,7 +172,7 @@ func TestSetSpacing_Invalid(t *testing.T) {
 }
 
 func TestSetQuantity_Invalid(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	neg := -5
 	if err := p.SetQuantity(&neg, nil, nil, nil); err != pl.ErrInvalidQuantity {
 		t.Errorf("got %v", err)
@@ -180,7 +180,7 @@ func TestSetQuantity_Invalid(t *testing.T) {
 }
 
 func TestComplete_FromPlanned_Error(t *testing.T) {
-	p := newPlanting(t)
+	p := newBatch(t)
 	if err := p.Complete(); err != pl.ErrInvalidTransition {
 		t.Errorf("got %v", err)
 	}
@@ -190,7 +190,7 @@ func TestPlantedAt_PastDate_NoChangeOnStart(t *testing.T) {
 	past := time.Now().Add(-24 * time.Hour)
 	p, _ := pl.New(ownerID, unitID, itemID, nil, nil, &past)
 	_ = p.Start()
-	if p.PlantedAt == nil || !p.PlantedAt.Equal(past) {
+	if p.StartedAt == nil || !p.StartedAt.Equal(past) {
 		t.Error("PlantedAt should stay as past date")
 	}
 }

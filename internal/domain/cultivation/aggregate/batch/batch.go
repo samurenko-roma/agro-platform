@@ -1,4 +1,4 @@
-package planting
+package batch
 
 import (
 	"time"
@@ -7,9 +7,9 @@ import (
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
-// Planting — экземпляр выращивания: что (item/variant), где (unit),
+// Batch — экземпляр выращивания: что (item/variant), где (unit),
 // когда (plantedAt), по какому плану (planID, опционально).
-type Planting struct {
+type Batch struct {
 	ev.BaseAggregate
 	ID                  vo.ID
 	OwnerID             vo.ID
@@ -18,16 +18,16 @@ type Planting struct {
 	CultivatedVariantID *vo.ID
 	PlanID              *vo.ID
 
-	Status PlantingStatus
+	Status BatchStatus
 
-	PlantedAt         *time.Time
+	StartedAt         *time.Time
 	ExpectedHarvestAt *time.Time
 	ActualHarvestAt   *time.Time
 	CompletedAt       *time.Time
 
 	SeedsCount   *int
 	SeedsWeightG *float64
-	PlantCount   *int
+	Count        *int
 	AreaM2       *float64
 	Spacing      *Spacing
 
@@ -51,7 +51,7 @@ type Planting struct {
 	ArchivedAt *time.Time
 }
 
-// New создаёт Planting в статусе planned (или growing, если plantedAt задан и в прошлом).
+// New создаёт Batch в статусе planned (или growing, если plantedAt задан и в прошлом).
 func New(
 	ownerID vo.ID,
 	unitID vo.ID,
@@ -59,7 +59,7 @@ func New(
 	variantID *vo.ID,
 	planID *vo.ID,
 	plantedAt *time.Time,
-) (*Planting, error) {
+) (*Batch, error) {
 	if ownerID.IsZero() {
 		return nil, ErrOwnerRequired
 	}
@@ -71,21 +71,21 @@ func New(
 	}
 
 	now := time.Now()
-	p := &Planting{
+	p := &Batch{
 		ID:                  vo.NewID(),
 		OwnerID:             ownerID,
 		ProductionUnitID:    unitID,
 		CultivatedItemID:    itemID,
 		CultivatedVariantID: variantID,
 		PlanID:              planID,
-		Status:              PlantingPlanned,
-		PlantedAt:           plantedAt,
+		Status:              BatchPlanned,
+		StartedAt:           plantedAt,
 		Stages:              make([]Stage, 0),
 		Metadata:            vo.NewMetadata(),
 		CreatedAt:           now,
 		UpdatedAt:           now,
 	}
 
-	p.AddEvent(NewPlanned(p.ID))
+	p.AddEvent(NewPlanned(p.ID, p.ProductionUnitID))
 	return p, nil
 }

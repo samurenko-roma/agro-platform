@@ -1,7 +1,7 @@
-package planting
+package batch
 
-// Stage — снапшот этапа из GrowingPlan на момент создания Planting.
-// Отдельный тип (не импорт growingplan.Stage), чтобы домен planting
+// Stage — снапшот этапа из GrowingPlan на момент создания Batch.
+// Отдельный тип (не импорт growingplan.Stage), чтобы домен batch
 // не зависел от growing_plan. При ApplyPlan — маппинг.
 //
 // WorkHours отсутствует: трудозатраты — в домене operations.

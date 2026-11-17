@@ -1,4 +1,4 @@
-package planting
+package batch
 
 import (
 	"time"
@@ -8,7 +8,7 @@ import (
 
 // ApplyPlan копирует Stages из GrowingPlan (снапшот на момент создания)
 // и запоминает PlanID. Не меняет Stages, если план не задан.
-func (p *Planting) ApplyPlan(plan *gp.GrowingPlan) {
+func (p *Batch) ApplyPlan(plan *gp.GrowingPlan) {
 	if plan == nil {
 		return
 	}
@@ -51,7 +51,7 @@ func stageFromPlan(s gp.Stage) Stage {
 }
 
 // SetSpacing задаёт схему посадки.
-func (p *Planting) SetSpacing(s *Spacing) error {
+func (p *Batch) SetSpacing(s *Spacing) error {
 	if s != nil {
 		if err := s.Validate(); err != nil {
 			return err
@@ -63,14 +63,14 @@ func (p *Planting) SetSpacing(s *Spacing) error {
 }
 
 // SetQuantity задаёт количество (семена/растения) и площадь.
-func (p *Planting) SetQuantity(seedsCount *int, seedsWeightG *float64, plantCount *int, areaM2 *float64) error {
+func (p *Batch) SetQuantity(seedsCount *int, seedsWeightG *float64, count *int, areaM2 *float64) error {
 	if seedsCount != nil && *seedsCount < 0 {
 		return ErrInvalidQuantity
 	}
 	if seedsWeightG != nil && *seedsWeightG < 0 {
 		return ErrInvalidQuantity
 	}
-	if plantCount != nil && *plantCount < 0 {
+	if count != nil && *count < 0 {
 		return ErrInvalidQuantity
 	}
 	if areaM2 != nil && *areaM2 < 0 {
@@ -78,101 +78,94 @@ func (p *Planting) SetQuantity(seedsCount *int, seedsWeightG *float64, plantCoun
 	}
 	p.SeedsCount = seedsCount
 	p.SeedsWeightG = seedsWeightG
-	p.PlantCount = plantCount
+	p.Count = count
 	p.AreaM2 = areaM2
 	p.UpdatedAt = time.Now()
 	return nil
 }
 
-// Start переводит planned → growing. Если PlantedAt не задан — now.
-func (p *Planting) Start() error {
+func (p *Batch) Start() error {
 	if p.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != PlantingPlanned {
+	if p.Status != BatchPlanned {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	if p.PlantedAt == nil {
-		p.PlantedAt = &now
+	if p.StartedAt == nil {
+		p.StartedAt = &now
 	}
-	p.Status = PlantingGrowing
+	p.Status = BatchGrowing
 	p.UpdatedAt = now
-	p.AddEvent(NewStarted(p.ID))
+	p.AddEvent(NewStarted(p.ID, p.ProductionUnitID))
 	return nil
 }
 
-// SetFruiting переводит growing → fruiting.
-func (p *Planting) SetFruiting() error {
+func (p *Batch) SetFruiting() error {
 	if p.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != PlantingGrowing {
+	if p.Status != BatchGrowing {
 		return ErrInvalidTransition
 	}
-	p.Status = PlantingFruiting
+	p.Status = BatchFruiting
 	p.UpdatedAt = time.Now()
-	p.AddEvent(NewFruiting(p.ID))
+	p.AddEvent(NewFruiting(p.ID, p.ProductionUnitID))
 	return nil
 }
 
-// StartHarvesting переводит fruiting → harvesting,
-// или harvesting → harvesting (no-op), или growing → harvesting
-// (если сбор начался без явной фазы плодоношения).
-func (p *Planting) StartHarvesting() error {
+func (p *Batch) StartHarvesting() error {
 	if p.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status == PlantingHarvesting {
+	if p.Status == BatchHarvesting {
 		return nil
 	}
-	if p.Status != PlantingFruiting && p.Status != PlantingGrowing {
+	if p.Status != BatchFruiting && p.Status != BatchGrowing {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
 	if p.ActualHarvestAt == nil {
 		p.ActualHarvestAt = &now
 	}
-	p.Status = PlantingHarvesting
+	p.Status = BatchHarvesting
 	p.UpdatedAt = now
-	p.AddEvent(NewHarvesting(p.ID))
+	p.AddEvent(NewHarvesting(p.ID, p.ProductionUnitID))
 	return nil
 }
 
-// Complete переводит harvesting/fruiting/growing → completed.
-func (p *Planting) Complete() error {
+func (p *Batch) Complete() error {
 	if p.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != PlantingHarvesting && p.Status != PlantingFruiting && p.Status != PlantingGrowing {
+	if p.Status != BatchHarvesting && p.Status != BatchFruiting && p.Status != BatchGrowing {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	p.Status = PlantingCompleted
+	p.Status = BatchCompleted
 	p.CompletedAt = &now
 	p.UpdatedAt = now
-	p.AddEvent(NewCompleted(p.ID))
+	p.AddEvent(NewCompleted(p.ID, p.ProductionUnitID))
 	return nil
 }
 
-// Fail переводит любой активный статус → failed.
-func (p *Planting) Fail() error {
+func (p *Batch) Fail() error {
 	if p.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status.IsTerminal() || p.Status == PlantingArchived {
+	if p.Status.IsTerminal() || p.Status == BatchArchived {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	p.Status = PlantingFailed
+	p.Status = BatchFailed
 	p.CompletedAt = &now
 	p.UpdatedAt = now
-	p.AddEvent(NewFailed(p.ID))
+	p.AddEvent(NewFailed(p.ID, p.ProductionUnitID))
 	return nil
 }
 
 // Archive помечает архивным. Идемпотентно.
-func (p *Planting) Archive() error {
+func (p *Batch) Archive() error {
 	if p.ArchivedAt != nil {
 		return ErrAlreadyArchived
 	}

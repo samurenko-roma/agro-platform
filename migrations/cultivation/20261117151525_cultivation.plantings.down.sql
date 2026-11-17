@@ -1,1 +1,1 @@
-DROP TABLE IF EXISTS cultivation.plantings;
+DROP TABLE IF EXISTS cultivation.batches;

@@ -3,6 +3,7 @@ package cultivateditem
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
@@ -48,7 +49,9 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 
 	var profile cultivateditem.GrowingProfile
 	if len(cmd.GrowingProfile) > 0 && string(cmd.GrowingProfile) != "null" {
+
 		p, err := decodeGrowingProfile(kind, cmd.GrowingProfile)
+		fmt.Printf("request: %s / profile: %s", cmd.GrowingProfile, p)
 		if err != nil {
 			return nil, err
 		}

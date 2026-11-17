@@ -8,20 +8,20 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/planting"
+	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	"github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
-type plantingRepository struct {
+type batchRepository struct {
 	db uow.DB
 }
 
-func NewPlantingRepository(db uow.DB) repository.PlantingRepository {
-	return &plantingRepository{db: db}
+func NewBatchRepository(db uow.DB) repository.BatchRepository {
+	return &batchRepository{db: db}
 }
 
-func (r *plantingRepository) Save(ctx context.Context, p *pl.Planting) error {
+func (r *batchRepository) Save(ctx context.Context, p *pl.Batch) error {
 	stagesJSON, err := json.Marshal(p.Stages)
 	if err != nil {
 		return fmt.Errorf("marshal stages: %w", err)
@@ -39,10 +39,10 @@ func (r *plantingRepository) Save(ctx context.Context, p *pl.Planting) error {
 	}
 
 	const q = `
-		INSERT INTO cultivation.plantings (
+		INSERT INTO cultivation.batches (
 			id, owner_id, production_unit_id, cultivated_item_id, cultivated_variant_id,
-			plan_id, status, planted_at, expected_harvest_at, actual_harvest_at, completed_at,
-			seeds_count, seeds_weight_g, plant_count, area_m2, spacing, stages,
+			plan_id, status, started_at, expected_harvest_at, actual_harvest_at, completed_at,
+			seeds_count, seeds_weight_g, count, area_m2, spacing, stages,
 			water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
 			notes, metadata, created_at, updated_at, archived_at
 		) VALUES (
@@ -57,13 +57,13 @@ func (r *plantingRepository) Save(ctx context.Context, p *pl.Planting) error {
 			cultivated_variant_id = EXCLUDED.cultivated_variant_id,
 			plan_id               = EXCLUDED.plan_id,
 			status                = EXCLUDED.status,
-			planted_at            = EXCLUDED.planted_at,
+			started_at            = EXCLUDED.started_at,
 			expected_harvest_at   = EXCLUDED.expected_harvest_at,
 			actual_harvest_at     = EXCLUDED.actual_harvest_at,
 			completed_at          = EXCLUDED.completed_at,
 			seeds_count           = EXCLUDED.seeds_count,
 			seeds_weight_g        = EXCLUDED.seeds_weight_g,
-			plant_count           = EXCLUDED.plant_count,
+			count           	  = EXCLUDED.count,
 			area_m2               = EXCLUDED.area_m2,
 			spacing               = EXCLUDED.spacing,
 			stages                = EXCLUDED.stages,
@@ -80,39 +80,39 @@ func (r *plantingRepository) Save(ctx context.Context, p *pl.Planting) error {
 
 	_, err = r.db.Exec(ctx, q,
 		p.ID, p.OwnerID, p.ProductionUnitID, p.CultivatedItemID, p.CultivatedVariantID,
-		p.PlanID, p.Status, p.PlantedAt, p.ExpectedHarvestAt, p.ActualHarvestAt, p.CompletedAt,
-		p.SeedsCount, p.SeedsWeightG, p.PlantCount, p.AreaM2, spacingJSON, stagesJSON,
+		p.PlanID, p.Status, p.StartedAt, p.ExpectedHarvestAt, p.ActualHarvestAt, p.CompletedAt,
+		p.SeedsCount, p.SeedsWeightG, p.Count, p.AreaM2, spacingJSON, stagesJSON,
 		p.WaterLiters, p.FertilizerKG, p.TotalCost, p.HarvestedWeightKG, p.HarvestedCount,
 		p.Notes, metadataJSON, p.CreatedAt, p.UpdatedAt, p.ArchivedAt,
 	)
 	return err
 }
 
-func (r *plantingRepository) GetByID(ctx context.Context, id vo.ID, ownerID vo.ID) (*pl.Planting, error) {
+func (r *batchRepository) GetByID(ctx context.Context, id vo.ID, ownerID vo.ID) (*pl.Batch, error) {
 	const q = `
 		SELECT id, owner_id, production_unit_id, cultivated_item_id, cultivated_variant_id,
-		       plan_id, status, planted_at, expected_harvest_at, actual_harvest_at, completed_at,
-		       seeds_count, seeds_weight_g, plant_count, area_m2, spacing, stages,
+		       plan_id, status, started_at, expected_harvest_at, actual_harvest_at, completed_at,
+		       seeds_count, seeds_weight_g, count, area_m2, spacing, stages,
 		       water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
 		       notes, metadata, created_at, updated_at, archived_at
-		FROM cultivation.plantings
+		FROM cultivation.batches
 		WHERE id = $1 AND owner_id = $2
 	`
-	p, err := scanPlanting(r.db.QueryRow(ctx, q, id, ownerID))
+	p, err := scanBatch(r.db.QueryRow(ctx, q, id, ownerID))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	return p, err
 }
 
-func (r *plantingRepository) List(ctx context.Context, filter repository.PlantingFilter) ([]*pl.Planting, error) {
+func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilter) ([]*pl.Batch, error) {
 	q := `
 		SELECT id, owner_id, production_unit_id, cultivated_item_id, cultivated_variant_id,
-		       plan_id, status, planted_at, expected_harvest_at, actual_harvest_at, completed_at,
-		       seeds_count, seeds_weight_g, plant_count, area_m2, spacing, stages,
+		       plan_id, status, started_at, expected_harvest_at, actual_harvest_at, completed_at,
+		       seeds_count, seeds_weight_g, count, area_m2, spacing, stages,
 		       water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
 		       notes, metadata, created_at, updated_at, archived_at
-		FROM cultivation.plantings
+		FROM cultivation.batches
 		WHERE owner_id = $1
 	`
 	args := []any{filter.OwnerID}
@@ -145,9 +145,9 @@ func (r *plantingRepository) List(ctx context.Context, filter repository.Plantin
 	}
 	defer rows.Close()
 
-	out := make([]*pl.Planting, 0)
+	out := make([]*pl.Batch, 0)
 	for rows.Next() {
-		p, err := scanPlanting(rows)
+		p, err := scanBatch(rows)
 		if err != nil {
 			return nil, err
 		}
@@ -156,9 +156,9 @@ func (r *plantingRepository) List(ctx context.Context, filter repository.Plantin
 	return out, rows.Err()
 }
 
-func (r *plantingRepository) Archive(ctx context.Context, id vo.ID) error {
+func (r *batchRepository) Archive(ctx context.Context, id vo.ID) error {
 	const q = `
-		UPDATE cultivation.plantings
+		UPDATE cultivation.batches
 		SET archived_at = now(), updated_at = now()
 		WHERE id = $1 AND archived_at IS NULL
 	`
@@ -172,17 +172,17 @@ func (r *plantingRepository) Archive(ctx context.Context, id vo.ID) error {
 	return nil
 }
 
-func scanPlanting(row interface{ Scan(...any) error }) (*pl.Planting, error) {
+func scanBatch(row interface{ Scan(...any) error }) (*pl.Batch, error) {
 	var (
-		p            pl.Planting
+		p            pl.Batch
 		spacingJSON  []byte
 		stagesJSON   []byte
 		metadataJSON []byte
 	)
 	if err := row.Scan(
 		&p.ID, &p.OwnerID, &p.ProductionUnitID, &p.CultivatedItemID, &p.CultivatedVariantID,
-		&p.PlanID, &p.Status, &p.PlantedAt, &p.ExpectedHarvestAt, &p.ActualHarvestAt, &p.CompletedAt,
-		&p.SeedsCount, &p.SeedsWeightG, &p.PlantCount, &p.AreaM2, &spacingJSON, &stagesJSON,
+		&p.PlanID, &p.Status, &p.StartedAt, &p.ExpectedHarvestAt, &p.ActualHarvestAt, &p.CompletedAt,
+		&p.SeedsCount, &p.SeedsWeightG, &p.Count, &p.AreaM2, &spacingJSON, &stagesJSON,
 		&p.WaterLiters, &p.FertilizerKG, &p.TotalCost, &p.HarvestedWeightKG, &p.HarvestedCount,
 		&p.Notes, &metadataJSON, &p.CreatedAt, &p.UpdatedAt, &p.ArchivedAt,
 	); err != nil {
