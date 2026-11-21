@@ -5,16 +5,20 @@ import (
 	gpCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/cultivation/growing_plan"
 	bQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/batch"
 	gpQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/growing_plan"
+	"github.com/samurenkoroma/agro-platform/internal/application/services/gdd"
+	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/cultivation"
 	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
-func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB) Module {
+func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB, svc *weathersvc.Service) Module {
 	gpH := gpCmd.NewHandler(uow)
 	plH := bCmd.NewHandler(uow)
 	gpProj := cultivation.NewGrowingPlanProjection(db)
 	plProj := cultivation.NewBatchProjection(db)
+
+	gddSvc := gdd.NewService(uow, svc)
 	return Module{
 		Commands: []*CommandCNF{
 			{RouteName: "cultivation.growing_plan.create", Handler: gpH.Create, Decoder: utils.DecodeJSON[gpCmd.CreateCommand]},
@@ -36,6 +40,7 @@ func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB) Module {
 			{RouteName: "cultivation.growing_plans.get_list", Handler: gpQuery.NewList(gpProj), Decoder: utils.DecodeJSON[gpQuery.ListQuery]},
 			{RouteName: "cultivation.batch.get_one", Handler: bQuery.NewGetOne(plProj), Decoder: utils.DecodeJSON[bQuery.GetOneQuery]},
 			{RouteName: "cultivation.batch.get_list", Handler: bQuery.NewList(plProj), Decoder: utils.DecodeJSON[bQuery.ListQuery]},
+			{RouteName: "cultivation.batch.get_gdd", Handler: bQuery.NewGetGDD(gddSvc), Decoder: utils.DecodeJSON[bQuery.GetGDDQuery]},
 		},
 	}
 }

@@ -405,6 +405,110 @@
                 }
             }
         },
+        "/api/commands/cultivation.batch.archive": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Архивировать посев",
+                "responses": {}
+            }
+        },
+        "/api/commands/cultivation.batch.complete": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Завершить посев",
+                "responses": {}
+            }
+        },
+        "/api/commands/cultivation.batch.create": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Создать посев",
+                "parameters": [
+                    {
+                        "description": "Параметры посева",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/batch.CreateCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.batch.fail": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Отметить неудачу",
+                "responses": {}
+            }
+        },
+        "/api/commands/cultivation.batch.set_fruiting": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Плодоношение",
+                "responses": {}
+            }
+        },
+        "/api/commands/cultivation.batch.start": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Начать посев",
+                "responses": {}
+            }
+        },
+        "/api/commands/cultivation.batch.start_harvesting": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Начать сбор",
+                "responses": {}
+            }
+        },
         "/api/commands/cultivation.create_growing_plan": {
             "post": {
                 "security": [
@@ -974,6 +1078,24 @@
                 }
             }
         },
+        "/api/queries/cultivation.batch.get_list": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Список посевов",
+                "responses": {}
+            }
+        },
+        "/api/queries/cultivation.batch.get_one": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Получить посев",
+                "responses": {}
+            }
+        },
         "/api/queries/cultivation.get_growing_plan": {
             "post": {
                 "security": [
@@ -1166,6 +1288,74 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/queries/weather.get_current": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weather"
+                ],
+                "summary": "Текущая погода в точке",
+                "parameters": [
+                    {
+                        "description": "lat/lon",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/weather.GetCurrentQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/weather.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/queries/weather.get_forecast": {
+            "post": {
+                "tags": [
+                    "weather"
+                ],
+                "summary": "Прогноз погоды",
+                "responses": {}
+            }
+        },
+        "/api/queries/weather.get_historical": {
+            "post": {
+                "tags": [
+                    "weather"
+                ],
+                "summary": "История погоды",
+                "responses": {}
             }
         },
         "/auth/login": {
@@ -1481,6 +1671,70 @@
                 },
                 "role": {
                     "type": "string"
+                }
+            }
+        },
+        "batch.CreateCommand": {
+            "type": "object",
+            "required": [
+                "cultivatedItemId",
+                "productionUnitId"
+            ],
+            "properties": {
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "cultivatedVariantId": {
+                    "type": "string"
+                },
+                "planId": {
+                    "type": "string"
+                },
+                "productionUnitId": {
+                    "type": "string"
+                },
+                "quantity": {
+                    "$ref": "#/definitions/batch.QuantityDTO"
+                },
+                "spacing": {
+                    "$ref": "#/definitions/batch.SpacingDTO"
+                },
+                "startedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "batch.QuantityDTO": {
+            "type": "object",
+            "properties": {
+                "areaM2": {
+                    "type": "number"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "seedsCount": {
+                    "type": "integer"
+                },
+                "seedsWeightG": {
+                    "type": "number"
+                }
+            }
+        },
+        "batch.SpacingDTO": {
+            "type": "object",
+            "properties": {
+                "depthCm": {
+                    "type": "number"
+                },
+                "plantDistanceCm": {
+                    "type": "number"
+                },
+                "plantsPerSquareMeter": {
+                    "type": "number"
+                },
+                "rowDistanceCm": {
+                    "type": "number"
                 }
             }
         },
@@ -1927,28 +2181,19 @@
                     "type": "string"
                 },
                 "id": {
-                    "description": "локальный id (внутри плана)",
                     "type": "string"
                 },
                 "name": {
                     "type": "string"
                 },
                 "recurrence": {
-                    "description": "nil = однократно",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/growingplan.Recurrence"
-                        }
-                    ]
+                    "$ref": "#/definitions/growingplan.Recurrence"
                 },
                 "resources": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/growingplan.Resource"
                     }
-                },
-                "workHours": {
-                    "type": "number"
                 }
             }
         },
@@ -1979,9 +2224,6 @@
                     "items": {
                         "$ref": "#/definitions/growingplan.ResourceDTO"
                     }
-                },
-                "workHours": {
-                    "type": "number"
                 }
             }
         },
@@ -1992,7 +2234,9 @@
                     "type": "integer"
                 },
                 "maxTimes": {
-                    "description": "nil = без ограничения",
+                    "type": "integer"
+                },
+                "timesPerDay": {
                     "type": "integer"
                 }
             }
@@ -2033,14 +2277,12 @@
                     "type": "string"
                 },
                 "perArea": {
-                    "description": "true = на м², false = на растение/грядку",
                     "type": "boolean"
                 },
                 "type": {
                     "$ref": "#/definitions/growingplan.ResourceType"
                 },
                 "unit": {
-                    "description": "\"л\", \"кг\", \"г\"",
                     "type": "string"
                 }
             }
@@ -2077,13 +2319,42 @@
                 "FERTILIZER",
                 "SOIL_AMENDMENT",
                 "SEED",
+                "FEED",
+                "SUBSTRATE",
+                "SPAWN",
+                "MEDICINE",
+                "BEDDING",
                 "OTHER"
+            ],
+            "x-enum-comments": {
+                "ResourceBedding": "подстилка (животные)",
+                "ResourceFeed": "корм (животные)",
+                "ResourceMedicine": "ветпрепараты (животные)",
+                "ResourceSpawn": "мицелий (грибы)",
+                "ResourceSubstrate": "субстрат (грибы)"
+            },
+            "x-enum-descriptions": [
+                "",
+                "",
+                "",
+                "",
+                "корм (животные)",
+                "субстрат (грибы)",
+                "мицелий (грибы)",
+                "ветпрепараты (животные)",
+                "подстилка (животные)",
+                ""
             ],
             "x-enum-varnames": [
                 "ResourceWater",
                 "ResourceFertilizer",
                 "ResourceSoilAmendment",
                 "ResourceSeed",
+                "ResourceFeed",
+                "ResourceSubstrate",
+                "ResourceSpawn",
+                "ResourceMedicine",
+                "ResourceBedding",
                 "ResourceOther"
             ]
         },
@@ -2167,20 +2438,6 @@
                 "CARE",
                 "HARVEST",
                 "OTHER"
-            ],
-            "x-enum-comments": {
-                "StageCare": "уход (полив, подкормка, ...)",
-                "StageHarvest": "сбор урожая",
-                "StageOther": "прочее",
-                "StagePlanting": "посадка/посев",
-                "StagePreparation": "подготовка почвы/помещения"
-            },
-            "x-enum-descriptions": [
-                "подготовка почвы/помещения",
-                "посадка/посев",
-                "уход (полив, подкормка, ...)",
-                "сбор урожая",
-                "прочее"
             ],
             "x-enum-varnames": [
                 "StagePreparation",
@@ -2619,6 +2876,109 @@
                 }
             }
         },
+        "record.WeatherData": {
+            "type": "object",
+            "properties": {
+                "cloudCover": {
+                    "description": "%",
+                    "type": "number"
+                },
+                "dewPoint": {
+                    "description": "°C",
+                    "type": "number"
+                },
+                "evapotranspiration": {
+                    "description": "мм",
+                    "type": "number"
+                },
+                "humidity": {
+                    "description": "%",
+                    "type": "number"
+                },
+                "isDay": {
+                    "type": "boolean"
+                },
+                "precipitation": {
+                    "description": "мм",
+                    "type": "number"
+                },
+                "precipitationProb": {
+                    "description": "% (только для прогноза)",
+                    "type": "number"
+                },
+                "pressureSea": {
+                    "description": "гПа",
+                    "type": "number"
+                },
+                "rain": {
+                    "description": "мм",
+                    "type": "number"
+                },
+                "snowfall": {
+                    "description": "см",
+                    "type": "number"
+                },
+                "soilMoisture0_1cm": {
+                    "description": "м³/м³",
+                    "type": "number"
+                },
+                "soilMoisture1_3cm": {
+                    "description": "м³/м³",
+                    "type": "number"
+                },
+                "soilTemperature0cm": {
+                    "description": "°C",
+                    "type": "number"
+                },
+                "soilTemperature6cm": {
+                    "description": "°C",
+                    "type": "number"
+                },
+                "solarRadiation": {
+                    "description": "Вт/м²",
+                    "type": "number"
+                },
+                "sunshineDuration": {
+                    "description": "секунды",
+                    "type": "number"
+                },
+                "temperature": {
+                    "description": "°C",
+                    "type": "number"
+                },
+                "temperatureFeelsLike": {
+                    "description": "°C",
+                    "type": "number"
+                },
+                "uvIndex": {
+                    "type": "number"
+                },
+                "vapourPressureDef": {
+                    "description": "кПа (VPD)",
+                    "type": "number"
+                },
+                "visibility": {
+                    "description": "м",
+                    "type": "number"
+                },
+                "weatherCode": {
+                    "description": "WMO code",
+                    "type": "integer"
+                },
+                "windDirection": {
+                    "description": "градусы",
+                    "type": "number"
+                },
+                "windGusts": {
+                    "description": "км/ч",
+                    "type": "number"
+                },
+                "windSpeed": {
+                    "description": "км/ч",
+                    "type": "number"
+                }
+            }
+        },
         "response.ErrResponse": {
             "type": "object",
             "properties": {
@@ -2710,6 +3070,47 @@
                 "z": {
                     "type": "number",
                     "format": "float64"
+                }
+            }
+        },
+        "weather.Detail": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/record.WeatherData"
+                },
+                "forecastAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "locationId": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string"
+                },
+                "timestamp": {
+                    "type": "string"
+                }
+            }
+        },
+        "weather.GetCurrentQuery": {
+            "type": "object",
+            "required": [
+                "latitude",
+                "longitude"
+            ],
+            "properties": {
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
                 }
             }
         }

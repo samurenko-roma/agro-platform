@@ -41,6 +41,7 @@ func getModules(moduleFlag string) []module {
 		{Name: "cultivation", Path: "migrations/cultivation"},
 		{Name: "operations", Path: "migrations/operations"},
 		{Name: "inventory", Path: "migrations/inventory"},
+		{Name: "weather", Path: "migrations/weather"},
 		//{Name: "shared", Path: "shared/infrastructure/persistence/postgres/migrations"},
 	}
 

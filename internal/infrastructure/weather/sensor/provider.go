@@ -1,5 +1,6 @@
 package sensorprovider
 
+/*
 import (
 	"context"
 	"fmt"
@@ -76,3 +77,4 @@ func (p *Provider) FetchForecast(_ context.Context, _ *weatherlocation.WeatherLo
 func (p *Provider) FetchHistorical(_ context.Context, _ *weatherlocation.WeatherLocation, _, _ time.Time) ([]weatherprovider.HistoricalPoint, error) {
 	return nil, fmt.Errorf("sensor provider does not support historical data, use telemetry")
 }
+*/

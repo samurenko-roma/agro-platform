@@ -10,13 +10,15 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
 type CreateOrganizationCmd struct {
-	Name string `json:"name"`
+	Name     string       `json:"name" validate:"required"`
+	Location *vo.Geometry `json:"location,omitempty"` // Point(4326)
 }
 
 // Create
@@ -63,6 +65,9 @@ func (h *OrganizationHandler) Create(ctx context.Context, cmd any) (any, error) 
 		if err != nil {
 			return nil, err
 		}
+		if c.Location != nil {
+			newOrg.SetLocation(c.Location)
+		}
 
 		if err := orgRepo.Save(ctx, newOrg); err != nil {
 			return nil, err
@@ -83,6 +88,7 @@ func (h *OrganizationHandler) Create(ctx context.Context, cmd any) (any, error) 
 			OrganizationName: newOrg.Name,
 			Role:             string(membership.Role),
 			RoleName:         membership.GetRoleName(),
+			Location:         newOrg.Location,
 		}, nil
 	})
 }

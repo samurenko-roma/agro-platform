@@ -108,6 +108,7 @@ func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) 
 				OrganizationName: org.Name,
 				Role:             string(membership.Role),
 				RoleName:         membership.GetRoleName(),
+				Location:         org.Location,
 			},
 		}, nil
 	})

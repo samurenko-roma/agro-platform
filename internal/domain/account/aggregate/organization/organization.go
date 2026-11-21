@@ -2,25 +2,29 @@ package organization
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/aggregate"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
 // Organization организация (хозяйство, ферма, предприятие)
 type Organization struct {
 	aggregate.BaseAggregate
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	TaxID     string    `json:"tax_id"` // ИНН
-	Address   string    `json:"address"`
-	Phone     string    `json:"phone"`
-	Email     string    `json:"email"`
-	IsActive  bool      `json:"is_active"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	TaxID      string `json:"tax_id"` // ИНН
+	Address    string `json:"address"`
+	Phone      string `json:"phone"`
+	Email      string `json:"email"`
+	IsActive   bool   `json:"is_active"`
+	Location   *vo.Geometry
+	LocationID *vo.ID
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 func NewSimpleOrganization(name string) (*Organization, error) {
@@ -100,10 +104,10 @@ func (r OrganizationRole) HasPermission(perm user.Permission) bool {
 	if !ok {
 		return false
 	}
-	for _, p := range perms {
-		if p == perm {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(perms, perm)
+}
+
+func (o *Organization) SetLocation(loc *vo.Geometry) {
+	o.Location = loc
+	o.UpdatedAt = time.Now()
 }

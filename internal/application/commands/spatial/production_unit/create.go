@@ -2,6 +2,7 @@ package productionunit
 
 import (
 	"context"
+	"fmt"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
@@ -30,6 +31,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	}
 
 	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	fmt.Print(orgID)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +68,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 
 		code := pu.BuildCode(parentCode, cmd.Type, seq)
 
-		unit := pu.New(orgID, cmd.ParentID, cmd.Type, code, &cmd.Name, seq)
+		unit := pu.New(orgID, cmd.ParentID, cmd.Type, code, cmd.Name, seq)
 		unit.Properties.AddCapabilities(cmd.Capabilities)
 
 		if cmd.Position != nil {

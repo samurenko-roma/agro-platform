@@ -5,9 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	weatherlocation "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/weather_location"
-	weatherrecord "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/weather_record"
-	weatherprovider "github.com/samurenkoroma/agro-platform/internal/domain/weather/provider"
+	rec "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/record"
+	provider "github.com/samurenkoroma/agro-platform/internal/domain/weather/provider"
 )
 
 type Provider struct {
@@ -18,158 +17,155 @@ func NewProvider() *Provider {
 	return &Provider{client: newClient()}
 }
 
-func (p *Provider) Name() weatherrecord.Source {
-	return weatherrecord.SourceOpenMeteo
+func (p *Provider) Name() rec.Source {
+	return rec.SourceOpenMeteo
 }
 
-func (p *Provider) FetchCurrent(ctx context.Context, location *weatherlocation.WeatherLocation) (*weatherrecord.WeatherData, error) {
-	resp, err := p.client.fetchForecast(ctx, location.Latitude, location.Longitude, 1)
+func (p *Provider) FetchCurrent(ctx context.Context, lat, lon float64) (*rec.WeatherData, error) {
+	resp, err := p.client.fetchCurrent(ctx, lat, lon)
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo FetchCurrent: %w", err)
 	}
-
-	data := &weatherrecord.WeatherData{
-		Temperature:   float64Ptr(resp.CurrentWeather.Temperature),
-		WindSpeed:     float64Ptr(resp.CurrentWeather.Windspeed),
-		WindDirection: float64Ptr(resp.CurrentWeather.Winddirection),
-		WeatherCode:   intPtr(resp.CurrentWeather.WeatherCode),
+	cur := resp.Current
+	data := &rec.WeatherData{
+		Temperature:          cur.Temperature2m,
+		TemperatureFeelsLike: cur.ApparentTemperature,
+		Humidity:             cur.RelativeHumidity2m,
+		Precipitation:        cur.Precipitation,
+		Rain:                 cur.Rain,
+		WeatherCode:          cur.WeatherCode,
+		CloudCover:           cur.CloudCover,
+		PressureSea:          cur.SurfacePressure,
+		WindSpeed:            cur.WindSpeed10m,
+		WindDirection:        cur.WindDirection10m,
+		WindGusts:            cur.WindGusts10m,
 	}
-	isDay := resp.CurrentWeather.IsDay == 1
-	data.IsDay = &isDay
+	if cur.IsDay != nil {
+		isDay := *cur.IsDay == 1
+		data.IsDay = &isDay
+	}
 	return data, nil
 }
 
-func (p *Provider) FetchForecast(ctx context.Context, location *weatherlocation.WeatherLocation, days int) ([]weatherprovider.ForecastPoint, error) {
-	if days < 1 || days > 16 {
-		days = 7
-	}
-	resp, err := p.client.fetchForecast(ctx, location.Latitude, location.Longitude, days)
+func (p *Provider) FetchForecast(ctx context.Context, lat, lon float64, days int) ([]provider.ForecastPoint, error) {
+	resp, err := p.client.fetchForecast(ctx, lat, lon, days)
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo FetchForecast: %w", err)
 	}
-	return p.mapHourlyToForecast(resp), nil
+	points := make([]provider.ForecastPoint, 0, len(resp.Hourly.Time))
+	for i, timeStr := range resp.Hourly.Time {
+		t, err := time.ParseInLocation("2006-01-02T15:04", timeStr, time.Local)
+		if err != nil {
+			continue
+		}
+		points = append(points, provider.ForecastPoint{
+			Time: t,
+			Data: mapHourlyIndex(resp, i),
+		})
+	}
+	return points, nil
 }
 
-func (p *Provider) FetchHistorical(ctx context.Context, location *weatherlocation.WeatherLocation, from, to time.Time) ([]weatherprovider.HistoricalPoint, error) {
-	resp, err := p.client.fetchHistorical(ctx, location.Latitude, location.Longitude, from, to)
+func (p *Provider) FetchHistorical(ctx context.Context, lat, lon float64, from, to time.Time) ([]provider.HistoricalPoint, error) {
+	resp, err := p.client.fetchHistorical(ctx, lat, lon, from, to)
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo FetchHistorical: %w", err)
 	}
-	return p.mapHourlyToHistorical(resp), nil
-}
-
-func (p *Provider) mapHourlyToForecast(resp *forecastResponse) []weatherprovider.ForecastPoint {
-	points := make([]weatherprovider.ForecastPoint, 0, len(resp.Hourly.Time))
+	points := make([]provider.HistoricalPoint, 0, len(resp.Hourly.Time))
 	for i, timeStr := range resp.Hourly.Time {
-		t, err := time.Parse("2006-01-02T15:04", timeStr)
+		t, err := time.ParseInLocation("2006-01-02T15:04", timeStr, time.Local)
 		if err != nil {
 			continue
 		}
-		points = append(points, weatherprovider.ForecastPoint{
+		points = append(points, provider.HistoricalPoint{
 			Time: t,
-			Data: p.mapHourlyIndex(resp, i),
+			Data: mapHourlyIndex(resp, i),
 		})
 	}
-	return points
+	return points, nil
 }
 
-func (p *Provider) mapHourlyToHistorical(resp *forecastResponse) []weatherprovider.HistoricalPoint {
-	points := make([]weatherprovider.HistoricalPoint, 0, len(resp.Hourly.Time))
-	for i, timeStr := range resp.Hourly.Time {
-		t, err := time.Parse("2006-01-02T15:04", timeStr)
-		if err != nil {
-			continue
-		}
-		points = append(points, weatherprovider.HistoricalPoint{
-			Time: t,
-			Data: p.mapHourlyIndex(resp, i),
-		})
-	}
-	return points
-}
-
-func (p *Provider) mapHourlyIndex(resp *forecastResponse, i int) weatherrecord.WeatherData {
+// mapHourlyIndex — маппинг одного часа из Open-Meteo в WeatherData.
+func mapHourlyIndex(resp *response, i int) rec.WeatherData {
 	h := resp.Hourly
-	d := weatherrecord.WeatherData{}
-
+	d := rec.WeatherData{}
 	if i < len(h.Temperature2m) {
-		d.Temperature = float64Ptr(h.Temperature2m[i])
+		d.Temperature = h.Temperature2m[i]
 	}
 	if i < len(h.RelativeHumidity2m) {
-		d.Humidity = float64Ptr(h.RelativeHumidity2m[i])
+		d.Humidity = h.RelativeHumidity2m[i]
 	}
 	if i < len(h.DewPoint2m) {
-		d.DewPoint = float64Ptr(h.DewPoint2m[i])
+		d.DewPoint = h.DewPoint2m[i]
 	}
 	if i < len(h.ApparentTemperature) {
-		d.TemperatureFeelsLike = float64Ptr(h.ApparentTemperature[i])
+		d.TemperatureFeelsLike = h.ApparentTemperature[i]
 	}
 	if i < len(h.PrecipitationProbability) {
-		d.PrecipitationProb = float64Ptr(h.PrecipitationProbability[i])
+		d.PrecipitationProb = h.PrecipitationProbability[i]
 	}
 	if i < len(h.Precipitation) {
-		d.Precipitation = float64Ptr(h.Precipitation[i])
+		d.Precipitation = h.Precipitation[i]
 	}
 	if i < len(h.Rain) {
-		d.Rain = float64Ptr(h.Rain[i])
+		d.Rain = h.Rain[i]
 	}
 	if i < len(h.Snowfall) {
-		d.Snowfall = float64Ptr(h.Snowfall[i])
+		d.Snowfall = h.Snowfall[i]
 	}
 	if i < len(h.WeatherCode) {
-		d.WeatherCode = intPtr(h.WeatherCode[i])
+		d.WeatherCode = h.WeatherCode[i]
 	}
 	if i < len(h.CloudCover) {
-		d.CloudCover = float64Ptr(h.CloudCover[i])
+		d.CloudCover = h.CloudCover[i]
 	}
 	if i < len(h.SurfacePressure) {
-		d.PressureSea = float64Ptr(h.SurfacePressure[i])
+		d.PressureSea = h.SurfacePressure[i]
 	}
 	if i < len(h.WindSpeed10m) {
-		d.WindSpeed = float64Ptr(h.WindSpeed10m[i])
+		d.WindSpeed = h.WindSpeed10m[i]
 	}
 	if i < len(h.WindDirection10m) {
-		d.WindDirection = float64Ptr(h.WindDirection10m[i])
+		d.WindDirection = h.WindDirection10m[i]
 	}
 	if i < len(h.WindGusts10m) {
-		d.WindGusts = float64Ptr(h.WindGusts10m[i])
+		d.WindGusts = h.WindGusts10m[i]
 	}
 	if i < len(h.ShortwaveRadiation) {
-		d.SolarRadiation = float64Ptr(h.ShortwaveRadiation[i])
+		d.SolarRadiation = h.ShortwaveRadiation[i]
 	}
 	if i < len(h.UVIndex) {
-		d.UVIndex = float64Ptr(h.UVIndex[i])
+		d.UVIndex = h.UVIndex[i]
 	}
 	if i < len(h.SunshineDuration) {
-		d.SunshineDuration = float64Ptr(h.SunshineDuration[i])
+		d.SunshineDuration = h.SunshineDuration[i]
 	}
 	if i < len(h.SoilTemperature0cm) {
-		d.SoilTemperature0cm = float64Ptr(h.SoilTemperature0cm[i])
+		d.SoilTemperature0cm = h.SoilTemperature0cm[i]
 	}
 	if i < len(h.SoilTemperature6cm) {
-		d.SoilTemperature6cm = float64Ptr(h.SoilTemperature6cm[i])
+		d.SoilTemperature6cm = h.SoilTemperature6cm[i]
 	}
 	if i < len(h.SoilMoisture0to1cm) {
-		d.SoilMoisture0_1cm = float64Ptr(h.SoilMoisture0to1cm[i])
+		d.SoilMoisture0_1cm = h.SoilMoisture0to1cm[i]
 	}
 	if i < len(h.SoilMoisture1to3cm) {
-		d.SoilMoisture1_3cm = float64Ptr(h.SoilMoisture1to3cm[i])
+		d.SoilMoisture1_3cm = h.SoilMoisture1to3cm[i]
 	}
 	if i < len(h.ET0FaoEvapotranspiration) {
-		d.Evapotranspiration = float64Ptr(h.ET0FaoEvapotranspiration[i])
+		d.Evapotranspiration = h.ET0FaoEvapotranspiration[i]
 	}
 	if i < len(h.VapourPressureDeficit) {
-		d.VapourPressureDef = float64Ptr(h.VapourPressureDeficit[i])
+		d.VapourPressureDef = h.VapourPressureDeficit[i]
 	}
 	if i < len(h.Visibility) {
-		d.Visibility = float64Ptr(h.Visibility[i])
+		d.Visibility = h.Visibility[i]
 	}
 	if i < len(h.IsDay) {
-		isDay := h.IsDay[i] == 1
-		d.IsDay = &isDay
+		if h.IsDay[i] != nil {
+			isDay := *h.IsDay[i] == 1
+			d.IsDay = &isDay
+		}
 	}
 	return d
 }
-
-func float64Ptr(v float64) *float64 { return &v }
-func intPtr(v int) *int             { return &v }

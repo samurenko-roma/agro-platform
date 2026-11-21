@@ -21,5 +21,12 @@ func NewDB(ctx context.Context, dsn string) (*sql.DB, error) {
 }
 
 func NewPool(config configs.DbConfig) (*pgxpool.Pool, error) {
-	return pgxpool.New(context.Background(), config.Dsn)
+	cfg, err := pgxpool.ParseConfig(config.Dsn)
+	if err != nil {
+		return nil, err
+	}
+
+	cfg.ConnConfig.Tracer = &LoggingTracer{}
+
+	return pgxpool.NewWithConfig(context.Background(), cfg)
 }

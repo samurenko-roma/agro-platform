@@ -69,6 +69,7 @@ func (h *UserHandler) Ask(ctx context.Context, cmd any) (any, error) {
 				OrganizationID:   o.ID,
 				OrganizationName: o.Name,
 				Role:             member.GetRoleName(),
+				Location:         o.Location,
 			})
 		}
 		return MeResponse{
