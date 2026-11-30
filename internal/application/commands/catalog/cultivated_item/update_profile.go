@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	catalog "github.com/samurenkoroma/agro-platform/internal/domain/catalog/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
@@ -31,7 +32,7 @@ type UpdateProfileCommand struct {
 func (h *Handler) UpdateProfile(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*UpdateProfileCommand)
 	if !ok {
-		return nil, ErrInvalidKind
+		return nil, commands.ErrInvalidCommandType
 	}
 
 	return h.uow.Execute(ctx, providers.NewCatalogProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {

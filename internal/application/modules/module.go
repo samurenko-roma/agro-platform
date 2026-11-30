@@ -3,6 +3,7 @@ package modules
 import (
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
+	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
 type CommandCNF struct {
@@ -14,6 +15,14 @@ type QueryCNF struct {
 	RouteName string
 	Handler   queries.Handler
 	Decoder   queries.DecoderFunc
+}
+
+func cmd[T any](router string, fn commands.Handler) *CommandCNF {
+	return &CommandCNF{
+		RouteName: router,
+		Handler:   fn,
+		Decoder:   utils.DecodeJSON[T],
+	}
 }
 
 type Module struct {

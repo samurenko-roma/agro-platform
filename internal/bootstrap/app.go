@@ -48,6 +48,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		modules.MakeSpatialModule(uow, pool),
 		modules.MakeCultivationModule(uow, pool, weatherSvc),
 		modules.MakeWeatherModule(weatherSvc),
+		modules.MakeInventoryModule(uow, pool),
 	}
 
 	for _, module := range appModules {

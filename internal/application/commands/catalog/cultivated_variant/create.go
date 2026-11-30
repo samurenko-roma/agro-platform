@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	cultivateditem "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
 	cultivatedvariant "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_variant"
@@ -37,7 +38,7 @@ type CreateVariantCommand struct {
 func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*CreateVariantCommand)
 	if !ok {
-		return nil, ErrInvalidVariantType
+		return nil, commands.ErrInvalidCommandType
 	}
 
 	variantType := cultivatedvariant.VariantType(cmd.VariantType)

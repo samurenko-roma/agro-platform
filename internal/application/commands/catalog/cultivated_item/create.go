@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
 	catalog "github.com/samurenkoroma/agro-platform/internal/domain/catalog/repository"
@@ -38,7 +39,7 @@ type CreateItemCommand struct {
 func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*CreateItemCommand)
 	if !ok {
-		return nil, ErrInvalidKind
+		return nil, commands.ErrInvalidCommandType
 	}
 
 	kind := cultivateditem.Kind(cmd.Kind)

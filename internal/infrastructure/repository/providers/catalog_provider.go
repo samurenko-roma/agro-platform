@@ -13,6 +13,22 @@ type catalogProvider struct {
 	inMemory          bool
 	cultivatedItem    domain.CultivatedItemRepository
 	cultivatedVariant domain.CultivatedVariantRepository
+	material          domain.MaterialRepository
+	asset             domain.AssetRepository
+}
+
+func (p *catalogProvider) Materials() domain.MaterialRepository {
+	if p.material == nil {
+		p.material = postgres.NewMaterialRepository(p.db)
+	}
+	return p.material
+}
+
+func (p *catalogProvider) Assets() domain.AssetRepository {
+	if p.asset == nil {
+		p.asset = postgres.NewAssetRepository(p.db)
+	}
+	return p.asset
 }
 
 func (p *catalogProvider) ProviderName() string {

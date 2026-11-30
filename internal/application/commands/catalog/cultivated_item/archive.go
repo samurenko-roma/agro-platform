@@ -3,6 +3,7 @@ package cultivateditem
 import (
 	"context"
 
+	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	catalog "github.com/samurenkoroma/agro-platform/internal/domain/catalog/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
@@ -17,7 +18,7 @@ type ArchiveCommand struct {
 func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*ArchiveCommand)
 	if !ok {
-		return nil, ErrInvalidKind
+		return nil, commands.ErrInvalidCommandType
 	}
 
 	return h.uow.Execute(ctx, providers.NewCatalogProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {

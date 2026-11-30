@@ -1,7 +1,8 @@
 package repository
 
+import "github.com/samurenkoroma/agro-platform/internal/shared/repository"
+
 type InventoryProvider interface {
-	Items() InventoryRepository
-	Movements() MovementRepository
-	Warehouses() WarehouseRepository
+	repository.RepositoryProvider
+	StockItems() StockItemRepository
 }

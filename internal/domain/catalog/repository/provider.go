@@ -6,4 +6,6 @@ type CatalogProvider interface {
 	repository.RepositoryProvider
 	CultivatedItems() CultivatedItemRepository
 	CultivatedVariants() CultivatedVariantRepository
+	Materials() MaterialRepository
+	Assets() AssetRepository
 }
