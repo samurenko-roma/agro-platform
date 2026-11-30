@@ -6,7 +6,7 @@ import (
 	puQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/spatial/production_unit"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/spatial/service"
-	pu "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/spatial"
+	pu "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/spatial"
 	pgspatial "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial/production_unit"
 )
 

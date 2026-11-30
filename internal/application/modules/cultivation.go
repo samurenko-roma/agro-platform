@@ -8,15 +8,15 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/services/gdd"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/cultivation"
+	cultivation2 "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/cultivation"
 )
 
 func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB, svc *weathersvc.Service) Module {
 	gpH := gpCmd.NewHandler(uow)
 	plH := bCmd.NewHandler(uow)
 
-	batchProj := bQuery.NewHandler(cultivation.NewBatchProjection(db), gdd.NewService(uow, svc))
-	gpProj := gpQuery.NewHandler(cultivation.NewGrowingPlanProjection(db))
+	batchProj := bQuery.NewHandler(cultivation2.NewBatchProjection(db), gdd.NewService(uow, svc))
+	gpProj := gpQuery.NewHandler(cultivation2.NewGrowingPlanProjection(db))
 	return Module{
 		Commands: []*CommandCNF{
 			cmd[gpCmd.ArchiveCommand]("cultivation.gp.archive", gpH.Archive),

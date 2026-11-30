@@ -4,7 +4,7 @@ import (
 	siCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/inventory/stock_item"
 	siQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/inventory/stock_item"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/inventory"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/inventory"
 )
 
 func MakeInventoryModule(uow uow.UnitOfWork, db uow.DB) Module {

@@ -5,13 +5,12 @@ import (
 	variantCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/catalog/cultivated_variant"
 	itemQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/catalog/cultivated_item"
 	variantQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/catalog/cultivated_variant"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/catalog"
 
 	assetCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/catalog/asset"
 	matCmd "github.com/samurenkoroma/agro-platform/internal/application/commands/catalog/material"
 	assetQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/catalog/asset"
 	matQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/catalog/material"
-	pgcatalog "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/catalog"
-
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 )
 
@@ -21,10 +20,10 @@ func MakeCatalogModule(uow uow.UnitOfWork, db uow.DB) Module {
 	matHandler := matCmd.NewHandler(uow)
 	assetHandler := assetCmd.NewHandler(uow)
 
-	ciProj := itemQuery.NewHandler(pgcatalog.NewItemProjection(db))
-	cvProj := variantQuery.NewHandler(pgcatalog.NewVariantProjection(db))
-	assetProj := assetQuery.NewHandler(pgcatalog.NewAssetProjection(db))
-	matProj := matQuery.NewHandler(pgcatalog.NewMaterialProjection(db))
+	ciProj := itemQuery.NewHandler(catalog.NewItemProjection(db))
+	cvProj := variantQuery.NewHandler(catalog.NewVariantProjection(db))
+	assetProj := assetQuery.NewHandler(catalog.NewAssetProjection(db))
+	matProj := matQuery.NewHandler(catalog.NewMaterialProjection(db))
 
 	return Module{
 		Commands: []*CommandCNF{
