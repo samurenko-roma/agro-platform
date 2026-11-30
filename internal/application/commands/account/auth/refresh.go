@@ -27,7 +27,7 @@ type RefreshResponse struct {
 // @Success 200 {object} response.SuccessResponse{data=RefreshResponse}
 // @Failure 400 {object} response.ErrResponse
 // @Router /auth/refresh [post]
-func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
 	var req RefreshRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.WriteValidationError(w, "invalid request body")

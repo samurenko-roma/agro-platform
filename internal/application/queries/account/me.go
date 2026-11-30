@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands/account/auth"
-	"github.com/samurenkoroma/agro-platform/internal/application/queries/account/dto"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
@@ -19,12 +18,12 @@ type MeQuery struct {
 
 // MeResponse ответ с информацией о текущем пользователе
 type MeResponse struct {
-	User         auth.User                   `json:"user"`
-	Organization []*dto.UserOrganizationInfo `json:"organizations"`
-	CurrentOrgId string                      `json:"currentOrgId"`
+	User         auth.User               `json:"user"`
+	Organization []*UserOrganizationInfo `json:"organizations"`
+	CurrentOrgId string                  `json:"currentOrgId"`
 }
 
-// Ask
+// Me
 // @Summary Текущий пользователь
 // @Description Текущий пользователь + список организаций, в которых он состоит
 // @Tags account
@@ -33,7 +32,7 @@ type MeResponse struct {
 // @Security BearerAuth
 // @Success 200 {object} response.SuccessResponse{data=MeResponse}
 // @Router /api/queries/account.me [post]
-func (h *UserHandler) Ask(ctx context.Context, cmd any) (any, error) {
+func (h *Handler) Me(ctx context.Context, cmd any) (any, error) {
 	userID, ok := ctxkeys.FromContext(ctx, ctxkeys.UserID)
 	if !ok {
 		return nil, user.ErrUnauthorized
@@ -59,13 +58,13 @@ func (h *UserHandler) Ask(ctx context.Context, cmd any) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		var organizations []*dto.UserOrganizationInfo
+		var organizations []*UserOrganizationInfo
 		for _, o := range orgs {
 			member, err2 := membershipRepo.FindByUserAndOrganization(ctx, user.ID, o.ID)
 			if err2 != nil {
 				return nil, err2
 			}
-			organizations = append(organizations, &dto.UserOrganizationInfo{
+			organizations = append(organizations, &UserOrganizationInfo{
 				OrganizationID:   o.ID,
 				OrganizationName: o.Name,
 				Role:             member.GetRoleName(),

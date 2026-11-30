@@ -15,6 +15,10 @@ type ArchiveCommand struct {
 	ID vo.ID `json:"id" validate:"required"`
 }
 
+// Archive
+// @Summary Архивировать
+// @Tags catalog
+// @Router /api/commands/catalog.cultivated.archive_item [post]
 func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*ArchiveCommand)
 	if !ok {

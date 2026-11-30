@@ -21,7 +21,7 @@ import (
 // @Security BearerAuth
 // @Param request body UpdateCommand true "ID и новые поля"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/cultivation.update_growing_plan [post]
+// @Router /api/commands/cultivation.gp.update [post]
 func (h *Handler) Update(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*UpdateCommand)
 	if !ok {

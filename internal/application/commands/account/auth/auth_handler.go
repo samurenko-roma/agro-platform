@@ -5,15 +5,15 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 )
 
-// AuthHandler обрабатывает auth запросы (без CQRS)
-type AuthHandler struct {
+// Handler обрабатывает auth запросы (без CQRS)
+type Handler struct {
 	uow        uow.UnitOfWork
 	jwtService *jwt.Service
 }
 
-// NewAuthHandler создает новый AuthHandler
-func NewAuthHandler(uow uow.UnitOfWork, jwtService *jwt.Service) *AuthHandler {
-	return &AuthHandler{
+// NewHandler создает новый Handler
+func NewHandler(uow uow.UnitOfWork, jwtService *jwt.Service) *Handler {
+	return &Handler{
 		uow:        uow,
 		jwtService: jwtService,
 	}

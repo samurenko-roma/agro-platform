@@ -35,7 +35,7 @@ type CreateItemCommand struct {
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
 // @Failure 400 {object} response.ErrResponse "VALIDATION_ERROR"
 // @Failure 409 {object} response.ErrResponse "уже существует"
-// @Router /api/commands/catalog.create_item [post]
+// @Router /api/commands/catalog.cultivated.create_item [post]
 func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*CreateItemCommand)
 	if !ok {

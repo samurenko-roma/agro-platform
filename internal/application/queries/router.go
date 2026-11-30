@@ -8,9 +8,12 @@ import (
 // DecoderFunc преобразует сырой payload (json, grpc, etc)
 // в конкретный query struct
 type DecoderFunc func([]byte) (any, error)
-type Handler interface {
-	Ask(ctx context.Context, payload any) (any, error)
-}
+
+//type Handler interface {
+//	Ask(ctx context.Context, payload any) (any, error)
+//}
+
+type Handler func(ctx context.Context, cmd any) (any, error)
 
 //type HandlerFunc func(ctx context.Context, payload any) (any, error)
 

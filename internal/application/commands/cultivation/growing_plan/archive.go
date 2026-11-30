@@ -20,7 +20,7 @@ import (
 // @Security BearerAuth
 // @Param request body ArchiveCommand true "ID плана"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/cultivation.archive_growing_plan [post]
+// @Router /api/commands/cultivation.gp.archive [post]
 func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*ArchiveCommand)
 	if !ok {

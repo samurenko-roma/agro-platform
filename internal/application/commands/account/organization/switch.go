@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
-	"github.com/samurenkoroma/agro-platform/internal/application/queries/account/dto"
+	"github.com/samurenkoroma/agro-platform/internal/application/queries/account"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
@@ -16,13 +16,13 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
-type SwitchOrganizationCmd struct {
+type SwitchCommand struct {
 	OrganizationID string `json:"organization_id"`
 }
 
 type SwitchOrganizationResult struct {
-	TokenPair  *jwt.TokenPair           `json:"tokenPair"`
-	CurrentOrg dto.UserOrganizationInfo `json:"currentOrg"`
+	TokenPair  *jwt.TokenPair               `json:"tokenPair"`
+	CurrentOrg account.UserOrganizationInfo `json:"currentOrg"`
 }
 
 // Switch
@@ -32,13 +32,13 @@ type SwitchOrganizationResult struct {
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param request body SwitchOrganizationCmd true "ID организации, в которой есть членство"
+// @Param request body SwitchCommand true "ID организации, в которой есть членство"
 // @Success 200 {object} response.SuccessResponse{data=SwitchOrganizationResult}
 // @Failure 403 {object} response.ErrResponse "нет членства в организации"
-// @Router /api/commands/account.switch_organization [post]
+// @Router /api/commands/account.organization.switch [post]
 func docSwitchOrganization() {}
 func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) {
-	c, ok := cmd.(*SwitchOrganizationCmd)
+	c, ok := cmd.(*SwitchCommand)
 	if !ok {
 		return nil, command.ErrInvalidCommandType
 	}
@@ -103,7 +103,7 @@ func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) 
 
 		return SwitchOrganizationResult{
 			TokenPair: tokenPair,
-			CurrentOrg: dto.UserOrganizationInfo{
+			CurrentOrg: account.UserOrganizationInfo{
 				OrganizationID:   org.ID,
 				OrganizationName: org.Name,
 				Role:             string(membership.Role),

@@ -29,7 +29,7 @@ func NewRouter(cfg RouterConfig) http.Handler {
 	mux := http.NewServeMux()
 
 	// ========== AUTH ЭНДПОИНТЫ (без CQRS) ==========
-	authHandler := auth.NewAuthHandler(cfg.Uow, cfg.JWTService)
+	authHandler := auth.NewHandler(cfg.Uow, cfg.JWTService)
 
 	mux.HandleFunc("POST /auth/register", func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)

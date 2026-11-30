@@ -28,7 +28,7 @@ type UpdateProfileCommand struct {
 // @Param request body UpdateProfileCommand true "id, growingProfile"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
 // @Failure 400 {object} response.ErrResponse "VALIDATION_ERROR"
-// @Router /api/commands/catalog.update_item_profile [post]
+// @Router /api/commands/catalog.cultivated.update_item_profile [post]
 func (h *Handler) UpdateProfile(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*UpdateProfileCommand)
 	if !ok {

@@ -1,6 +1,6 @@
 //go:build integration
 
-package productionunit_test
+package spatial_test
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
-	projection "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/spatial/production_unit"
+	projection "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/spatial"
 	pgspatial "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial/production_unit"
 	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
 )

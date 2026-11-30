@@ -24,6 +24,13 @@ func cmd[T any](router string, fn commands.Handler) *CommandCNF {
 		Decoder:   utils.DecodeJSON[T],
 	}
 }
+func q[T any](router string, fn queries.Handler) *QueryCNF {
+	return &QueryCNF{
+		RouteName: router,
+		Handler:   fn,
+		Decoder:   utils.DecodeJSON[T],
+	}
+}
 
 type Module struct {
 	Commands []*CommandCNF

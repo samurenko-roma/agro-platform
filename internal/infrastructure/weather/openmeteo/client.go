@@ -9,8 +9,6 @@ import (
 	"net/url"
 	"strings"
 	"time"
-
-	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
 
 const (
@@ -127,7 +125,6 @@ type response struct {
 
 func (c *client) fetch(ctx context.Context, baseURL string, params url.Values) (*response, error) {
 	reqURL := fmt.Sprintf("%s?%s", baseURL, params.Encode())
-	logger.FromContext(ctx).Info("fetching weather location", reqURL)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo: build request: %w", err)

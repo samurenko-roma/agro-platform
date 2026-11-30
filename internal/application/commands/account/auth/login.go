@@ -38,7 +38,7 @@ type LoginResult struct {
 // @Failure 400 {object} response.ErrResponse
 // @Router /auth/login [post]
 func docLogin() {}
-func (h *AuthHandler) Login(ctx context.Context, payload any) (any, error) {
+func (h *Handler) Login(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*LoginRequest)
 	if !ok {
 		return nil, command.ErrInvalidCommandType

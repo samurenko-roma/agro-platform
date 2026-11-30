@@ -26,7 +26,6 @@ type ClimateDTO struct {
 	LightPPFDMax   *float64 `json:"lightPpfdMax"`
 }
 
-// @name ProductUnitListItem
 type DTO struct {
 	ID         vo.ID          `json:"id"`
 	Name       string         `json:"name"`
@@ -43,6 +42,4 @@ type DTO struct {
 type Projection interface {
 	Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*DTO, error)
 	ListRoots(ctx context.Context, ownerId vo.ID) ([]*DTO, error)
-	//Tree(ctx context.Context, rootID *vo.ID) (*DTO, error)
-	//Children(ctx context.Context, parentID vo.ID) ([]*DTO, error)
 }

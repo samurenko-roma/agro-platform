@@ -311,6 +311,10 @@ definitions:
     properties:
       id:
         type: string
+      location:
+        allOf:
+        - $ref: '#/definitions/valueobject.Geometry'
+        description: Point(4326)
       name:
         type: string
       role:
@@ -636,12 +640,18 @@ definitions:
       refreshToken:
         type: string
     type: object
-  organization.CreateOrganizationCmd:
+  organization.CreateCommand:
     properties:
+      location:
+        allOf:
+        - $ref: '#/definitions/valueobject.Geometry'
+        description: Point(4326)
       name:
         type: string
+    required:
+    - name
     type: object
-  organization.SwitchOrganizationCmd:
+  organization.SwitchCommand:
     properties:
       organization_id:
         type: string
@@ -751,7 +761,6 @@ definitions:
       type:
         $ref: '#/definitions/productionunit.ProductionUnitType'
     required:
-    - name
     - type
     type: object
   productionunit.DTO:
@@ -1093,7 +1102,7 @@ info:
   title: Agro Platform API
   version: "1.0"
 paths:
-  /api/commands/account.create_organization:
+  /api/commands/account.organization.create:
     post:
       consumes:
       - application/json
@@ -1105,7 +1114,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/organization.CreateOrganizationCmd'
+          $ref: '#/definitions/organization.CreateCommand'
       produces:
       - application/json
       responses:
@@ -1127,7 +1136,7 @@ paths:
       summary: Создать организацию
       tags:
       - account
-  /api/commands/account.switch_organization:
+  /api/commands/account.organization.switch:
     post:
       consumes:
       - application/json
@@ -1139,7 +1148,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/organization.SwitchOrganizationCmd'
+          $ref: '#/definitions/organization.SwitchCommand'
       produces:
       - application/json
       responses:
@@ -1161,7 +1170,37 @@ paths:
       summary: Переключиться на другую организацию
       tags:
       - account
-  /api/commands/catalog.create_item:
+  /api/commands/catalog.asset.archive:
+    post:
+      responses: {}
+      summary: Архивировать материал
+      tags:
+      - catalog
+  /api/commands/catalog.asset.create:
+    post:
+      responses: {}
+      summary: Создать материал каталога
+      tags:
+      - catalog
+  /api/commands/catalog.asset.update:
+    post:
+      responses: {}
+      summary: Обновить материал каталога
+      tags:
+      - catalog
+  /api/commands/catalog.cultivated.archive_item:
+    post:
+      responses: {}
+      summary: Архивировать
+      tags:
+      - catalog
+  /api/commands/catalog.cultivated.archive_variant:
+    post:
+      responses: {}
+      summary: Архивировать вариант
+      tags:
+      - catalog
+  /api/commands/catalog.cultivated.create_item:
     post:
       consumes:
       - application/json
@@ -1198,7 +1237,7 @@ paths:
       summary: Создать культуру/гриб/животное
       tags:
       - catalog
-  /api/commands/catalog.create_variant:
+  /api/commands/catalog.cultivated.create_variant:
     post:
       consumes:
       - application/json
@@ -1235,7 +1274,7 @@ paths:
       summary: Создать сорт/породу/штамм
       tags:
       - catalog
-  /api/commands/catalog.update_item_profile:
+  /api/commands/catalog.cultivated.update_item_profile:
     post:
       consumes:
       - application/json
@@ -1268,34 +1307,24 @@ paths:
       summary: Обновить профиль
       tags:
       - catalog
-  /api/commands/cultivation.add_growing_plan_stage:
+  /api/commands/catalog.material.archive:
     post:
-      consumes:
-      - application/json
-      parameters:
-      - description: planId + stage
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/growingplan.RemoveStageCommand'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: удалить этап в плане выращивания
+      responses: {}
+      summary: Архивировать материал
       tags:
-      - cultivation
+      - catalog
+  /api/commands/catalog.material.create:
+    post:
+      responses: {}
+      summary: Создать материал каталога
+      tags:
+      - catalog
+  /api/commands/catalog.material.update:
+    post:
+      responses: {}
+      summary: Обновить материал каталога
+      tags:
+      - catalog
   /api/commands/cultivation.archive_growing_plan:
     post:
       consumes:
@@ -1416,6 +1445,90 @@ paths:
       summary: Создать план выращивания
       tags:
       - cultivation
+  /api/commands/cultivation.growing_plan.add_stage:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: planId + stage
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.AddStageCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Добавить этап в план выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.growing_plan.remove_stage:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: planId + stage
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.RemoveStageCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: удалить этап в плане выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.growing_plan.update_stage:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: planId + stage
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.UpdateStageCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Обновить этап в плане выращивания
+      tags:
+      - cultivation
   /api/commands/cultivation.update_growing_plan:
     post:
       consumes:
@@ -1444,6 +1557,36 @@ paths:
       summary: Обновить план выращивания (name/description)
       tags:
       - cultivation
+  /api/commands/inventory.add_stock:
+    post:
+      responses: {}
+      summary: Приход на склад
+      tags:
+      - inventory
+  /api/commands/inventory.adjust_stock:
+    post:
+      responses: {}
+      summary: Инвентаризация
+      tags:
+      - inventory
+  /api/commands/inventory.archive_stock_item:
+    post:
+      responses: {}
+      summary: Архивировать позицию
+      tags:
+      - inventory
+  /api/commands/inventory.create_stock_item:
+    post:
+      responses: {}
+      summary: Создать позицию на складе
+      tags:
+      - inventory
+  /api/commands/inventory.write_off_stock:
+    post:
+      responses: {}
+      summary: Расход со склада
+      tags:
+      - inventory
   /api/commands/spatial.archive_production_unit:
     post:
       consumes:
@@ -1594,6 +1737,18 @@ paths:
       summary: Текущий пользователь
       tags:
       - account
+  /api/queries/catalog.asset.get_list:
+    post:
+      responses: {}
+      summary: Список материалов каталога
+      tags:
+      - catalog
+  /api/queries/catalog.asset.get_one:
+    post:
+      responses: {}
+      summary: Получить материал каталога
+      tags:
+      - catalog
   /api/queries/catalog.get_item:
     post:
       consumes:
@@ -1709,6 +1864,24 @@ paths:
       summary: Список сортов/пород/штаммов
       tags:
       - catalog
+  /api/queries/catalog.material.get_one:
+    post:
+      responses: {}
+      summary: Получить материал каталога
+      tags:
+      - catalog
+  /api/queries/catalog.materials.get_list:
+    post:
+      responses: {}
+      summary: Список материалов каталога
+      tags:
+      - catalog
+  /api/queries/cultivation.batch.get_gdd:
+    post:
+      responses: {}
+      summary: GDD для посева
+      tags:
+      - cultivation
   /api/queries/cultivation.batch.get_list:
     post:
       responses: {}
@@ -1855,6 +2028,27 @@ paths:
       security:
       - BearerAuth: []
       summary: Текущая погода в точке
+      tags:
+      - weather
+  /api/queries/weather.get_current_for_org:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/weather.Detail'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Текущая погода для организации
       tags:
       - weather
   /api/queries/weather.get_forecast:

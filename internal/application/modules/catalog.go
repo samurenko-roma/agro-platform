@@ -13,7 +13,6 @@ import (
 	pgcatalog "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/catalog"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
 func MakeCatalogModule(uow uow.UnitOfWork, db uow.DB) Module {
@@ -22,37 +21,40 @@ func MakeCatalogModule(uow uow.UnitOfWork, db uow.DB) Module {
 	matHandler := matCmd.NewHandler(uow)
 	assetHandler := assetCmd.NewHandler(uow)
 
-	itemProj := pgcatalog.NewItemProjection(db)
-	variantProj := pgcatalog.NewVariantProjection(db)
-	matProj := pgcatalog.NewMaterialProjection(db)
-	assetProj := pgcatalog.NewAssetProjection(db)
+	ciProj := itemQuery.NewHandler(pgcatalog.NewItemProjection(db))
+	cvProj := variantQuery.NewHandler(pgcatalog.NewVariantProjection(db))
+	assetProj := assetQuery.NewHandler(pgcatalog.NewAssetProjection(db))
+	matProj := matQuery.NewHandler(pgcatalog.NewMaterialProjection(db))
 
 	return Module{
 		Commands: []*CommandCNF{
-			cmd[itemCmd.CreateItemCommand]("catalog.item.create", itemHandler.Create),
-			cmd[itemCmd.UpdateProfileCommand]("catalog.update_item_profile", itemHandler.UpdateProfile),
-			cmd[itemCmd.ArchiveCommand]("catalog.archive_item", itemHandler.Archive),
+			cmd[itemCmd.CreateItemCommand]("catalog.cultivated.create_item", itemHandler.Create),
+			cmd[itemCmd.UpdateProfileCommand]("catalog.cultivated.update_item_profile", itemHandler.UpdateProfile),
+			cmd[itemCmd.ArchiveCommand]("catalog.cultivated.archive_item", itemHandler.Archive),
 
-			cmd[variantCmd.CreateVariantCommand]("catalog.create_variant", variantHandler.Create),
+			cmd[variantCmd.CreateVariantCommand]("catalog.cultivated.create_variant", variantHandler.Create),
+			cmd[variantCmd.ArchiveCommand]("catalog.cultivated.archive_variant", variantHandler.Archive),
 
 			cmd[matCmd.CreateCommand]("catalog.material.create", matHandler.Create),
 			cmd[matCmd.UpdateCommand]("catalog.material.update", matHandler.Update),
-			cmd("catalog.material.archive", matHandler.Archive, utils.DecodeJSON[matCmd.ArchiveCommand]),
+			cmd[matCmd.ArchiveCommand]("catalog.material.archive", matHandler.Archive),
 
-			cmd("catalog.asset.create", assetHandler.Create, utils.DecodeJSON[assetCmd.CreateCommand]),
-			cmd("catalog.asset.update", assetHandler.Update, utils.DecodeJSON[assetCmd.UpdateCommand]),
-			cmd("catalog.asset.archive", assetHandler.Archive, utils.DecodeJSON[assetCmd.ArchiveCommand]),
+			cmd[assetCmd.CreateCommand]("catalog.asset.create", assetHandler.Create),
+			cmd[assetCmd.UpdateCommand]("catalog.asset.update", assetHandler.Update),
+			cmd[assetCmd.ArchiveCommand]("catalog.asset.archive", assetHandler.Archive),
 		},
 		Queries: []*QueryCNF{
-			{RouteName: "catalog.get_item", Handler: itemQuery.NewGetOneHandler(itemProj), Decoder: utils.DecodeJSON[itemQuery.OneQuery]},
-			{RouteName: "catalog.list_items", Handler: itemQuery.NewGetListHandler(itemProj), Decoder: utils.DecodeJSON[itemQuery.ListQuery]},
-			{RouteName: "catalog.get_variant", Handler: variantQuery.NewGetOneHandler(variantProj), Decoder: utils.DecodeJSON[variantQuery.OneQuery]},
-			{RouteName: "catalog.list_variants", Handler: variantQuery.NewGetListHandler(variantProj), Decoder: utils.DecodeJSON[variantQuery.ListQuery]},
-			{RouteName: "catalog.material.get_one", Handler: matQuery.NewGetOne(matProj), Decoder: utils.DecodeJSON[matQuery.GetOneQuery]},
-			{RouteName: "catalog.materials.get_list", Handler: matQuery.NewList(matProj), Decoder: utils.DecodeJSON[matQuery.ListQuery]},
+			q[itemQuery.OneQuery]("catalog.cultivated.one_item", ciProj.GetOne),
+			q[itemQuery.ListQuery]("catalog.cultivated.list_items", ciProj.GetList),
 
-			{RouteName: "catalog.asset.get_one", Handler: assetQuery.NewGetOne(assetProj), Decoder: utils.DecodeJSON[assetQuery.GetOneQuery]},
-			{RouteName: "catalog.assets.get_list", Handler: assetQuery.NewList(assetProj), Decoder: utils.DecodeJSON[assetQuery.ListQuery]},
+			q[variantQuery.OneQuery]("catalog.cultivated.one_variant", cvProj.GetOne),
+			q[variantQuery.ListQuery]("catalog.cultivated.list_variants", cvProj.GetList),
+
+			q[matQuery.OneQuery]("catalog.material.one", matProj.GetOne),
+			q[matQuery.ListQuery]("catalog.materials.list", matProj.GetList),
+
+			q[assetQuery.OneQuery]("catalog.asset.one", assetProj.GetOne),
+			q[assetQuery.ListQuery]("catalog.assets.list", assetProj.GetList),
 		},
 	}
 }

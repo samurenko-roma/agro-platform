@@ -19,7 +19,7 @@ type LogoutRequest struct {
 // @Param request body LogoutRequest false "Refresh-токен"
 // @Success 200
 // @Router /auth/logout [post]
-func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 	// В простой реализации просто возвращаем успех
 	// Для полноценной реализации нужно добавить blacklist токенов в Redis
 	response.Success(map[string]string{

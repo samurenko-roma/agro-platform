@@ -5,29 +5,18 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/queries/account"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
-	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
 func MakeAccountModule(uow uow.UnitOfWork, jwt *jwt.Service) Module {
+	orgHandler := organization.NewOrganizationHandler(uow, jwt)
+	userHandler := account.NewHandler(uow, jwt)
 	return Module{
 		Commands: []*CommandCNF{
-			{
-				RouteName: "account.create_organization",
-				Handler:   organization.NewOrganizationHandler(uow, jwt).Create,
-				Decoder:   utils.DecodeJSON[organization.CreateOrganizationCmd],
-			},
-			{
-				RouteName: "account.switch_organization",
-				Handler:   organization.NewOrganizationHandler(uow, jwt).Switch,
-				Decoder:   utils.DecodeJSON[organization.SwitchOrganizationCmd],
-			},
+			cmd[organization.CreateCommand]("account.organization.create", orgHandler.Create),
+			cmd[organization.SwitchCommand]("account.organization.switch", orgHandler.Switch),
 		},
 		Queries: []*QueryCNF{
-			{
-				RouteName: "account.me",
-				Handler:   account.NewUserHandler(uow, jwt),
-				Decoder:   utils.DecodeJSON[account.MeQuery],
-			},
+			q[account.MeQuery]("account.me", userHandler.Me),
 		},
 	}
 }

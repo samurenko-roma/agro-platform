@@ -5,10 +5,29 @@ import (
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	si "github.com/samurenkoroma/agro-platform/internal/domain/inventory/aggregate/stock_item"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 )
 
-type listHandler struct{ items Projection }
+type Handler struct{ items Projection }
+
+func NewHandler(items Projection) Handler { return Handler{items: items} }
+
+type OneQuery struct {
+	ID vo.ID `json:"id" validate:"required"`
+}
+
+func (h *Handler) GetOne(ctx context.Context, payload any) (any, error) {
+	q, ok := payload.(*OneQuery)
+	if !ok {
+		return nil, queries.ErrInvalidQueryType
+	}
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return h.items.Get(ctx, q.ID, orgID)
+}
 
 type ListQuery struct {
 	Category *string `json:"category,omitempty"`
@@ -17,9 +36,7 @@ type ListQuery struct {
 	Archived *bool   `json:"archived,omitempty"`
 }
 
-func NewList(items Projection) queries.Handler { return &listHandler{items: items} }
-
-func (h *listHandler) Ask(ctx context.Context, payload any) (any, error) {
+func (h *Handler) GetList(ctx context.Context, payload any) (any, error) {
 	q, ok := payload.(*ListQuery)
 	if !ok {
 		return nil, queries.ErrInvalidQueryType

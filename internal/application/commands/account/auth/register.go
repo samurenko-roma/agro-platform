@@ -41,7 +41,7 @@ type RegisterResponse struct {
 // @Success 200 {object} response.SuccessResponse{data=RegisterResponse}
 // @Failure 400 {object} response.ErrResponse
 // @Router /auth/register [post]
-func (h *AuthHandler) Register(ctx context.Context, payload any) (any, error) {
+func (h *Handler) Register(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*RegisterRequest)
 	if !ok {
 		return nil, command.ErrInvalidCommandType

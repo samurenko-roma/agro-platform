@@ -8,7 +8,7 @@
     },
     "host": "api.lab.note",
     "paths": {
-        "/api/commands/account.create_organization": {
+        "/api/commands/account.organization.create": {
             "post": {
                 "security": [
                     {
@@ -33,7 +33,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/organization.CreateOrganizationCmd"
+                            "$ref": "#/definitions/organization.CreateCommand"
                         }
                     }
                 ],
@@ -65,7 +65,7 @@
                 }
             }
         },
-        "/api/commands/account.switch_organization": {
+        "/api/commands/account.organization.switch": {
             "post": {
                 "security": [
                     {
@@ -90,7 +90,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/organization.SwitchOrganizationCmd"
+                            "$ref": "#/definitions/organization.SwitchCommand"
                         }
                     }
                 ],
@@ -122,7 +122,52 @@
                 }
             }
         },
-        "/api/commands/catalog.create_item": {
+        "/api/commands/catalog.asset.archive": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Архивировать материал",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.asset.create": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Создать материал каталога",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.asset.update": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Обновить материал каталога",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.cultivated.archive_item": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Архивировать",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.cultivated.archive_variant": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Архивировать вариант",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.cultivated.create_item": {
             "post": {
                 "security": [
                     {
@@ -185,7 +230,7 @@
                 }
             }
         },
-        "/api/commands/catalog.create_variant": {
+        "/api/commands/catalog.cultivated.create_variant": {
             "post": {
                 "security": [
                     {
@@ -248,7 +293,7 @@
                 }
             }
         },
-        "/api/commands/catalog.update_item_profile": {
+        "/api/commands/catalog.cultivated.update_item_profile": {
             "post": {
                 "security": [
                     {
@@ -305,54 +350,31 @@
                 }
             }
         },
-        "/api/commands/cultivation.add_growing_plan_stage": {
+        "/api/commands/catalog.material.archive": {
             "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
                 "tags": [
-                    "cultivation"
+                    "catalog"
                 ],
-                "summary": "удалить этап в плане выращивания",
-                "parameters": [
-                    {
-                        "description": "planId + stage",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/growingplan.RemoveStageCommand"
-                        }
-                    }
+                "summary": "Архивировать материал",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.material.create": {
+            "post": {
+                "tags": [
+                    "catalog"
                 ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/response.IdResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
+                "summary": "Создать материал каталога",
+                "responses": {}
+            }
+        },
+        "/api/commands/catalog.material.update": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Обновить материал каталога",
+                "responses": {}
             }
         },
         "/api/commands/cultivation.archive_growing_plan": {
@@ -559,6 +581,156 @@
                 }
             }
         },
+        "/api/commands/cultivation.growing_plan.add_stage": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Добавить этап в план выращивания",
+                "parameters": [
+                    {
+                        "description": "planId + stage",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.AddStageCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.growing_plan.remove_stage": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "удалить этап в плане выращивания",
+                "parameters": [
+                    {
+                        "description": "planId + stage",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.RemoveStageCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.growing_plan.update_stage": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Обновить этап в плане выращивания",
+                "parameters": [
+                    {
+                        "description": "planId + stage",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.UpdateStageCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/commands/cultivation.update_growing_plan": {
             "post": {
                 "security": [
@@ -607,6 +779,51 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/commands/inventory.add_stock": {
+            "post": {
+                "tags": [
+                    "inventory"
+                ],
+                "summary": "Приход на склад",
+                "responses": {}
+            }
+        },
+        "/api/commands/inventory.adjust_stock": {
+            "post": {
+                "tags": [
+                    "inventory"
+                ],
+                "summary": "Инвентаризация",
+                "responses": {}
+            }
+        },
+        "/api/commands/inventory.archive_stock_item": {
+            "post": {
+                "tags": [
+                    "inventory"
+                ],
+                "summary": "Архивировать позицию",
+                "responses": {}
+            }
+        },
+        "/api/commands/inventory.create_stock_item": {
+            "post": {
+                "tags": [
+                    "inventory"
+                ],
+                "summary": "Создать позицию на складе",
+                "responses": {}
+            }
+        },
+        "/api/commands/inventory.write_off_stock": {
+            "post": {
+                "tags": [
+                    "inventory"
+                ],
+                "summary": "Расход со склада",
+                "responses": {}
             }
         },
         "/api/commands/spatial.archive_production_unit": {
@@ -873,6 +1090,24 @@
                 }
             }
         },
+        "/api/queries/catalog.asset.get_list": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Список материалов каталога",
+                "responses": {}
+            }
+        },
+        "/api/queries/catalog.asset.get_one": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Получить материал каталога",
+                "responses": {}
+            }
+        },
         "/api/queries/catalog.get_item": {
             "post": {
                 "security": [
@@ -1076,6 +1311,33 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/queries/catalog.material.get_one": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Получить материал каталога",
+                "responses": {}
+            }
+        },
+        "/api/queries/catalog.materials.get_list": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Список материалов каталога",
+                "responses": {}
+            }
+        },
+        "/api/queries/cultivation.batch.get_gdd": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "GDD для посева",
+                "responses": {}
             }
         },
         "/api/queries/cultivation.batch.get_list": {
@@ -1318,6 +1580,45 @@
                         }
                     }
                 ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/weather.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/queries/weather.get_current_for_org": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weather"
+                ],
+                "summary": "Текущая погода для организации",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2021,6 +2322,14 @@
                 "id": {
                     "type": "string"
                 },
+                "location": {
+                    "description": "Point(4326)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/valueobject.Geometry"
+                        }
+                    ]
+                },
                 "name": {
                     "type": "string"
                 },
@@ -2493,15 +2802,26 @@
                 }
             }
         },
-        "organization.CreateOrganizationCmd": {
+        "organization.CreateCommand": {
             "type": "object",
+            "required": [
+                "name"
+            ],
             "properties": {
+                "location": {
+                    "description": "Point(4326)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/valueobject.Geometry"
+                        }
+                    ]
+                },
                 "name": {
                     "type": "string"
                 }
             }
         },
-        "organization.SwitchOrganizationCmd": {
+        "organization.SwitchCommand": {
             "type": "object",
             "properties": {
                 "organization_id": {
@@ -2609,7 +2929,6 @@
         "productionunit.CreateCommand": {
             "type": "object",
             "required": [
-                "name",
                 "type"
             ],
             "properties": {

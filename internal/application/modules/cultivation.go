@@ -9,38 +9,37 @@ import (
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/postgres/cultivation"
-	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
 func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB, svc *weathersvc.Service) Module {
 	gpH := gpCmd.NewHandler(uow)
 	plH := bCmd.NewHandler(uow)
-	gpProj := cultivation.NewGrowingPlanProjection(db)
-	plProj := cultivation.NewBatchProjection(db)
 
-	gddSvc := gdd.NewService(uow, svc)
+	batchProj := bQuery.NewHandler(cultivation.NewBatchProjection(db), gdd.NewService(uow, svc))
+	gpProj := gpQuery.NewHandler(cultivation.NewGrowingPlanProjection(db))
 	return Module{
 		Commands: []*CommandCNF{
-			{RouteName: "cultivation.growing_plan.create", Handler: gpH.Create, Decoder: utils.DecodeJSON[gpCmd.CreateCommand]},
-			{RouteName: "cultivation.growing_plan.update", Handler: gpH.Update, Decoder: utils.DecodeJSON[gpCmd.UpdateCommand]},
-			{RouteName: "cultivation.growing_plan.add_stage", Handler: gpH.AddStage, Decoder: utils.DecodeJSON[gpCmd.AddStageCommand]},
-			{RouteName: "cultivation.growing_plan.update_stage", Handler: gpH.UpdateStage, Decoder: utils.DecodeJSON[gpCmd.UpdateStageCommand]},
-			{RouteName: "cultivation.growing_plan.remove_stage", Handler: gpH.RemoveStage, Decoder: utils.DecodeJSON[gpCmd.RemoveStageCommand]},
-			{RouteName: "cultivation.growing_plan.archive", Handler: gpH.Archive, Decoder: utils.DecodeJSON[gpCmd.ArchiveCommand]},
-			{RouteName: "cultivation.batch.create", Handler: plH.Create, Decoder: utils.DecodeJSON[bCmd.CreateCommand]},
-			{RouteName: "cultivation.batch.start", Handler: plH.Start, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
-			{RouteName: "cultivation.batch.set_fruiting", Handler: plH.SetFruiting, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
-			{RouteName: "cultivation.batch.start_harvesting", Handler: plH.StartHarvesting, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
-			{RouteName: "cultivation.batch.complete", Handler: plH.Complete, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
-			{RouteName: "cultivation.batch.fail", Handler: plH.Fail, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
-			{RouteName: "cultivation.batch.archive", Handler: plH.Archive, Decoder: utils.DecodeJSON[bCmd.IDCommand]},
+			cmd[gpCmd.ArchiveCommand]("cultivation.gp.archive", gpH.Archive),
+			cmd[gpCmd.CreateCommand]("cultivation.gp.create", gpH.Create),
+			cmd[gpCmd.UpdateCommand]("cultivation.gp.update", gpH.Update),
+			cmd[gpCmd.AddStageCommand]("cultivation.gp.add_stage", gpH.AddStage),
+			cmd[gpCmd.UpdateStageCommand]("cultivation.gp.update_stage", gpH.UpdateStage),
+			cmd[gpCmd.RemoveStageCommand]("cultivation.gp.remove_stage", gpH.RemoveStage),
+
+			cmd[bCmd.CreateCommand]("cultivation.batch.create", plH.Create),
+			cmd[bCmd.IDCommand]("cultivation.batch.start", plH.Start),
+			cmd[bCmd.IDCommand]("cultivation.batch.set_fruiting", plH.SetFruiting),
+			cmd[bCmd.IDCommand]("cultivation.batch.start_harvesting", plH.StartHarvesting),
+			cmd[bCmd.IDCommand]("cultivation.batch.complete", plH.Complete),
+			cmd[bCmd.IDCommand]("cultivation.batch.fail", plH.Fail),
+			cmd[bCmd.IDCommand]("cultivation.batch.archive", plH.Archive),
 		},
 		Queries: []*QueryCNF{
-			{RouteName: "cultivation.growing_plan.get_one", Handler: gpQuery.NewGetOne(gpProj), Decoder: utils.DecodeJSON[gpQuery.GetOneQuery]},
-			{RouteName: "cultivation.growing_plans.get_list", Handler: gpQuery.NewList(gpProj), Decoder: utils.DecodeJSON[gpQuery.ListQuery]},
-			{RouteName: "cultivation.batch.get_one", Handler: bQuery.NewGetOne(plProj), Decoder: utils.DecodeJSON[bQuery.GetOneQuery]},
-			{RouteName: "cultivation.batch.get_list", Handler: bQuery.NewList(plProj), Decoder: utils.DecodeJSON[bQuery.ListQuery]},
-			{RouteName: "cultivation.batch.get_gdd", Handler: bQuery.NewGetGDD(gddSvc), Decoder: utils.DecodeJSON[bQuery.GetGDDQuery]},
+			q[gpQuery.OneQuery]("cultivation.growing_plan.one", gpProj.GetOne),
+			q[gpQuery.ListQuery]("cultivation.growing_plan.list", gpProj.GetList),
+			q[bQuery.OneQuery]("cultivation.batch.one", batchProj.GetOne),
+			q[bQuery.ListQuery]("cultivation.batch.list", batchProj.GetList),
+			q[bQuery.GDDQuery]("cultivation.batch.gdd", batchProj.GetGDD),
 		},
 	}
 }

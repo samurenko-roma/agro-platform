@@ -1,4 +1,4 @@
-package dto
+package account
 
 import vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 

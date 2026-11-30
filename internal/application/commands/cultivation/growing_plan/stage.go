@@ -20,7 +20,7 @@ import (
 // @Security BearerAuth
 // @Param request body AddStageCommand true "planId + stage"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/cultivation.add_growing_plan_stage [post]
+// @Router /api/commands/cultivation.gp.add_stage [post]
 func (h *Handler) AddStage(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*AddStageCommand)
 	if !ok {
@@ -69,7 +69,7 @@ func (h *Handler) AddStage(ctx context.Context, payload any) (any, error) {
 // @Security BearerAuth
 // @Param request body UpdateStageCommand true "planId + stage"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/cultivation.add_growing_plan_stage [post]
+// @Router /api/commands/cultivation.gp.update_stage [post]
 func (h *Handler) UpdateStage(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*UpdateStageCommand)
 	if !ok {
@@ -119,7 +119,7 @@ func (h *Handler) UpdateStage(ctx context.Context, payload any) (any, error) {
 // @Security BearerAuth
 // @Param request body RemoveStageCommand true "planId + stage"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/cultivation.add_growing_plan_stage [post]
+// @Router /api/commands/cultivation.gp.remove_stage [post]
 func (h *Handler) RemoveStage(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*RemoveStageCommand)
 	if !ok {

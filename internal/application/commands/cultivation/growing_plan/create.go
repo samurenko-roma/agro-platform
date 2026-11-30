@@ -21,7 +21,7 @@ import (
 // @Security BearerAuth
 // @Param request body CreateCommand true "Параметры плана"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/cultivation.create_growing_plan [post]
+// @Router /api/commands/cultivation.gp.create [post]
 func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*CreateCommand)
 	if !ok {
