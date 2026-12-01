@@ -1,0 +1,14 @@
+.git
+.gitignore
+.github
+.env
+.env.*
+!.env.example
+bin/
+coverage.out
+coverage.html
+*.md
+!README.md
+tmp/
+.vscode/
+.idea/

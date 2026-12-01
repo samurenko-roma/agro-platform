@@ -1,125 +1,142 @@
-.PHONY: build run up down tidy swag  help migrate-up migrate-down migrate-create migrate-force migrate-status seed seed-crop seed-farm seed-growing
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
 
-build:
-	go build -o bin/agroapp ./cmd/agroapp
+APP_NAME   := agro-platform
+CMD_API    := ./cmd/api/main.go
+CMD_MIGRATE := ./cmd/migrate/main.go
+CMD_SEED   := ./cmd/seed/main.go
+COMPOSE    := docker compose -f docker-compose.yml
+GO         := go
 
-run:
-	go run ./cmd/agroapp
+ifneq (,$(wildcard .env))
+include .env
+export
+endif
 
-up:
-	docker compose up -d
+# Локальный DSN (порт 5433 — из docker-compose.yml)
+DB_DSN ?= postgres://agro:agro123@localhost:5433/agrodb?sslmode=disable
 
-down:
-	docker compose down
+.PHONY: help
+help: ## Список команд
+	@awk 'BEGIN {FS = ":.*##"; printf "\nИспользование: make \033[36m<target>\033[0m\n\n"} \
+	/^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-tidy:
-	go mod tidy
+# ==== Сборка/запуск (локально) ====
+.PHONY: build
+build: ## Собрать бинарник api
+	$(GO) build -o bin/$(APP_NAME)-api $(CMD_API)
 
+.PHONY: run
+run: ## Запустить api локально
+	$(GO) run $(CMD_API)
 
-DB_DSN ?= postgres://polevod:polevod@lab.raspi:5432/polevod?sslmode=disable
+# ==== Dev-инфра (только postgres, без traefik/monitoring) ====
+.PHONY: up
+up: ## Поднять dev-postgres и применить миграции (все модули)
+	$(COMPOSE) up -d
+	@echo "⏳ ждём postgres..."
+	@until $(COMPOSE) exec -T postgres pg_isready -U $${POSTGRES_USER:-agro} -d $${POSTGRES_DB:-agrodb} >/dev/null 2>&1; do sleep 1; done
+	@for m in iam catalog spatial cultivation inventory weather; do \
+		echo "→ migrate $$m"; \
+		$(GO) run $(CMD_MIGRATE) -module=$$m -direction=up -verbose=true || exit 1; \
+	done
+	@echo "✅ up: готово"
 
+.PHONY: down
+down: ## Остановить dev-postgres (данные сохраняются)
+	$(COMPOSE) down
 
-# Запуск всех seed-данных
-seed:
-	@echo "Seeding all data..."
-	go run cmd/seed/main.go -data=./data -module=all
+.PHONY: down-v
+down-v: ## Остановить и удалить volume dev-postgres (ОСТОРОЖНО)
+	$(COMPOSE) down -v
 
-# Только crop
-seed-crop:
-	@echo "Seeding crop data..."
-	go run cmd/seed/main.go -data=./data -module=crop
+.PHONY: logs
+logs: ## Логи dev-postgres
+	$(COMPOSE) logs -f
 
-# Только farm
-seed-farm:
-	@echo "Seeding farm data..."
-	go run cmd/seed/main.go -data=./data -module=farm
+# ==== Миграции (через твой cmd/migrate) ====
+.PHONY: migrate-up
+migrate-up: ## make migrate-up MODULE=catalog
+	@if [ -z "$(MODULE)" ]; then echo "Usage: make migrate-up MODULE=catalog"; exit 1; fi
+	$(GO) run $(CMD_MIGRATE) -module=$(MODULE) -direction=up -verbose=true
 
-# Только growing
-seed-growing:
-	@echo "Seeding growing data..."
-	go run cmd/seed/main.go -data=./data -module=growing
+.PHONY: migrate-down
+migrate-down: ## make migrate-down MODULE=catalog STEPS=1
+	@if [ -z "$(MODULE)" ]; then echo "Usage: make migrate-down MODULE=catalog STEPS=1"; exit 1; fi
+	$(GO) run $(CMD_MIGRATE) -module=$(MODULE) -direction=down -steps=$(STEPS) -verbose=true
 
-# Проверка seed-данных (dry-run)
-seed-dry-run:
-	@echo "Validating seed data..."
-	go run cmd/seed/main.go -data=./data -dry-run -module=all
+.PHONY: migrate-force
+migrate-force: ## make migrate-force MODULE=catalog VERSION=1
+	@if [ -z "$(MODULE)" ] || [ -z "$(VERSION)" ]; then echo "Usage: make migrate-force MODULE=catalog VERSION=1"; exit 1; fi
+	$(GO) run $(CMD_MIGRATE) -module=$(MODULE) -force=$(VERSION)
 
-
-
-help:
-	@echo "Commands:"
-	@echo "  make migrate-up MODULE=farm           - Run up migrations"
-	@echo "  make migrate-down MODULE=farm STEPS=1 - Rollback"
-	@echo "  make migrate-create NAME=xxx MODULE=farm - Create migration"
-	@echo "  make migrate-force VERSION=1 MODULE=farm - Force version"
-	@echo "  make migrate-status MODULE=farm       - Show status"
-
-migrate-up:
-	@if [ -z "$(MODULE)" ]; then \
-		echo "Usage: make migrate-up MODULE=farm"; \
-		exit 1; \
-	fi
-	 go run cmd/migrate/main.go -module=$(MODULE) -direction=up -verbose=true
-
-migrate-down:
-	@if [ -z "$(MODULE)" ]; then \
-		echo "Usage: make migrate-down MODULE=farm STEPS=1"; \
-		exit 1; \
-	fi
-	go run cmd/migrate/main.go \
-		-module=$(MODULE) \
-		-direction=down \
-		-steps=$(STEPS) \
-		-verbose=true
-
-migrate-create:
-	@if [ -z "$(NAME)" ] || [ -z "$(MODULE)" ]; then \
-		echo "Usage: make migrate-create NAME=migration_name MODULE=farm"; \
-		exit 1; \
-	fi
+.PHONY: migrate-create
+migrate-create: ## make migrate-create MODULE=catalog NAME=add_foo
+	@if [ -z "$(MODULE)" ] || [ -z "$(NAME)" ]; then echo "Usage: make migrate-create MODULE=catalog NAME=add_foo"; exit 1; fi
 	@mkdir -p ./migrations/$(MODULE)
-	@timestamp=$$(date +%Y%m%d%H%M%S); \
-	up_file="./migrations/$(MODULE)/$${timestamp}_$(NAME).up.sql"; \
-	down_file="./migrations/$(MODULE)/$${timestamp}_$(NAME).down.sql"; \
-	echo "-- Up migration: $(NAME)" > $$up_file; \
-	echo "-- Created: $$(date)" >> $$up_file; \
-	echo "" >> $$up_file; \
-	echo "CREATE TABLE IF NOT EXISTS $(NAME) (" >> $$up_file; \
-	echo "    id UUID PRIMARY KEY DEFAULT gen_random_uuid()" >> $$up_file; \
-	echo ");" >> $$up_file; \
-	echo "" >> $$up_file; \
-	echo "-- Down migration: $(NAME)" > $$down_file; \
-	echo "DROP TABLE IF EXISTS $(NAME);" >> $$down_file; \
-	echo "Created: $$up_file"; \
-	echo "Created: $$down_file"
+	@ts=$$(date +%Y%m%d%H%M%S); \
+	echo "-- Up: $(NAME)" >  ./migrations/$(MODULE)/$${ts}_$(NAME).up.sql; \
+	echo "-- Down: $(NAME)" > ./migrations/$(MODULE)/$${ts}_$(NAME).down.sql; \
+	echo "Created: ./migrations/$(MODULE)/$${ts}_$(NAME).up.sql"
 
-migrate-force:
-	@if [ -z "$(VERSION)" ] || [ -z "$(MODULE)" ]; then \
-		echo "Usage: make migrate-force VERSION=1 MODULE=farm"; \
-		exit 1; \
-	fi
-	cd migrations && go run cmd/migrate/main.go \
-		-module=$(MODULE) \
-		-force=$(VERSION)
+.PHONY: migrate-status
+migrate-status: ## make migrate-status MODULE=catalog
+	@if [ -z "$(MODULE)" ]; then echo "Usage: make migrate-status MODULE=catalog"; exit 1; fi
+	psql "$(DB_DSN)" -c "SELECT version, applied_at FROM schema_migrations WHERE module = '$(MODULE)' ORDER BY version;"
 
-migrate-status:
-	@if [ -z "$(MODULE)" ]; then \
-		echo "Usage: make migrate-status MODULE=farm"; \
-		exit 1; \
-	fi
-	@psql "$(DB_DSN)" -c "SELECT version, applied_at FROM schema_migrations WHERE module = '$(MODULE)' ORDER BY version;"
+# ==== Seed ====
+.PHONY: seed
+seed: ## Все seed-данные
+	$(GO) run $(CMD_SEED) -data=./data -module=all
 
+.PHONY: seed-dry-run
+seed-dry-run: ## Проверка seed без записи
+	$(GO) run $(CMD_SEED) -data=./data -dry-run -module=all
 
-desc:
-	cd ./myproject && wails dev
+# ==== Качество ====
+.PHONY: test
+test: ## Юнит-тесты
+	$(GO) test ./...
 
-swagger:
+.PHONY: test-int
+test-int: ## Интеграционные (testcontainers, нужен Docker)
+	$(GO) test -tags=integration ./...
+
+.PHONY: vet
+vet: ## go vet
+	$(GO) vet ./...
+
+.PHONY: lint
+lint: ## golangci-lint
+	golangci-lint run
+
+.PHONY: fmt
+fmt: ## go fmt
+	$(GO) fmt ./...
+
+.PHONY: tidy
+tidy: ## go mod tidy
+	$(GO) mod tidy
+
+.PHONY: check
+check: vet lint test ## vet + lint + test
+
+# ==== Swagger ====
+.PHONY: swagger
+swagger: ## Сгенерировать docs/swagger
 	swag init \
 		-g main.go \
 		-d cmd/api,internal/application/commands,internal/application/queries \
-		--parseDependency \
-		--parseInternal \
-        --parseDependencyLevel 3 \
-		--parseDepth 3 \
+		--parseDependency --parseInternal \
+		--parseDependencyLevel 3 --parseDepth 3 \
 		--output docs/swagger \
 		--outputTypes json,yaml
+
+# ==== Docker (прод-образ) ====
+.PHONY: docker-build
+docker-build: ## Собрать прод-образ api
+	docker build -t $(APP_NAME)-api:local -f Dockerfile .
+
+.PHONY: docker-run
+docker-run: ## Запустить прод-образ (нужен .env)
+	docker run --rm -p 8081:8080 --env-file .env $(APP_NAME)-api:local
