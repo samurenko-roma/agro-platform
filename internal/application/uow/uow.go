@@ -13,6 +13,7 @@ type UnitOfWork interface {
 		build func(DB) repository.RepositoryProvider,
 		fn func(provider repository.RepositoryProvider, exec Execution) (any, error),
 	) (any, error)
+	Ping(ctx context.Context) error
 }
 
 type Execution interface {

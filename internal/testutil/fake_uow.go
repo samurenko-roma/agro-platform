@@ -42,5 +42,6 @@ func (f *FakeUoW) Execute(
 	}
 	return data, nil
 }
+func (f *FakeUoW) Ping(ctx context.Context) error { return nil }
 
 var _ uow.UnitOfWork = (*FakeUoW)(nil)

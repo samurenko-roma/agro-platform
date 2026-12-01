@@ -29,8 +29,7 @@ type App struct {
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
-	log := logger.New(conf.Logger.Level, nil)
-	ctx = logger.WithContext(ctx, log)
+	log := logger.FromContext(ctx)
 
 	log.Info("bootstrap: initializing application")
 

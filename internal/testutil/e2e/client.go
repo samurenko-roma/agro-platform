@@ -59,10 +59,10 @@ func buildApp(t *testing.T, pool *pgxpool.Pool, dsn string) http.Handler {
 	conf := &configs.Config{
 		Db: configs.DbConfig{Dsn: dsn},
 		Auth: configs.AuthConfig{
-			SecretKey:     "test-secret-key-for-e2e",
-			AccessExpiry:  time.Hour,
-			RefreshExpiry: 24 * time.Hour,
-			Issuer:        "agro-platform-test",
+			Secret:     "test-secret-key-for-e2e-at-least-32-bytes!!", // ≥32
+			AccessTTL:  time.Hour,
+			RefreshTTL: 24 * time.Hour,
+			Issuer:     "agro-platform-test",
 		},
 		Server: configs.ServerConfig{ApiPort: ":0"},
 		Logger: configs.LoggerConfig{Level: "error"},

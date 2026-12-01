@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"runtime/debug"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
@@ -25,47 +26,70 @@ func NewUnitOfWork(pool *pgxpool.Pool, bus bus.EventBus) uow.UnitOfWork {
 	}
 }
 
-func (u *unitOfWork) Execute(ctx context.Context, build func(db uow.DB) repository.RepositoryProvider, fn func(provider repository.RepositoryProvider, exec uow.Execution) (any, error)) (any, error) {
+func (u *unitOfWork) Ping(ctx context.Context) error {
+	return u.pool.Ping(ctx)
+}
+
+func (u *unitOfWork) Execute(
+	ctx context.Context,
+	build func(db uow.DB) repository.RepositoryProvider,
+	fn func(provider repository.RepositoryProvider, exec uow.Execution) (any, error),
+) (data any, err error) {
 	log := logger.FromContext(ctx)
+
 	tx, err := u.pool.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	exec := &execution{
-		ctx:        ctx,
-		aggregates: make([]aggregate.Aggregate, 0),
-	}
-
-	provider := build(tx)
-
-	log.Debug("uow: transaction started", "provider", provider.ProviderName())
-
-	data, err := fn(provider, exec)
-	if err != nil {
-
+	committed := false
+	defer func() {
+		if committed {
+			return
+		}
+		// rollback при ошибке ИЛИ панике
 		if rbErr := tx.Rollback(ctx); rbErr != nil {
 			log.Error("uow: rollback failed",
 				"rollback_error", rbErr,
 				"original_error", err,
+				"panic", recover() != nil, // не трогаем recover здесь, только флаг
 			)
-
-			return nil, fmt.Errorf("rollback error: %v, original error: %w", rbErr, err)
 		}
+	}()
+
+	exec := &execution{
+		ctx:        ctx,
+		aggregates: make([]aggregate.Aggregate, 0),
+	}
+	provider := build(tx)
+	log.Debug("uow: transaction started", "provider", provider.ProviderName())
+
+	// recover: паника → rollback (через defer) → вернуть ошибку, не ронять процесс
+	defer func() {
+		if r := recover(); r != nil {
+			log.Error("uow: panic recovered in transaction",
+				"panic", r,
+				"stack", string(debug.Stack()),
+			)
+			err = fmt.Errorf("uow: panic in transaction: %v", r)
+			data = nil
+		}
+	}()
+
+	data, err = fn(provider, exec)
+	if err != nil {
 		log.Warn("uow: transaction rolled back", "error", err)
 		return nil, err
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		tx.Rollback(ctx)
 		log.Error("uow: commit failed", "error", err)
 		return nil, err
 	}
+	committed = true
 	log.Debug("uow: transaction committed")
+
 	if err := u.dispatchEvents(ctx, exec); err != nil {
-		// Данные уже закоммичены — возвращать ошибку нельзя, иначе клиент
-		// решит, что ничего не сохранилось. Логируем; для надёжной доставки
-		// нужен outbox (отдельная задача).
 		log.Error("uow: event dispatch failed (data already committed)", "error", err)
 	}
 	log.Debug("uow: events dispatched")

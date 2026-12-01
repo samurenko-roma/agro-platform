@@ -29,7 +29,7 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -44,23 +44,24 @@ import (
 
 func main() {
 	conf := configs.LoadConfig()
+	if err := conf.Validate(); err != nil {
+		log.Fatalf("config: %v", err)
+	}
+	l := logger.New(conf.Logger.Level, nil)
 
-	log := logger.New(conf.Logger.Level, nil)
-
-	ctx := logger.WithContext(context.Background(), log)
+	ctx := logger.WithContext(context.Background(), l)
 
 	pool, err := db.NewPool(conf.Db)
 	if err != nil {
-		log.Error("failed to connect to database", "error", err)
-		fmt.Fprintf(os.Stderr, "unable to connect to database: %v\n", err)
+		l.Error("failed to connect to database", "error", err)
 		os.Exit(1)
 	}
 	defer pool.Close()
-	log.Info("database connected")
+	l.Info("database connected")
 
 	app, err := bootstrap.Build(ctx, pool, conf)
 	if err != nil {
-		log.Error("failed to build app", "error", err)
+		l.Error("failed to build app", "error", err)
 		os.Exit(1)
 	}
 
@@ -78,23 +79,23 @@ func main() {
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
-		log.Info("server started", "addr", addr)
+		l.Info("server started", "addr", addr)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Error("server error", "error", err)
+			l.Error("server error", "error", err)
 			os.Exit(1)
 		}
 	}()
 
 	<-quit
-	log.Info("shutting down...")
+	l.Info("shutting down...")
 
 	shutdownCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Error("graceful shutdown failed", "error", err)
+		l.Error("graceful shutdown failed", "error", err)
 		os.Exit(1)
 	}
 
-	log.Info("server stopped")
+	l.Info("server stopped")
 }

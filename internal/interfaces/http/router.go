@@ -1,7 +1,6 @@
 package http
 
 import (
-	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -30,8 +29,10 @@ func NewRouter(cfg RouterConfig) http.Handler {
 
 	// ========== AUTH ЭНДПОИНТЫ (без CQRS) ==========
 	authHandler := auth.NewHandler(cfg.Uow, cfg.JWTService)
+	const maxBodyBytes = 1 << 20 // 1 MB
 
 	mux.HandleFunc("POST /auth/register", func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			response.WriteValidationError(w, "invalid request body")
@@ -46,10 +47,12 @@ func NewRouter(cfg RouterConfig) http.Handler {
 		res, err := authHandler.Register(r.Context(), data)
 		if err != nil {
 			response.WriteValidationError(w, err.Error())
+			return
 		}
 		response.Success(res).WriteJSON(w, http.StatusOK)
 	})
 	mux.HandleFunc("POST /auth/login", func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			response.WriteValidationError(w, "invalid request body")
@@ -64,6 +67,7 @@ func NewRouter(cfg RouterConfig) http.Handler {
 		res, err := authHandler.Login(r.Context(), data)
 		if err != nil {
 			response.WriteValidationError(w, err.Error())
+			return
 		}
 		response.Success(res).WriteJSON(w, http.StatusOK)
 	})
@@ -78,8 +82,6 @@ func NewRouter(cfg RouterConfig) http.Handler {
 	// Команды и запросы идут через единый endpoint с аутентификацией
 
 	protectedMux := http.NewServeMux()
-	//protectedMux.Handle("/commands/", CommandEndpoint(cfg.CommandRouter))
-	//protectedMux.Handle("/queries/", QueryEndpoint(cfg.QueryRouter))
 	protectedMux.Handle("POST /commands/{name}", CommandByNameEndpoint(cfg.CommandRouter))
 	protectedMux.Handle("POST /queries/{name}", QueryByNameEndpoint(cfg.QueryRouter))
 
@@ -94,7 +96,19 @@ func NewRouter(cfg RouterConfig) http.Handler {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		response.Success(map[string]string{"status": "ok"}).WriteJSON(w, http.StatusOK)
 	})
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		response.Success(map[string]string{"status": "ok"}).WriteJSON(w, http.StatusOK)
+	})
 
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		// если Uow умеет Ping — используй; иначе добавь метод
+		if err := cfg.Uow.Ping(r.Context()); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			response.Error(response.CodeInternal, "not ready").WriteJSON(w, http.StatusServiceUnavailable)
+			return
+		}
+		response.Success(map[string]string{"status": "ready"}).WriteJSON(w, http.StatusOK)
+	})
 	// Применяем глобальные middleware (логирование, CORS, recovery)
 	return withGlobalMiddleware(mux, cfg.Logger)
 }
@@ -104,7 +118,7 @@ func withGlobalMiddleware(next http.Handler, log *slog.Logger) http.Handler {
 	// Цепочка middleware (порядок важен!)
 	handler := loggingMiddleware(next, log)
 	handler = corsMiddleware(handler)
-	handler = recoveryMiddleware(handler)
+	handler = recoveryMiddleware(handler, log)
 	return handler
 }
 
@@ -125,13 +139,37 @@ func corsMiddleware(next http.Handler) http.Handler {
 }
 
 // recoveryMiddleware восстанавливается после паники
-func recoveryMiddleware(next http.Handler) http.Handler {
+func recoveryMiddleware(next http.Handler, log *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if err := recover(); err != nil {
-				response.WriteInternalError(w, fmt.Sprintf("internal server error %s", err))
+				log.Error("panic recovered",
+					"err", err,
+					"path", r.URL.Path,
+					"method", r.Method,
+					// stack: debug.Stack() — в лог, не клиенту
+				)
+				response.WriteInternalError(w, "internal server error")
 			}
 		}()
 		next.ServeHTTP(w, r)
 	})
+}
+
+// getStatusCodeForError возвращает HTTP статус код по коду ошибки
+func getStatusCodeForError(errorCode string) int {
+	switch errorCode {
+	case response.CodeBadRequest, response.CodeValidation:
+		return http.StatusBadRequest
+	case response.CodeUnauthorized:
+		return http.StatusUnauthorized
+	case response.CodeForbidden:
+		return http.StatusForbidden
+	case response.CodeNotFound:
+		return http.StatusNotFound
+	case response.CodeConflict:
+		return http.StatusConflict
+	default:
+		return http.StatusInternalServerError
+	}
 }

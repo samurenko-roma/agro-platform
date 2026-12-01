@@ -57,16 +57,16 @@ func (s *Service) GenerateTokenPair(userID, username, email, globalRole, organiz
 	return &TokenPair{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
-		ExpiresIn:    int64(s.config.AccessExpiry.Seconds()),
+		ExpiresIn:    int64(s.config.AccessTTL.Seconds()),
 	}, nil
 }
 
 func (s *Service) generateAccessToken(userID, username, email, globalRole, organizationID, orgRole string) (string, error) {
-	return s.generateToken(userID, username, email, globalRole, organizationID, orgRole, TokenTypeAccess, s.config.AccessExpiry)
+	return s.generateToken(userID, username, email, globalRole, organizationID, orgRole, TokenTypeAccess, s.config.AccessTTL)
 }
 
 func (s *Service) generateRefreshToken(userID, username, email, globalRole, organizationID, orgRole string) (string, error) {
-	return s.generateToken(userID, username, email, globalRole, organizationID, orgRole, TokenTypeRefresh, s.config.RefreshExpiry)
+	return s.generateToken(userID, username, email, globalRole, organizationID, orgRole, TokenTypeRefresh, s.config.RefreshTTL)
 }
 
 func (s *Service) generateToken(userID, username, email, globalRole, organizationID, orgRole, tokenType string, ttl time.Duration) (string, error) {
@@ -87,7 +87,7 @@ func (s *Service) generateToken(userID, username, email, globalRole, organizatio
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(s.config.SecretKey))
+	return token.SignedString([]byte(s.config.Secret))
 }
 
 // ValidateToken валидирует токен и возвращает claims — БЕЗ проверки типа.
@@ -99,7 +99,7 @@ func (s *Service) ValidateToken(tokenString string) (*Claims, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, errors.New("unexpected signing method")
 		}
-		return []byte(s.config.SecretKey), nil
+		return []byte(s.config.Secret), nil
 	})
 
 	if err != nil {
