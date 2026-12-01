@@ -46,22 +46,28 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
+	defer pool.Close()
 	bus := inmemory.NewInMemoryEventBus()
 
 	uow := postgres.NewUnitOfWork(pool, bus)
-	data := readFile()
+	data, err := readFile()
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
 
 	var parseData seedData
 
 	if err := json.Unmarshal(data, &parseData); err != nil {
-		fmt.Errorf("failed to parse crop_types.json: %w", err)
+		log.Fatalf("failed to parse seeds.json: %v", err)
 	}
 	log.Printf("Found %d crop types to seed", len(parseData.Crops))
 	switch *module {
-	case "all":
+	case "all", "crop":
 		if err := seedCropTypes(uow, parseData, *dryRun); err != nil {
 			log.Fatalf("Failed to seed crop types: %v", err)
 		}
+	default:
+		log.Fatalf("unknown module %q (supported: all, crop)", *module)
 	}
 
 	log.Println("Seeding completed successfully!")
@@ -77,7 +83,11 @@ func seedCropTypes(uow uow.UnitOfWork, data seedData, dryRun bool) error {
 		}
 
 		var agronomy cultivateditem.AgronomyProfile
-		json.Unmarshal(ct.Agronomy, &agronomy)
+		if len(ct.Agronomy) > 0 {
+			if err := json.Unmarshal(ct.Agronomy, &agronomy); err != nil {
+				return fmt.Errorf("failed to parse agronomy for %s: %w", ct.Name, err)
+			}
+		}
 		payload := &cmd.CreateItemCommand{
 			//GrowingProfile: agronomy,
 			Name:     ct.Name,
@@ -104,12 +114,11 @@ func seedCropTypes(uow uow.UnitOfWork, data seedData, dryRun bool) error {
 	return nil
 }
 
-func readFile() []byte {
+func readFile() ([]byte, error) {
 	dataPath := filepath.Join(*dataDir, "seeds.json")
 	data, err := os.ReadFile(dataPath)
 	if err != nil {
-		fmt.Errorf("failed to read crop_types.json: %w", err)
-		return nil
+		return nil, fmt.Errorf("failed to read seeds.json: %w", err)
 	}
-	return data
+	return data, nil
 }
