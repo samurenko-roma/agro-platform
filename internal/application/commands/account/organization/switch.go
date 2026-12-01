@@ -61,7 +61,7 @@ func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) 
 		orgRepo := authProvider.Organizations()
 
 		// Получаем пользователя
-		user, err := userRepo.FindByID(ctx, userID)
+		u, err := userRepo.FindByID(ctx, userID)
 		if err != nil {
 			return nil, err
 		}
@@ -83,17 +83,17 @@ func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) 
 		}
 
 		// Обновляем текущую организацию в профиле
-		user.SetCurrentOrganization(org.ID)
-		if err := userRepo.Update(ctx, user); err != nil {
+		u.SetCurrentOrganization(org.ID)
+		if err := userRepo.Update(ctx, u); err != nil {
 			return nil, err
 		}
-		exec.RegisterAggregate(user)
+		exec.RegisterAggregate(u)
 		// Генерируем новые токены с новой организацией
 		tokenPair, err := h.jwtService.GenerateTokenPair(
-			user.ID,
-			user.Username,
-			user.Email,
-			string(user.Role),
+			u.ID,
+			u.Username,
+			u.Email,
+			string(u.Role),
 			c.OrganizationID,
 			string(membership.Role),
 		)

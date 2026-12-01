@@ -1,5 +1,9 @@
 package cultivatedvariant
 
+import (
+	"encoding/json"
+)
+
 type VariantType string
 
 const (
@@ -18,4 +22,11 @@ func (v VariantType) IsValid() bool {
 
 func (v VariantType) String() string {
 	return string(v)
+}
+
+func (v VariantType) DecodeProfile(raw json.RawMessage, p VariantProfile) error {
+	if err := json.Unmarshal(raw, p); err != nil {
+		return err
+	}
+	return p.Validate()
 }

@@ -3,8 +3,27 @@ package cultivateditem
 import (
 	"encoding/json"
 
-	"github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
+	cultivateditem "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
+
+type CreateItemCommand struct {
+	Name           string          `json:"name" validate:"required"`
+	LatinName      *string         `json:"latinName,omitempty"`
+	Kind           string          `json:"kind" validate:"required,oneof=PLANT MUSHROOM ANIMAL"`
+	Category       string          `json:"category" validate:"required"`
+	Family         string          `json:"family" validate:"required"`
+	GrowingProfile json.RawMessage `json:"growingProfile,omitempty"`
+	Description    *string         `json:"description,omitempty"`
+}
+type UpdateProfileCommand struct {
+	ID             vo.ID           `json:"id" validate:"required"`
+	GrowingProfile json.RawMessage `json:"growingProfile" validate:"required"`
+}
+
+type ArchiveCommand struct {
+	ID vo.ID `json:"id" validate:"required"`
+}
 
 // decodeGrowingProfile — type switch по kind, распаковка JSON в нужный профиль.
 func decodeGrowingProfile(kind cultivateditem.Kind, raw json.RawMessage) (cultivateditem.GrowingProfile, error) {
