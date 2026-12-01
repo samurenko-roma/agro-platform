@@ -137,7 +137,7 @@ func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilte
 	} else {
 		q += " AND archived_at IS NOT NULL"
 	}
-	q += " ORDER BY COALESCE(planted_at, created_at) DESC"
+	q += " ORDER BY COALESCE(started_at, created_at) DESC"
 
 	rows, err := r.db.Query(ctx, q, args...)
 	if err != nil {

@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
-	"github.com/samurenkoroma/agro-platform/internal/application/queries/account"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
@@ -20,6 +19,13 @@ type CreateCommand struct {
 	Name     string       `json:"name" validate:"required"`
 	Location *vo.Geometry `json:"location,omitempty"` // Point(4326)
 }
+type UserOrganizationInfo struct {
+	OrganizationID   string       `json:"id"`
+	OrganizationName string       `json:"name"`
+	Role             string       `json:"role"`
+	RoleName         string       `json:"roleName"`
+	Location         *vo.Geometry `json:"location,omitempty"` // Point(4326)
+}
 
 // Create
 // @Summary Создать организацию
@@ -29,7 +35,7 @@ type CreateCommand struct {
 // @Produce json
 // @Security BearerAuth
 // @Param request body CreateCommand true "Название организации"
-// @Success 200 {object} response.SuccessResponse{data=dto.UserOrganizationInfo}
+// @Success 200 {object} response.SuccessResponse{data=UserOrganizationInfo}
 // @Failure 400 {object} response.ErrResponse "VALIDATION_ERROR"
 // @Router /api/commands/account.organization.create [post]
 func (h *OrganizationHandler) Create(ctx context.Context, cmd any) (any, error) {
@@ -83,7 +89,7 @@ func (h *OrganizationHandler) Create(ctx context.Context, cmd any) (any, error) 
 		}
 
 		exec.RegisterAggregate(newOrg)
-		return account.UserOrganizationInfo{
+		return UserOrganizationInfo{
 			OrganizationID:   newOrg.ID,
 			OrganizationName: newOrg.Name,
 			Role:             string(membership.Role),

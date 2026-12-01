@@ -57,6 +57,7 @@ func (u *unitOfWork) Execute(ctx context.Context, build func(db uow.DB) reposito
 	}
 
 	if err := tx.Commit(ctx); err != nil {
+		tx.Rollback(ctx)
 		log.Error("uow: commit failed", "error", err)
 		return nil, err
 	}

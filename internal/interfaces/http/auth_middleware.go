@@ -45,11 +45,11 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 
 		ctx := r.Context()
 		ctx = context.WithValue(ctx, ctxkeys.UserID, claims.UserID)
-		ctx = context.WithValue(ctx, "username", claims.Username)
-		ctx = context.WithValue(ctx, "email", claims.Email)
+		ctx = context.WithValue(ctx, ctxkeys.Username, claims.Username)
+		ctx = context.WithValue(ctx, ctxkeys.Email, claims.Email)
 		ctx = context.WithValue(ctx, ctxkeys.OrganizationID, claims.OrganizationID)
-		ctx = context.WithValue(ctx, "org_role", organization.OrganizationRole(claims.OrgRole))
-		ctx = context.WithValue(ctx, "role", user.Role(claims.Role))
+		ctx = context.WithValue(ctx, ctxkeys.OrgRole, organization.OrganizationRole(claims.OrgRole))
+		ctx = context.WithValue(ctx, ctxkeys.Role, user.Role(claims.Role))
 
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})

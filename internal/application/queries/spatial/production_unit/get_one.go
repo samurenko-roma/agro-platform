@@ -27,7 +27,7 @@ type OneQuery struct {
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param request body GetOneQuery true "ID узла"
+// @Param request body OneQuery true "ID узла"
 // @Success 200 {object} response.SuccessResponse{data=DTO}
 // @Router /api/queries/spatial.pu.one [post]
 func (h *Handler) GetOne(ctx context.Context, payload any) (any, error) {

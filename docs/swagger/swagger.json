@@ -49,7 +49,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/dto.UserOrganizationInfo"
+                                            "$ref": "#/definitions/organization.UserOrganizationInfo"
                                         }
                                     }
                                 }
@@ -377,56 +377,6 @@
                 "responses": {}
             }
         },
-        "/api/commands/cultivation.archive_growing_plan": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "cultivation"
-                ],
-                "summary": "Архивировать план выращивания",
-                "parameters": [
-                    {
-                        "description": "ID плана",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/growingplan.ArchiveCommand"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/response.IdResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        },
         "/api/commands/cultivation.batch.archive": {
             "post": {
                 "tags": [
@@ -531,57 +481,7 @@
                 "responses": {}
             }
         },
-        "/api/commands/cultivation.create_growing_plan": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "cultivation"
-                ],
-                "summary": "Создать план выращивания",
-                "parameters": [
-                    {
-                        "description": "Параметры плана",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/growingplan.CreateCommand"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/response.IdResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        },
-        "/api/commands/cultivation.growing_plan.add_stage": {
+        "/api/commands/cultivation.gp.add_stage": {
             "post": {
                 "security": [
                     {
@@ -631,7 +531,107 @@
                 }
             }
         },
-        "/api/commands/cultivation.growing_plan.remove_stage": {
+        "/api/commands/cultivation.gp.archive": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Архивировать план выращивания",
+                "parameters": [
+                    {
+                        "description": "ID плана",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.ArchiveCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.gp.create": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Создать план выращивания",
+                "parameters": [
+                    {
+                        "description": "Параметры плана",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/growingplan.CreateCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/cultivation.gp.remove_stage": {
             "post": {
                 "security": [
                     {
@@ -681,7 +681,7 @@
                 }
             }
         },
-        "/api/commands/cultivation.growing_plan.update_stage": {
+        "/api/commands/cultivation.gp.update": {
             "post": {
                 "security": [
                     {
@@ -697,15 +697,15 @@
                 "tags": [
                     "cultivation"
                 ],
-                "summary": "Обновить этап в плане выращивания",
+                "summary": "Обновить план выращивания (name/description)",
                 "parameters": [
                     {
-                        "description": "planId + stage",
+                        "description": "ID и новые поля",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/growingplan.UpdateStageCommand"
+                            "$ref": "#/definitions/growingplan.UpdateCommand"
                         }
                     }
                 ],
@@ -731,7 +731,7 @@
                 }
             }
         },
-        "/api/commands/cultivation.update_growing_plan": {
+        "/api/commands/cultivation.gp.update_stage": {
             "post": {
                 "security": [
                     {
@@ -747,15 +747,15 @@
                 "tags": [
                     "cultivation"
                 ],
-                "summary": "Обновить план выращивания (name/description)",
+                "summary": "Обновить этап в плане выращивания",
                 "parameters": [
                     {
-                        "description": "ID и новые поля",
+                        "description": "planId + stage",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/growingplan.UpdateCommand"
+                            "$ref": "#/definitions/growingplan.UpdateStageCommand"
                         }
                     }
                 ],
@@ -1090,16 +1090,7 @@
                 }
             }
         },
-        "/api/queries/catalog.asset.get_list": {
-            "post": {
-                "tags": [
-                    "catalog"
-                ],
-                "summary": "Список материалов каталога",
-                "responses": {}
-            }
-        },
-        "/api/queries/catalog.asset.get_one": {
+        "/api/queries/catalog.asset.one": {
             "post": {
                 "tags": [
                     "catalog"
@@ -1108,107 +1099,16 @@
                 "responses": {}
             }
         },
-        "/api/queries/catalog.get_item": {
+        "/api/queries/catalog.assets.list": {
             "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
                 "tags": [
                     "catalog"
                 ],
-                "summary": "Получить культуру по ID",
-                "parameters": [
-                    {
-                        "description": "ID",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/cultivateditem.OneQuery"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/cultivateditem.Detail"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
+                "summary": "Список материалов каталога",
+                "responses": {}
             }
         },
-        "/api/queries/catalog.get_variant": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "catalog"
-                ],
-                "summary": "Получить сорт/породу/штамм по ID",
-                "parameters": [
-                    {
-                        "description": "ID",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/cultivatedvariant.OneQuery"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/cultivatedvariant.Detail"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        },
-        "/api/queries/catalog.list_items": {
+        "/api/queries/catalog.cultivated.list_items": {
             "post": {
                 "security": [
                     {
@@ -1260,7 +1160,7 @@
                 }
             }
         },
-        "/api/queries/catalog.list_variants": {
+        "/api/queries/catalog.cultivated.list_variants": {
             "post": {
                 "security": [
                     {
@@ -1313,52 +1213,7 @@
                 }
             }
         },
-        "/api/queries/catalog.material.get_one": {
-            "post": {
-                "tags": [
-                    "catalog"
-                ],
-                "summary": "Получить материал каталога",
-                "responses": {}
-            }
-        },
-        "/api/queries/catalog.materials.get_list": {
-            "post": {
-                "tags": [
-                    "catalog"
-                ],
-                "summary": "Список материалов каталога",
-                "responses": {}
-            }
-        },
-        "/api/queries/cultivation.batch.get_gdd": {
-            "post": {
-                "tags": [
-                    "cultivation"
-                ],
-                "summary": "GDD для посева",
-                "responses": {}
-            }
-        },
-        "/api/queries/cultivation.batch.get_list": {
-            "post": {
-                "tags": [
-                    "cultivation"
-                ],
-                "summary": "Список посевов",
-                "responses": {}
-            }
-        },
-        "/api/queries/cultivation.batch.get_one": {
-            "post": {
-                "tags": [
-                    "cultivation"
-                ],
-                "summary": "Получить посев",
-                "responses": {}
-            }
-        },
-        "/api/queries/cultivation.get_growing_plan": {
+        "/api/queries/catalog.cultivated.one_item": {
             "post": {
                 "security": [
                     {
@@ -1372,9 +1227,9 @@
                     "application/json"
                 ],
                 "tags": [
-                    "cultivation"
+                    "catalog"
                 ],
-                "summary": "Получить план выращивания",
+                "summary": "Получить культуру по ID",
                 "parameters": [
                     {
                         "description": "ID",
@@ -1382,7 +1237,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/growingplan.GetOneQuery"
+                            "$ref": "#/definitions/cultivateditem.OneQuery"
                         }
                     }
                 ],
@@ -1398,7 +1253,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/growingplan.Detail"
+                                            "$ref": "#/definitions/cultivateditem.Detail"
                                         }
                                     }
                                 }
@@ -1408,7 +1263,102 @@
                 }
             }
         },
-        "/api/queries/cultivation.list_growing_plans": {
+        "/api/queries/catalog.cultivated.one_variant": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Получить сорт/породу/штамм по ID",
+                "parameters": [
+                    {
+                        "description": "ID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/cultivatedvariant.OneQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/cultivatedvariant.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/queries/catalog.material.one": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Получить материал каталога",
+                "responses": {}
+            }
+        },
+        "/api/queries/catalog.materials.list": {
+            "post": {
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Список материалов каталога",
+                "responses": {}
+            }
+        },
+        "/api/queries/cultivation.batch.gdd": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "GDD для посева",
+                "responses": {}
+            }
+        },
+        "/api/queries/cultivation.batch.list": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Список посевов",
+                "responses": {}
+            }
+        },
+        "/api/queries/cultivation.batch.one": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "Получить посев",
+                "responses": {}
+            }
+        },
+        "/api/queries/cultivation.growing_plan.list": {
             "post": {
                 "security": [
                     {
@@ -1460,7 +1410,7 @@
                 }
             }
         },
-        "/api/queries/spatial.get_production_unit": {
+        "/api/queries/cultivation.growing_plan.one": {
             "post": {
                 "security": [
                     {
@@ -1474,17 +1424,17 @@
                     "application/json"
                 ],
                 "tags": [
-                    "spatial"
+                    "cultivation"
                 ],
-                "summary": "Получить узел вместе с поддеревом",
+                "summary": "Получить план выращивания",
                 "parameters": [
                     {
-                        "description": "ID узла",
+                        "description": "ID",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/productionunit.GetOneQuery"
+                            "$ref": "#/definitions/growingplan.OneQuery"
                         }
                     }
                 ],
@@ -1500,7 +1450,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/productionunit.DTO"
+                                            "$ref": "#/definitions/growingplan.Detail"
                                         }
                                     }
                                 }
@@ -1510,7 +1460,7 @@
                 }
             }
         },
-        "/api/queries/spatial.list_production_units": {
+        "/api/queries/spatial.pu.list": {
             "post": {
                 "security": [
                     {
@@ -1552,7 +1502,57 @@
                 }
             }
         },
-        "/api/queries/weather.get_current": {
+        "/api/queries/spatial.pu.one": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "spatial"
+                ],
+                "summary": "Получить узел вместе с поддеревом",
+                "parameters": [
+                    {
+                        "description": "ID узла",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/productionunit.OneQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/productionunit.DTO"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/queries/weather.current": {
             "post": {
                 "security": [
                     {
@@ -1602,7 +1602,7 @@
                 }
             }
         },
-        "/api/queries/weather.get_current_for_org": {
+        "/api/queries/weather.current_for_org": {
             "post": {
                 "security": [
                     {
@@ -1641,7 +1641,7 @@
                 }
             }
         },
-        "/api/queries/weather.get_forecast": {
+        "/api/queries/weather.forecast": {
             "post": {
                 "tags": [
                     "weather"
@@ -1650,7 +1650,7 @@
                 "responses": {}
             }
         },
-        "/api/queries/weather.get_historical": {
+        "/api/queries/weather.historical": {
             "post": {
                 "tags": [
                     "weather"
@@ -1857,11 +1857,36 @@
                 "organizations": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/dto.UserOrganizationInfo"
+                        "$ref": "#/definitions/account.UserOrganizationInfo"
                     }
                 },
                 "user": {
                     "$ref": "#/definitions/auth.User"
+                }
+            }
+        },
+        "account.UserOrganizationInfo": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "location": {
+                    "description": "Point(4326)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/valueobject.Geometry"
+                        }
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "roleName": {
+                    "type": "string"
                 }
             }
         },
@@ -2316,31 +2341,6 @@
                 }
             }
         },
-        "dto.UserOrganizationInfo": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "location": {
-                    "description": "Point(4326)",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/valueobject.Geometry"
-                        }
-                    ]
-                },
-                "name": {
-                    "type": "string"
-                },
-                "role": {
-                    "type": "string"
-                },
-                "roleName": {
-                    "type": "string"
-                }
-            }
-        },
         "growingplan.AddStageCommand": {
             "type": "object",
             "required": [
@@ -2432,17 +2432,6 @@
                 }
             }
         },
-        "growingplan.GetOneQuery": {
-            "type": "object",
-            "required": [
-                "id"
-            ],
-            "properties": {
-                "id": {
-                    "type": "string"
-                }
-            }
-        },
         "growingplan.ListItem": {
             "type": "object",
             "properties": {
@@ -2476,6 +2465,17 @@
                     "type": "string"
                 },
                 "cultivatedVariantId": {
+                    "type": "string"
+                }
+            }
+        },
+        "growingplan.OneQuery": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
                     "type": "string"
                 }
             }
@@ -2833,10 +2833,35 @@
             "type": "object",
             "properties": {
                 "currentOrg": {
-                    "$ref": "#/definitions/dto.UserOrganizationInfo"
+                    "$ref": "#/definitions/account.UserOrganizationInfo"
                 },
                 "tokenPair": {
                     "$ref": "#/definitions/jwt.TokenPair"
+                }
+            }
+        },
+        "organization.UserOrganizationInfo": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "location": {
+                    "description": "Point(4326)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/valueobject.Geometry"
+                        }
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "roleName": {
+                    "type": "string"
                 }
             }
         },
@@ -3079,17 +3104,6 @@
                 }
             }
         },
-        "productionunit.GetOneQuery": {
-            "type": "object",
-            "required": [
-                "id"
-            ],
-            "properties": {
-                "id": {
-                    "type": "string"
-                }
-            }
-        },
         "productionunit.LayoutSchema": {
             "type": "object",
             "properties": {
@@ -3098,6 +3112,17 @@
                     "items": {
                         "$ref": "#/definitions/productionunit.Element"
                     }
+                }
+            }
+        },
+        "productionunit.OneQuery": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
                 }
             }
         },

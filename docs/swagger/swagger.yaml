@@ -5,10 +5,25 @@ definitions:
         type: string
       organizations:
         items:
-          $ref: '#/definitions/dto.UserOrganizationInfo'
+          $ref: '#/definitions/account.UserOrganizationInfo'
         type: array
       user:
         $ref: '#/definitions/auth.User'
+    type: object
+  account.UserOrganizationInfo:
+    properties:
+      id:
+        type: string
+      location:
+        allOf:
+        - $ref: '#/definitions/valueobject.Geometry'
+        description: Point(4326)
+      name:
+        type: string
+      role:
+        type: string
+      roleName:
+        type: string
     type: object
   auth.LoginRequest:
     properties:
@@ -307,21 +322,6 @@ definitions:
     required:
     - id
     type: object
-  dto.UserOrganizationInfo:
-    properties:
-      id:
-        type: string
-      location:
-        allOf:
-        - $ref: '#/definitions/valueobject.Geometry'
-        description: Point(4326)
-      name:
-        type: string
-      role:
-        type: string
-      roleName:
-        type: string
-    type: object
   growingplan.AddStageCommand:
     properties:
       planId:
@@ -382,13 +382,6 @@ definitions:
       updatedAt:
         type: string
     type: object
-  growingplan.GetOneQuery:
-    properties:
-      id:
-        type: string
-    required:
-    - id
-    type: object
   growingplan.ListItem:
     properties:
       cultivatedItemId:
@@ -412,6 +405,13 @@ definitions:
         type: string
       cultivatedVariantId:
         type: string
+    type: object
+  growingplan.OneQuery:
+    properties:
+      id:
+        type: string
+    required:
+    - id
     type: object
   growingplan.Operation:
     properties:
@@ -659,9 +659,24 @@ definitions:
   organization.SwitchOrganizationResult:
     properties:
       currentOrg:
-        $ref: '#/definitions/dto.UserOrganizationInfo'
+        $ref: '#/definitions/account.UserOrganizationInfo'
       tokenPair:
         $ref: '#/definitions/jwt.TokenPair'
+    type: object
+  organization.UserOrganizationInfo:
+    properties:
+      id:
+        type: string
+      location:
+        allOf:
+        - $ref: '#/definitions/valueobject.Geometry'
+        description: Point(4326)
+      name:
+        type: string
+      role:
+        type: string
+      roleName:
+        type: string
     type: object
   productionunit.ArchiveCommand:
     properties:
@@ -827,19 +842,19 @@ definitions:
       "y":
         type: number
     type: object
-  productionunit.GetOneQuery:
-    properties:
-      id:
-        type: string
-    required:
-    - id
-    type: object
   productionunit.LayoutSchema:
     properties:
       elements:
         items:
           $ref: '#/definitions/productionunit.Element'
         type: array
+    type: object
+  productionunit.OneQuery:
+    properties:
+      id:
+        type: string
+    required:
+    - id
     type: object
   productionunit.ProductionUnitType:
     enum:
@@ -1125,7 +1140,7 @@ paths:
             - $ref: '#/definitions/response.SuccessResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/dto.UserOrganizationInfo'
+                  $ref: '#/definitions/organization.UserOrganizationInfo'
               type: object
         "400":
           description: VALIDATION_ERROR
@@ -1325,34 +1340,6 @@ paths:
       summary: Обновить материал каталога
       tags:
       - catalog
-  /api/commands/cultivation.archive_growing_plan:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: ID плана
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/growingplan.ArchiveCommand'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Архивировать план выращивания
-      tags:
-      - cultivation
   /api/commands/cultivation.batch.archive:
     post:
       responses: {}
@@ -1417,35 +1404,7 @@ paths:
       summary: Начать сбор
       tags:
       - cultivation
-  /api/commands/cultivation.create_growing_plan:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: Параметры плана
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/growingplan.CreateCommand'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Создать план выращивания
-      tags:
-      - cultivation
-  /api/commands/cultivation.growing_plan.add_stage:
+  /api/commands/cultivation.gp.add_stage:
     post:
       consumes:
       - application/json
@@ -1473,7 +1432,63 @@ paths:
       summary: Добавить этап в план выращивания
       tags:
       - cultivation
-  /api/commands/cultivation.growing_plan.remove_stage:
+  /api/commands/cultivation.gp.archive:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID плана
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.ArchiveCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Архивировать план выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.gp.create:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Параметры плана
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.CreateCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Создать план выращивания
+      tags:
+      - cultivation
+  /api/commands/cultivation.gp.remove_stage:
     post:
       consumes:
       - application/json
@@ -1501,35 +1516,7 @@ paths:
       summary: удалить этап в плане выращивания
       tags:
       - cultivation
-  /api/commands/cultivation.growing_plan.update_stage:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: planId + stage
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/growingplan.UpdateStageCommand'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Обновить этап в плане выращивания
-      tags:
-      - cultivation
-  /api/commands/cultivation.update_growing_plan:
+  /api/commands/cultivation.gp.update:
     post:
       consumes:
       - application/json
@@ -1555,6 +1542,34 @@ paths:
       security:
       - BearerAuth: []
       summary: Обновить план выращивания (name/description)
+      tags:
+      - cultivation
+  /api/commands/cultivation.gp.update_stage:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: planId + stage
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growingplan.UpdateStageCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Обновить этап в плане выращивания
       tags:
       - cultivation
   /api/commands/inventory.add_stock:
@@ -1737,75 +1752,19 @@ paths:
       summary: Текущий пользователь
       tags:
       - account
-  /api/queries/catalog.asset.get_list:
-    post:
-      responses: {}
-      summary: Список материалов каталога
-      tags:
-      - catalog
-  /api/queries/catalog.asset.get_one:
+  /api/queries/catalog.asset.one:
     post:
       responses: {}
       summary: Получить материал каталога
       tags:
       - catalog
-  /api/queries/catalog.get_item:
+  /api/queries/catalog.assets.list:
     post:
-      consumes:
-      - application/json
-      parameters:
-      - description: ID
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/cultivateditem.OneQuery'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/cultivateditem.Detail'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Получить культуру по ID
+      responses: {}
+      summary: Список материалов каталога
       tags:
       - catalog
-  /api/queries/catalog.get_variant:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: ID
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/cultivatedvariant.OneQuery'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/cultivatedvariant.Detail'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Получить сорт/породу/штамм по ID
-      tags:
-      - catalog
-  /api/queries/catalog.list_items:
+  /api/queries/catalog.cultivated.list_items:
     post:
       consumes:
       - application/json
@@ -1834,7 +1793,7 @@ paths:
       summary: Список культур/грибов/животных
       tags:
       - catalog
-  /api/queries/catalog.list_variants:
+  /api/queries/catalog.cultivated.list_variants:
     post:
       consumes:
       - application/json
@@ -1864,37 +1823,7 @@ paths:
       summary: Список сортов/пород/штаммов
       tags:
       - catalog
-  /api/queries/catalog.material.get_one:
-    post:
-      responses: {}
-      summary: Получить материал каталога
-      tags:
-      - catalog
-  /api/queries/catalog.materials.get_list:
-    post:
-      responses: {}
-      summary: Список материалов каталога
-      tags:
-      - catalog
-  /api/queries/cultivation.batch.get_gdd:
-    post:
-      responses: {}
-      summary: GDD для посева
-      tags:
-      - cultivation
-  /api/queries/cultivation.batch.get_list:
-    post:
-      responses: {}
-      summary: Список посевов
-      tags:
-      - cultivation
-  /api/queries/cultivation.batch.get_one:
-    post:
-      responses: {}
-      summary: Получить посев
-      tags:
-      - cultivation
-  /api/queries/cultivation.get_growing_plan:
+  /api/queries/catalog.cultivated.one_item:
     post:
       consumes:
       - application/json
@@ -1904,7 +1833,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/growingplan.GetOneQuery'
+          $ref: '#/definitions/cultivateditem.OneQuery'
       produces:
       - application/json
       responses:
@@ -1915,14 +1844,72 @@ paths:
             - $ref: '#/definitions/response.SuccessResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/growingplan.Detail'
+                  $ref: '#/definitions/cultivateditem.Detail'
               type: object
       security:
       - BearerAuth: []
-      summary: Получить план выращивания
+      summary: Получить культуру по ID
+      tags:
+      - catalog
+  /api/queries/catalog.cultivated.one_variant:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/cultivatedvariant.OneQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/cultivatedvariant.Detail'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Получить сорт/породу/штамм по ID
+      tags:
+      - catalog
+  /api/queries/catalog.material.one:
+    post:
+      responses: {}
+      summary: Получить материал каталога
+      tags:
+      - catalog
+  /api/queries/catalog.materials.list:
+    post:
+      responses: {}
+      summary: Список материалов каталога
+      tags:
+      - catalog
+  /api/queries/cultivation.batch.gdd:
+    post:
+      responses: {}
+      summary: GDD для посева
       tags:
       - cultivation
-  /api/queries/cultivation.list_growing_plans:
+  /api/queries/cultivation.batch.list:
+    post:
+      responses: {}
+      summary: Список посевов
+      tags:
+      - cultivation
+  /api/queries/cultivation.batch.one:
+    post:
+      responses: {}
+      summary: Получить посев
+      tags:
+      - cultivation
+  /api/queries/cultivation.growing_plan.list:
     post:
       consumes:
       - application/json
@@ -1951,17 +1938,17 @@ paths:
       summary: Список планов выращивания
       tags:
       - cultivation
-  /api/queries/spatial.get_production_unit:
+  /api/queries/cultivation.growing_plan.one:
     post:
       consumes:
       - application/json
       parameters:
-      - description: ID узла
+      - description: ID
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/productionunit.GetOneQuery'
+          $ref: '#/definitions/growingplan.OneQuery'
       produces:
       - application/json
       responses:
@@ -1972,14 +1959,14 @@ paths:
             - $ref: '#/definitions/response.SuccessResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/productionunit.DTO'
+                  $ref: '#/definitions/growingplan.Detail'
               type: object
       security:
       - BearerAuth: []
-      summary: Получить узел вместе с поддеревом
+      summary: Получить план выращивания
       tags:
-      - spatial
-  /api/queries/spatial.list_production_units:
+      - cultivation
+  /api/queries/spatial.pu.list:
     post:
       consumes:
       - application/json
@@ -2002,7 +1989,35 @@ paths:
       summary: Список корневых узлов организации (с вложенными деревьями)
       tags:
       - spatial
-  /api/queries/weather.get_current:
+  /api/queries/spatial.pu.one:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID узла
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/productionunit.OneQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/productionunit.DTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Получить узел вместе с поддеревом
+      tags:
+      - spatial
+  /api/queries/weather.current:
     post:
       consumes:
       - application/json
@@ -2030,7 +2045,7 @@ paths:
       summary: Текущая погода в точке
       tags:
       - weather
-  /api/queries/weather.get_current_for_org:
+  /api/queries/weather.current_for_org:
     post:
       consumes:
       - application/json
@@ -2051,13 +2066,13 @@ paths:
       summary: Текущая погода для организации
       tags:
       - weather
-  /api/queries/weather.get_forecast:
+  /api/queries/weather.forecast:
     post:
       responses: {}
       summary: Прогноз погоды
       tags:
       - weather
-  /api/queries/weather.get_historical:
+  /api/queries/weather.historical:
     post:
       responses: {}
       summary: История погоды

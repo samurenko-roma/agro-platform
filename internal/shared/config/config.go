@@ -63,8 +63,8 @@ func LoadConfig() *Config {
 		},
 		Auth: AuthConfig{
 			SecretKey:     getString("SECRET_JWT", "SECRET_JWT"),
-			AccessExpiry:  time.Duration(int(time.Hour) * getInt("ACCESS_AXPIRY_JWT", 24)),
-			RefreshExpiry: time.Duration(int(time.Hour) * getInt("REFRESH_AXPIRY_JWT", 24*7)),
+			AccessExpiry:  time.Duration(int(time.Hour) * getInt("ACCESS_EXPIRY_JWT ", 24)),
+			RefreshExpiry: time.Duration(int(time.Hour) * getInt("REFRESH_EXPIRY_JWT", 24*7)),
 			Issuer:        getString("ISSUER_JWT", "home-services"),
 		},
 		Server: ServerConfig{

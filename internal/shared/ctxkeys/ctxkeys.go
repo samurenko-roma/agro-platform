@@ -11,6 +11,10 @@ type Key string
 const (
 	OrganizationID Key = "organization_id"
 	UserID         Key = "user_id"
+	Username       Key = "username"
+	Email          Key = "email"
+	OrgRole        Key = "org_role"
+	Role           Key = "role"
 )
 
 // FromContext — обёртка для удобства.

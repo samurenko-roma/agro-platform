@@ -24,7 +24,7 @@ type OneQuery struct {
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param request body GetOneQuery true "ID"
+// @Param request body OneQuery true "ID"
 // @Success 200 {object} response.SuccessResponse{data=Detail}
 // @Router /api/queries/cultivation.growing_plan.one [post]
 func (h *Handler) GetOne(ctx context.Context, payload any) (any, error) {
