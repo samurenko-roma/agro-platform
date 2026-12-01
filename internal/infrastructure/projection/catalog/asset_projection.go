@@ -80,6 +80,7 @@ func (p *assetProjection) List(ctx context.Context, ownerID vo.ID, filter aq.Lis
 		q += fmt.Sprintf(" AND lower(name) LIKE lower($%d)", idx)
 		args = append(args, "%"+*filter.Search+"%")
 		idx++
+		_ = idx
 	}
 	if filter.Archived == nil || !*filter.Archived {
 		q += " AND archived_at IS NULL"

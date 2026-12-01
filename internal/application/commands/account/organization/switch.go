@@ -36,7 +36,6 @@ type SwitchOrganizationResult struct {
 // @Success 200 {object} response.SuccessResponse{data=SwitchOrganizationResult}
 // @Failure 403 {object} response.ErrResponse "нет членства в организации"
 // @Router /api/commands/account.organization.switch [post]
-func docSwitchOrganization() {}
 func (h *OrganizationHandler) Switch(ctx context.Context, cmd any) (any, error) {
 	c, ok := cmd.(*SwitchCommand)
 	if !ok {

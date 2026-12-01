@@ -71,6 +71,7 @@ func (p *growingPlanProjection) List(ctx context.Context, ownerID vo.ID, filter 
 		q += fmt.Sprintf(" AND (cultivated_variant_id = $%d OR cultivated_variant_id IS NULL)", idx)
 		args = append(args, *filter.CultivatedVariantID)
 		idx++
+		_ = idx
 	}
 	if filter.Archived == nil || !*filter.Archived {
 		q += " AND archived_at IS NULL"

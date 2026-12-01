@@ -69,7 +69,7 @@ func main() {
 	if err != nil {
 		return
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	// Создаём таблицу миграций
 	createTableSQL := `
@@ -210,13 +210,13 @@ func upMigrations(db *sql.DB, moduleName string, migrations []Migration, applied
 		}
 
 		if _, err := tx.Exec(string(content)); err != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			return fmt.Errorf("не удалось выполнить миграцию %d: %w", m.Version, err)
 		}
 
 		// Записываем в таблицу миграций
 		if err := insertMigration(tx, moduleName, m.Version); err != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			return fmt.Errorf("не удалось зарегистрировать миграцию: %w", err)
 		}
 
@@ -271,13 +271,13 @@ func downMigrations(db *sql.DB, moduleName string, migrations []Migration, appli
 		}
 
 		if _, err := tx.Exec(string(content)); err != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			return fmt.Errorf("не удалось выполнить понижающую миграцию %d: %w", m.Version, err)
 		}
 
 		// Удаляем запись из таблицы миграций
 		if err := deleteMigration(tx, moduleName, m.Version); err != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			return fmt.Errorf("не удалось удалить запись о миграции: %w", err)
 		}
 
@@ -299,7 +299,7 @@ func getAppliedVersions(db *sql.DB, moduleName string) (map[int64]bool, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	versions := make(map[int64]bool)
 	for rows.Next() {

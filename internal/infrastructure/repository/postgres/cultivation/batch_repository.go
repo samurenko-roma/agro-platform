@@ -131,6 +131,7 @@ func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilte
 		q += fmt.Sprintf(" AND status = $%d", idx)
 		args = append(args, string(*filter.Status))
 		idx++
+		_ = idx
 	}
 	if filter.Archived == nil || !*filter.Archived {
 		q += " AND archived_at IS NULL"

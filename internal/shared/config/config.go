@@ -150,18 +150,6 @@ func getInt(key string, defaultValue int) int {
 	return result
 }
 
-func getBool(key string, defaultValue bool) bool {
-	value := os.Getenv(key)
-	if value == "" {
-		return defaultValue
-	}
-	result, err := strconv.ParseBool(strings.TrimSpace(value))
-	if err != nil {
-		return defaultValue
-	}
-	return result
-}
-
 func (c *Config) Validate() error {
 	if c.Db.Dsn == "" {
 		return errors.New("DSN is required")

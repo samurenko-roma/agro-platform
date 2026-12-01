@@ -175,7 +175,7 @@ func scanItem(row pgx.Row) (*entity.CultivatedItem, error) {
 		&profileJSON, &metadataJSON, &archivedAt, &createdAt, &updatedAt,
 	)
 	if err != nil {
-		// ...
+		return nil, err
 	}
 
 	var profile entity.GrowingProfile // ← nil по умолчанию

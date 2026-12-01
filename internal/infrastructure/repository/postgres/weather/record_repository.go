@@ -137,6 +137,7 @@ func (r *recordRepository) ListHistorical(ctx context.Context, filter repository
 		q += " LIMIT $" + itoa(idx)
 		args = append(args, filter.Limit)
 		idx++
+		_ = idx
 	}
 	return r.scanMany(ctx, q, args...)
 }

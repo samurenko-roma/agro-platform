@@ -196,6 +196,7 @@ func (r *OrganizationRepository) List(ctx context.Context, filter repository.Org
 		dataQuery += fmt.Sprintf(" LIMIT $%d OFFSET $%d", idx, idx+1)
 		args = append(args, filter.Limit, filter.Offset)
 		idx += 2
+		_ = idx
 	}
 
 	rows, err := r.tx.Query(ctx, dataQuery, args...)

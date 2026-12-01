@@ -108,6 +108,7 @@ func (r *growingPlanRepository) List(ctx context.Context, filter repository.Grow
 		q += fmt.Sprintf(" AND cultivated_variant_id = $%d", argIdx)
 		args = append(args, *filter.CultivatedVariantID)
 		argIdx++
+		_ = argIdx
 	}
 	if filter.Archived == nil || !*filter.Archived {
 		q += " AND archived_at IS NULL"

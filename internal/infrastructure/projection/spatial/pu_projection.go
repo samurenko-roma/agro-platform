@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/jackc/pgx/v5"
 	productionunit "github.com/samurenkoroma/agro-platform/internal/application/queries/spatial/production_unit"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
@@ -32,9 +33,11 @@ func (p *projection) Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*product
 
 	dto, err := scanDTO(row)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrProductionUnitNotFound // ← маппинг
+		}
 		return nil, err
 	}
-
 	return p.Tree(ctx, &dto.ID)
 }
 

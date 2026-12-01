@@ -149,7 +149,9 @@ func TestArchive_SetsArchivedAtAndEmitsEvent(t *testing.T) {
 
 func TestArchive_Twice_ReturnsError(t *testing.T) {
 	unit := newUnit(t)
-	unit.Archive()
+	if err := unit.Archive(); err != nil {
+		t.Fatalf("setup Archive: %v", err)
+	} // подготовка: архивируем, ошибка не важна
 	if err := unit.Archive(); err != pu.ErrAlreadyArchived {
 		t.Errorf("expected ErrAlreadyArchived, got %v", err)
 	}

@@ -99,6 +99,7 @@ func (p *batchProjection) List(ctx context.Context, ownerID vo.ID, filter batchQ
 		q += " AND b.status = $" + strconv.Itoa(idx)
 		args = append(args, *filter.Status)
 		idx++
+		_ = idx
 	}
 	if filter.Archived == nil || !*filter.Archived {
 		q += " AND b.archived_at IS NULL"

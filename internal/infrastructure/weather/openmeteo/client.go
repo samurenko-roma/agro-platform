@@ -133,7 +133,8 @@ func (c *client) fetch(ctx context.Context, baseURL string, params url.Values) (
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo: do request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
+
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
 		return nil, fmt.Errorf("open-meteo: status %d: %s", resp.StatusCode, string(body))

@@ -9,7 +9,7 @@ import (
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	projection "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/spatial"
-	pgspatial "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial/production_unit"
+	pgspatial "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/spatial"
 	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
 )
 
@@ -20,11 +20,12 @@ var ctx = context.Background()
 // выборке есть свой родитель) список оставался пустым, и roots[0]
 // паниковал (index out of range).
 func TestGet_NonRootUnit_DoesNotPanic(t *testing.T) {
-	db := dbtest.NewTestDB(t, "spatial")
-	repo := pgspatial.New(db.Pool)
+	db := dbtest.NewTestDB(t, "iam", "spatial")
+	repo := pgspatial.NewProductionUnits(db.Pool)
 	proj := projection.New(db.Pool)
 
 	ownerID := vo.NewID()
+	createOrg(t, db, ownerID)
 	fieldName := "Поле"
 	field := pu.New(ownerID, nil, pu.Field, "FIELD01", &fieldName, 1)
 	if err := repo.Save(ctx, field); err != nil {
@@ -37,7 +38,7 @@ func TestGet_NonRootUnit_DoesNotPanic(t *testing.T) {
 		t.Fatalf("save block: %v", err)
 	}
 
-	dto, err := proj.Get(ctx, block.ID)
+	dto, err := proj.Get(ctx, block.ID, ownerID)
 	if err != nil {
 		t.Fatalf("get non-root unit (должно работать, не паниковать): %v", err)
 	}
@@ -47,21 +48,24 @@ func TestGet_NonRootUnit_DoesNotPanic(t *testing.T) {
 }
 
 func TestGet_NonExistentUnit_ReturnsErrorNotPanic(t *testing.T) {
-	db := dbtest.NewTestDB(t, "spatial")
+	db := dbtest.NewTestDB(t, "iam", "spatial")
 	proj := projection.New(db.Pool)
-
-	_, err := proj.Get(ctx, vo.NewID())
+	ownerID := vo.NewID()
+	createOrg(t, db, ownerID)
+	_, err := proj.Get(ctx, vo.NewID(), ownerID)
 	if err != projection.ErrProductionUnitNotFound {
 		t.Fatalf("expected ErrProductionUnitNotFound, got %v", err)
 	}
 }
 
 func TestListRoots_UnitWithoutChildren_ChildrenIsEmptySliceNotNil(t *testing.T) {
-	db := dbtest.NewTestDB(t, "spatial")
-	repo := pgspatial.New(db.Pool)
+	db := dbtest.NewTestDB(t, "iam", "spatial")
+
+	repo := pgspatial.NewProductionUnits(db.Pool)
 	proj := projection.New(db.Pool)
 
 	ownerID := vo.NewID()
+	createOrg(t, db, ownerID)
 	name := "Теплица"
 	gh := pu.New(ownerID, nil, pu.Greenhouse, "GH01", &name, 1)
 	if err := repo.Save(ctx, gh); err != nil {
@@ -77,5 +81,16 @@ func TestListRoots_UnitWithoutChildren_ChildrenIsEmptySliceNotNil(t *testing.T) 
 	}
 	if roots[0].Children == nil {
 		t.Error("Children should be an empty slice, not nil")
+	}
+}
+
+func createOrg(t *testing.T, db *dbtest.TestDB, id vo.ID) {
+	t.Helper()
+	_, err := db.Pool.Exec(ctx, `
+        INSERT INTO iam.organizations (id, name, created_at, updated_at)
+        VALUES ($1, 'Test Org', now(), now())
+    `, id)
+	if err != nil {
+		t.Fatalf("insert org: %v", err)
 	}
 }

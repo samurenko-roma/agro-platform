@@ -69,6 +69,7 @@ func (r *materialRepository) List(ctx context.Context, filter repository.Materia
 		q += fmt.Sprintf(" AND lower(name) LIKE lower($%d)", idx)
 		args = append(args, "%"+*filter.Search+"%")
 		idx++
+		_ = idx
 	}
 	if filter.Archived == nil || !*filter.Archived {
 		q += " AND archived_at IS NULL"

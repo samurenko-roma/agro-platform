@@ -56,9 +56,3 @@ func (s *Service) loadVariant(ctx context.Context, id vo.ID) (*variant.Cultivate
 	})
 	return v, err
 }
-
-func (s *Service) coords(ctx context.Context, unitID, ownerID vo.ID) (lat, lon float64, err error) {
-	// TODO: загрузить ProductionUnit.location / Organization.location.
-	// Пока — заглушка: нужен доступ к spatial (location) и iam (organization).
-	return 0, 0, fmt.Errorf("coords: not implemented yet (ProductionUnit.location / Organization.location)")
-}

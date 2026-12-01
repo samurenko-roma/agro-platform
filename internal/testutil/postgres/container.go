@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -23,7 +24,10 @@ type TestDB struct {
 }
 
 // migrationsRoot — относительный путь от этого файла до папки migrations.
-const migrationsRoot = "../../../migrations"
+var migrationsRoot = func() string {
+	_, file, _, _ := runtime.Caller(0) // путь к container.go
+	return filepath.Join(filepath.Dir(file), "..", "..", "..", "migrations")
+}()
 
 func NewTestDB(t *testing.T, modules ...string) *TestDB {
 	t.Helper()

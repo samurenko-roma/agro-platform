@@ -88,7 +88,7 @@ func FromError(err error) *AppResponse {
 func (r *AppResponse) WriteJSON(w http.ResponseWriter, statusCode int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
-	json.NewEncoder(w).Encode(r)
+	_ = json.NewEncoder(w).Encode(r)
 }
 
 // WriteSuccess записывает успешный ответ

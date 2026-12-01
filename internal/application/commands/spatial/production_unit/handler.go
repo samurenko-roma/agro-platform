@@ -39,7 +39,7 @@ func NewProductionUnitHandler(
 // @Param request body CreateCommand true "Параметры узла"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
 // @Failure 400 {object} response.ErrResponse "VALIDATION_ERROR"
-// @Router /api/commands/spatial.create_production_unit [post]
+// @Router /api/commands/spatial.pu.create [post]
 func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*CreateCommand)
 	if !ok {
@@ -185,8 +185,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 // @Security BearerAuth
 // @Param request body UpdateCommand true "ID узла и схема"
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
-// @Router /api/commands/spatial.update_production_unit [post]
-func docUpdateProductionUnit() {}
+// @Router /api/commands/spatial.pu.update [post]
 func (h *Handler) Update(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*UpdateCommand)
 	if !ok {
@@ -233,8 +232,7 @@ func (h *Handler) Update(ctx context.Context, payload any) (any, error) {
 // @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
 // @Failure 404 {object} response.ErrResponse "Узел не найден"
 // @Failure 409 {object} response.ErrResponse "Есть неархивные дети"
-// @Router /api/commands/spatial.archive_production_unit [post]
-func docArchiveProductionUnit() {}
+// @Router /api/commands/spatial.pu.archive [post]
 func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*ArchiveCommand)
 	if !ok {
