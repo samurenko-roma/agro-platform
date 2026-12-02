@@ -18,6 +18,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
 	"github.com/samurenkoroma/agro-platform/pkg/db"
+	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
 
 var (
@@ -42,7 +43,7 @@ func main() {
 	cfg := configs.LoadConfig()
 
 	// Подключаемся к БД
-	pool, err := db.NewPool(nil, cfg.Db)
+	pool, err := db.NewPool(context.Background(), cfg.Db)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -50,7 +51,7 @@ func main() {
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	uow := postgres.NewUnitOfWork(pool, outboxFactory)
+	uow := postgres.NewUnitOfWork(pool, outboxFactory, logger.New(cfg.Logger.Level, nil))
 	data, err := readFile()
 	if err != nil {
 		log.Fatalf("%v", err)

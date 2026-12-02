@@ -14,6 +14,7 @@ type Router interface {
 	Register(string, Handler, DecoderFunc)
 	Dispatch(ctx context.Context, commandName string, cmd any) (any, error)
 	ResolveCommandPayload(string, json.RawMessage) (any, error)
+	Lookup(commandName string) (Handler, bool)
 }
 
 type router struct {
@@ -26,6 +27,11 @@ func NewRouter() Router {
 		handlers: make(map[string]Handler),
 		decoders: make(map[string]DecoderFunc),
 	}
+}
+
+func (r *router) Lookup(commandName string) (Handler, bool) {
+	h, ok := r.handlers[commandName]
+	return h, ok
 }
 
 func (r *router) Register(cmd string, handler Handler, decoder DecoderFunc) {

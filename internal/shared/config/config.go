@@ -13,11 +13,12 @@ import (
 )
 
 type Config struct {
-	Db     DbConfig
-	Auth   AuthConfig
-	Server ServerConfig
-	Logger LoggerConfig
-	Redis  RedisConfig
+	Db       DbConfig
+	Auth     AuthConfig
+	Server   ServerConfig
+	Logger   LoggerConfig
+	Redis    RedisConfig
+	RabbitMQ RabbitMQConfig
 }
 
 type RedisConfig struct {
@@ -38,6 +39,9 @@ type ServerConfig struct {
 	ApiPort    string
 	ApiHost    string
 	StorageDir string
+}
+type RabbitMQConfig struct {
+	URL string
 }
 
 type LoggerConfig struct {
@@ -126,6 +130,9 @@ func LoadConfig() *Config {
 			Port:     getInt("REDIS_PORT", 6379),
 			Password: getString("REDIS_PASSWORD", ""),
 			DB:       getInt("REDIS_DB", 0),
+		},
+		RabbitMQ: RabbitMQConfig{
+			URL: getString("RABBITMQ_URL", "amqp://agro:agro123@localhost:5672/"),
 		},
 	}
 }

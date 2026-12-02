@@ -2,6 +2,7 @@ package response
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 )
 
@@ -27,6 +28,8 @@ type ErrorInfo struct {
 	Message string `json:"message"`
 	Details string `json:"details,omitempty"`
 }
+
+var ErrForbidden = errors.New("forbidden")
 
 // Predefined error codes
 const (
@@ -67,7 +70,9 @@ func Error(code, message string, details ...string) *AppResponse {
 func FromError(err error) *AppResponse {
 	// Попытка определить тип ошибки по строке
 	errMsg := err.Error()
-
+	if errors.Is(err, ErrForbidden) {
+		return Error(CodeForbidden, "forbidden")
+	}
 	switch {
 	case contains(errMsg, "not found", "does not exist"):
 		return Error(CodeNotFound, errMsg)

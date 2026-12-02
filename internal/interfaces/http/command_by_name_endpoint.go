@@ -9,13 +9,6 @@ import (
 	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
 
-// CommandByNameEndpoint — тот же диспатч, что и CommandEndpoint, но имя
-// команды берётся из пути (/api/commands/{name}), а тело запроса — сразу
-// "data", без обёртки {"command": ..., "data": ...}. Существует ради
-// удобного тестирования через Swagger/Scalar UI (у каждой команды свой
-// путь и своя схема тела) и ради удобства ручных curl-вызовов. Обычный
-// POST /api/commands с конвертом продолжает работать как прежде — этот
-// route не заменяет его, а дополняет.
 func CommandByNameEndpoint(router commands.Router) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log := logger.FromContext(r.Context())
@@ -37,7 +30,16 @@ func CommandByNameEndpoint(router commands.Router) http.HandlerFunc {
 			return
 		}
 
-		result, err := router.Dispatch(r.Context(), name, handlerCmd)
+		// ← НОВОЕ: находим handler и оборачиваем RoleGuard
+		handler, ok := router.Lookup(name)
+		if !ok {
+			log.Warn("command: not found")
+			response.WriteError(w, http.StatusNotFound, response.CodeNotFound, "command not found")
+			return
+		}
+		guarded := RoleGuard(name, handler)
+
+		result, err := guarded(r.Context(), handlerCmd)
 		if err != nil {
 			log.Warn("command: dispatch failed", "error", err)
 			resp := response.FromError(err)

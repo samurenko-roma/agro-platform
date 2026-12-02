@@ -11,6 +11,7 @@ import (
 	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	"github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	base "github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
 type batchRepository struct {
@@ -63,7 +64,7 @@ func (r *batchRepository) Save(ctx context.Context, p *pl.Batch) error {
 			completed_at          = EXCLUDED.completed_at,
 			seeds_count           = EXCLUDED.seeds_count,
 			seeds_weight_g        = EXCLUDED.seeds_weight_g,
-			count           	  = EXCLUDED.count,
+			count                 = EXCLUDED.count,
 			area_m2               = EXCLUDED.area_m2,
 			spacing               = EXCLUDED.spacing,
 			stages                = EXCLUDED.stages,
@@ -76,16 +77,23 @@ func (r *batchRepository) Save(ctx context.Context, p *pl.Batch) error {
 			metadata              = EXCLUDED.metadata,
 			archived_at           = EXCLUDED.archived_at,
 			updated_at            = now()
+		WHERE cultivation.batches.owner_id = EXCLUDED.owner_id
 	`
 
-	_, err = r.db.Exec(ctx, q,
+	tag, err := r.db.Exec(ctx, q,
 		p.ID, p.OwnerID, p.ProductionUnitID, p.CultivatedItemID, p.CultivatedVariantID,
 		p.PlanID, p.Status, p.StartedAt, p.ExpectedHarvestAt, p.ActualHarvestAt, p.CompletedAt,
 		p.SeedsCount, p.SeedsWeightG, p.Count, p.AreaM2, spacingJSON, stagesJSON,
 		p.WaterLiters, p.FertilizerKG, p.TotalCost, p.HarvestedWeightKG, p.HarvestedCount,
 		p.Notes, metadataJSON, p.CreatedAt, p.UpdatedAt, p.ArchivedAt,
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return base.ErrOwnerMismatch
+	}
+	return nil
 }
 
 func (r *batchRepository) GetByID(ctx context.Context, id vo.ID, ownerID vo.ID) (*pl.Batch, error) {

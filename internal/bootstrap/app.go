@@ -2,19 +2,19 @@ package bootstrap
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/lib/pq"
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
-	"github.com/samurenkoroma/agro-platform/internal/application/eventhandlers"
 	"github.com/samurenkoroma/agro-platform/internal/application/modules"
 	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/inmemory"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/rabbitmq"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/weather/openmeteo"
 	http2 "github.com/samurenkoroma/agro-platform/internal/interfaces/http"
@@ -28,24 +28,27 @@ type App struct {
 	QueryRouter   queries.Router
 	HTTPHandler   http.Handler
 	Relay         *outbox.Relay
-	Bus           *inmemory.InMemoryEventBus
-	OutboxReader  outbox.Reader
+	Publisher     *rabbitmq.Publisher // ← для Close
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
-	base := logger.FromContext(ctx) // базовый (без component)
+	base := logger.FromContext(ctx)
+	log := base.With("component", "bootstrap")
 
-	// Логгеры компонентов
 	apiLog := base.With("component", "api")
 	outboxLog := base.With("component", "outbox")
 	dbLog := base.With("component", "db")
+	rmqLog := base.With("component", "rabbitmq")
 
-	base.Info("bootstrap: initializing application")
+	log.Info("bootstrap: initializing application")
 
-	bus := inmemory.NewInMemoryEventBus()
-	publisher := inmemory.NewPublisher(bus)
+	// RabbitMQ publisher (единственный outbox.Publisher)
+	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, rmqLog)
+	if err != nil {
+		return nil, fmt.Errorf("rabbitmq publisher: %w", err)
+	}
 
-	// outbox factory: writer поверх tx (внутри uow) или pool (для relay)
+	// outbox factory (writer поверх tx)
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
@@ -71,8 +74,8 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		module.RegisterQueries(queryRouter)
 		module.RegisterCommands(commandRouter)
 	}
-	eventhandlers.RegisterBatchHandlers(bus, uow)
-	base.Info("bootstrap: modules registered", "count", len(appModules))
+	// eventhandlers.RegisterBatchHandlers(bus, uow)  ← УБРАТЬ: inmemory bus больше не нужен
+	log.Info("bootstrap: modules registered", "count", len(appModules))
 
 	httpHandler := http2.NewRouter(http2.RouterConfig{
 		CommandRouter: commandRouter,
@@ -82,7 +85,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		Logger:        apiLog,
 	})
 
-	relay := outbox.NewRelay(outboxReader, publisher, outboxLog)
+	relay := outbox.NewRelay(outboxReader, rmqPublisher, outboxLog)
 
 	return &App{
 		DB:            pool,
@@ -90,7 +93,6 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		QueryRouter:   queryRouter,
 		HTTPHandler:   httpHandler,
 		Relay:         relay,
-		Bus:           bus,
-		OutboxReader:  outboxReader,
+		Publisher:     rmqPublisher, // ← для Close
 	}, nil
 }
