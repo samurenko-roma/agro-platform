@@ -6,15 +6,22 @@ import (
 )
 
 const (
-	EventCreated = "production_unit.created"
-
-	EventAttached = "production_unit.attached"
-
+	EventCreated       = "production_unit.created"
+	EventAttached      = "production_unit.attached"
 	EventOccupied      = "production_unit.occupied"
 	EventReleased      = "production_unit.released"
 	EventInPreparation = "production_unit.in_preparation"
 	EventArchived      = "production_unit.archived"
 )
+
+func init() {
+	ev.Register(EventCreated, func() ev.DomainEvent { return &ProductionUnitCreated{} })
+	ev.Register(EventAttached, func() ev.DomainEvent { return &ProductionUnitAttached{} })
+	ev.Register(EventOccupied, func() ev.DomainEvent { return &ProductionUnitOccupied{} })
+	ev.Register(EventReleased, func() ev.DomainEvent { return &ProductionUnitReleased{} })
+	ev.Register(EventInPreparation, func() ev.DomainEvent { return &ProductionUnitInPreparation{} })
+	ev.Register(EventArchived, func() ev.DomainEvent { return &ProductionUnitArchived{} })
+}
 
 type ProductionUnitOccupied struct{ ev.BaseEvent }
 

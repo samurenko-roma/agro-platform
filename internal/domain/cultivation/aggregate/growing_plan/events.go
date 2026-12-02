@@ -13,6 +13,14 @@ const (
 	EventStageRemoved = "cultivation.growing_plan.stage.removed"
 )
 
+func init() {
+	ev.Register(EventPlanCreated, func() ev.DomainEvent { return &PlanCreated{} })
+	ev.Register(EventPlanArchived, func() ev.DomainEvent { return &PlanArchived{} })
+	ev.Register(EventStageAdded, func() ev.DomainEvent { return &StageAdded{} })
+	ev.Register(EventStageUpdated, func() ev.DomainEvent { return &StageUpdated{} })
+	ev.Register(EventStageRemoved, func() ev.DomainEvent { return &StageRemoved{} })
+}
+
 type PlanCreated struct{ ev.BaseEvent }
 
 func NewPlanCreated(id vo.ID) PlanCreated {

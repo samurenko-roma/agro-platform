@@ -9,6 +9,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/eventhandlers"
 	"github.com/samurenkoroma/agro-platform/internal/application/modules"
+	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
@@ -26,6 +27,9 @@ type App struct {
 	CommandRouter commands.Router
 	QueryRouter   queries.Router
 	HTTPHandler   http.Handler
+	Relay         *outbox.Relay
+	Bus           *inmemory.InMemoryEventBus
+	OutboxReader  outbox.Reader
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
@@ -34,7 +38,15 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	log.Info("bootstrap: initializing application")
 
 	bus := inmemory.NewInMemoryEventBus()
-	uow := postgres.NewUnitOfWork(pool, bus)
+	publisher := inmemory.NewPublisher(bus)
+
+	// outbox factory: writer поверх tx (внутри uow) или pool (для relay)
+	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
+		return postgres.NewOutboxRepo(db)
+	}
+	uow := postgres.NewUnitOfWork(pool, outboxFactory)
+	outboxReader := postgres.NewOutboxRepo(pool)
+
 	jwtService := jwt.NewService(conf.Auth)
 	commandRouter := commands.NewRouter()
 	queryRouter := queries.NewRouter()
@@ -64,10 +76,16 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		JWTService:    jwtService,
 		Logger:        log,
 	})
+
+	relay := outbox.NewRelay(outboxReader, publisher)
+
 	return &App{
 		DB:            pool,
 		CommandRouter: commandRouter,
 		QueryRouter:   queryRouter,
 		HTTPHandler:   httpHandler,
+		Relay:         relay,
+		Bus:           bus,
+		OutboxReader:  outboxReader,
 	}, nil
 }

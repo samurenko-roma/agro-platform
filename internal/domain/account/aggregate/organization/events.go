@@ -7,6 +7,10 @@ import (
 
 const EventOrganizationCreated = "account.organization.created"
 
+func init() {
+	ev.Register(EventOrganizationCreated, func() ev.DomainEvent { return &OrganizationCreated{} })
+}
+
 type OrganizationCreated struct {
 	ev.BaseEvent
 	Location *vo.Geometry

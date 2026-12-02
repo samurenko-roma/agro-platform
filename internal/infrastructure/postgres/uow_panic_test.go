@@ -8,8 +8,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/inmemory"
+	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
@@ -18,8 +19,10 @@ import (
 
 func TestUnitOfWork_PanicInFn_RollsBackAndPoolSurvives(t *testing.T) {
 	db := dbtest.NewTestDB(t) // без modules: UoW-тесту миграции не нужны
-
-	u := postgres.NewUnitOfWork(db.Pool, inmemory.NewInMemoryEventBus())
+	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
+		return postgres.NewOutboxRepo(db)
+	}
+	u := postgres.NewUnitOfWork(db.Pool, outboxFactory)
 
 	// 1. Паника внутри fn — UoW должен восстановиться, откатить tx, вернуть ошибку.
 	_, err := u.Execute(context.Background(),

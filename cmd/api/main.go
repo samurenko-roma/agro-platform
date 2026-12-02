@@ -50,8 +50,10 @@ func main() {
 	l := logger.New(conf.Logger.Level, nil)
 
 	ctx := logger.WithContext(context.Background(), l)
+	relayCtx, relayCancel := context.WithCancel(ctx)
+	defer relayCancel()
 
-	pool, err := db.NewPool(conf.Db)
+	pool, err := db.NewPool(ctx, conf.Db)
 	if err != nil {
 		l.Error("failed to connect to database", "error", err)
 		os.Exit(1)
@@ -65,6 +67,9 @@ func main() {
 		os.Exit(1)
 	}
 
+	go app.Relay.Run(relayCtx)
+	l.Info("outbox relay started")
+
 	addr := conf.Server.ApiPort
 	srv := &http.Server{
 		Addr:         addr,
@@ -74,7 +79,6 @@ func main() {
 		IdleTimeout:  60 * time.Second,
 	}
 
-	// Graceful shutdown
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
@@ -88,6 +92,8 @@ func main() {
 
 	<-quit
 	l.Info("shutting down...")
+
+	relayCancel()
 
 	shutdownCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()

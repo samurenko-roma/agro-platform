@@ -12,9 +12,9 @@ import (
 
 	_ "github.com/lib/pq"
 	cmd "github.com/samurenkoroma/agro-platform/internal/application/commands/catalog/cultivated_item"
-	"github.com/samurenkoroma/agro-platform/internal/application/uow"
+	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
+	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	cultivateditem "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/inmemory"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
 	"github.com/samurenkoroma/agro-platform/pkg/db"
@@ -42,14 +42,15 @@ func main() {
 	cfg := configs.LoadConfig()
 
 	// Подключаемся к БД
-	pool, err := db.NewPool(cfg.Db)
+	pool, err := db.NewPool(nil, cfg.Db)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 	defer pool.Close()
-	bus := inmemory.NewInMemoryEventBus()
-
-	uow := postgres.NewUnitOfWork(pool, bus)
+	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
+		return postgres.NewOutboxRepo(db)
+	}
+	uow := postgres.NewUnitOfWork(pool, outboxFactory)
 	data, err := readFile()
 	if err != nil {
 		log.Fatalf("%v", err)
@@ -74,7 +75,7 @@ func main() {
 }
 
 // // seedCropTypes заливает типы культур из JSON
-func seedCropTypes(uow uow.UnitOfWork, data seedData, dryRun bool) error {
+func seedCropTypes(uow unitOfWork.UnitOfWork, data seedData, dryRun bool) error {
 	for _, ct := range data.Crops {
 		if dryRun {
 			log.Printf("[DRY RUN] Would create: %s (category: %s, perennial: %v)",

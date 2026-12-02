@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS system.outbox;
+DROP SCHEMA IF EXISTS system CASCADE;

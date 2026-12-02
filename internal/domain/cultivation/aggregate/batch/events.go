@@ -15,13 +15,23 @@ const (
 	EventArchived   = "cultivation.batch.archived"
 )
 
+func init() {
+	ev.Register(EventPlanned, func() ev.DomainEvent { return &Planned{} })
+	ev.Register(EventStarted, func() ev.DomainEvent { return &Started{} })
+	ev.Register(EventFruiting, func() ev.DomainEvent { return &Fruiting{} })
+	ev.Register(EventHarvesting, func() ev.DomainEvent { return &Harvesting{} })
+	ev.Register(EventCompleted, func() ev.DomainEvent { return &Completed{} })
+	ev.Register(EventFailed, func() ev.DomainEvent { return &Failed{} })
+	ev.Register(EventArchived, func() ev.DomainEvent { return &Archived{} })
+}
+
 type Planned struct {
 	ev.BaseEvent
 	ProductionUnitID vo.ID
 }
 
-func NewPlanned(id vo.ID, unitID vo.ID) Planned {
-	return Planned{BaseEvent: ev.NewBaseEvent(id, EventPlanned), ProductionUnitID: unitID}
+func NewPlanned(id vo.ID, unitID vo.ID) *Planned {
+	return &Planned{BaseEvent: ev.NewBaseEvent(id, EventPlanned), ProductionUnitID: unitID}
 }
 
 type Started struct {
@@ -29,8 +39,8 @@ type Started struct {
 	ProductionUnitID vo.ID
 }
 
-func NewStarted(id vo.ID, unitID vo.ID) Started {
-	return Started{BaseEvent: ev.NewBaseEvent(id, EventStarted), ProductionUnitID: unitID}
+func NewStarted(id vo.ID, unitID vo.ID) *Started {
+	return &Started{BaseEvent: ev.NewBaseEvent(id, EventStarted), ProductionUnitID: unitID}
 }
 
 type Fruiting struct {
@@ -38,8 +48,8 @@ type Fruiting struct {
 	ProductionUnitID vo.ID
 }
 
-func NewFruiting(id vo.ID, unitID vo.ID) Fruiting {
-	return Fruiting{BaseEvent: ev.NewBaseEvent(id, EventFruiting), ProductionUnitID: unitID}
+func NewFruiting(id vo.ID, unitID vo.ID) *Fruiting {
+	return &Fruiting{BaseEvent: ev.NewBaseEvent(id, EventFruiting), ProductionUnitID: unitID}
 }
 
 type Harvesting struct {
@@ -47,8 +57,8 @@ type Harvesting struct {
 	ProductionUnitID vo.ID
 }
 
-func NewHarvesting(id vo.ID, unitID vo.ID) Harvesting {
-	return Harvesting{BaseEvent: ev.NewBaseEvent(id, EventHarvesting), ProductionUnitID: unitID}
+func NewHarvesting(id vo.ID, unitID vo.ID) *Harvesting {
+	return &Harvesting{BaseEvent: ev.NewBaseEvent(id, EventHarvesting), ProductionUnitID: unitID}
 }
 
 type Completed struct {
@@ -56,8 +66,8 @@ type Completed struct {
 	ProductionUnitID vo.ID
 }
 
-func NewCompleted(id vo.ID, unitID vo.ID) Completed {
-	return Completed{BaseEvent: ev.NewBaseEvent(id, EventCompleted), ProductionUnitID: unitID}
+func NewCompleted(id vo.ID, unitID vo.ID) *Completed {
+	return &Completed{BaseEvent: ev.NewBaseEvent(id, EventCompleted), ProductionUnitID: unitID}
 }
 
 type Failed struct {
@@ -65,12 +75,12 @@ type Failed struct {
 	ProductionUnitID vo.ID
 }
 
-func NewFailed(id vo.ID, unitID vo.ID) Failed {
-	return Failed{BaseEvent: ev.NewBaseEvent(id, EventFailed), ProductionUnitID: unitID}
+func NewFailed(id vo.ID, unitID vo.ID) *Failed {
+	return &Failed{BaseEvent: ev.NewBaseEvent(id, EventFailed), ProductionUnitID: unitID}
 }
 
 type Archived struct{ ev.BaseEvent }
 
-func NewArchived(id vo.ID) Archived {
-	return Archived{ev.NewBaseEvent(id, EventArchived)}
+func NewArchived(id vo.ID) *Archived {
+	return &Archived{ev.NewBaseEvent(id, EventArchived)}
 }

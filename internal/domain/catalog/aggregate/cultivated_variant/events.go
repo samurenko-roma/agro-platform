@@ -16,6 +16,9 @@ const (
 	EventVariantArchived  = "catalog.cultivated_variant.archived"
 )
 
+func init() {
+}
+
 type VariantCreated struct {
 	ev.BaseEvent
 	Variant VariantType

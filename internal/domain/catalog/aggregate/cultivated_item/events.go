@@ -13,6 +13,14 @@ const (
 	EventGrowingProfileCleared = "catalog.cultivated_item.growing_profile.cleared"
 )
 
+func init() {
+	ev.Register(EventItemCreated, func() ev.DomainEvent { return &ItemCreated{} })
+	ev.Register(EventItemRenamed, func() ev.DomainEvent { return &ItemRenamed{} })
+	ev.Register(EventItemArchived, func() ev.DomainEvent { return &ItemArchived{} })
+	ev.Register(EventGrowingProfileUpdated, func() ev.DomainEvent { return &GrowingProfileUpdated{} })
+	ev.Register(EventGrowingProfileCleared, func() ev.DomainEvent { return &GrowingProfileCleared{} })
+}
+
 type GrowingProfileCleared struct {
 	ev.BaseEvent
 }

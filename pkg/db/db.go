@@ -14,19 +14,19 @@ func NewDB(ctx context.Context, dsn string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	if err := db.PingContext(context.Background()); err != nil {
+	if err := db.PingContext(ctx); err != nil {
 		return nil, err
 	}
 	return db, nil
 }
 
-func NewPool(config configs.DbConfig) (*pgxpool.Pool, error) {
+func NewPool(ctx context.Context, config configs.DbConfig) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(config.Dsn)
 	if err != nil {
 		return nil, err
 	}
 
-	cfg.ConnConfig.Tracer = &LoggingTracer{}
+	//cfg.ConnConfig.Tracer = &LoggingTracer{}
 
-	return pgxpool.NewWithConfig(context.Background(), cfg)
+	return pgxpool.NewWithConfig(ctx, cfg)
 }
