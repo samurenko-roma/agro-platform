@@ -30,6 +30,7 @@ package main
 import (
 	"context"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -47,28 +48,27 @@ func main() {
 	if err := conf.Validate(); err != nil {
 		log.Fatalf("config: %v", err)
 	}
-	l := logger.New(conf.Logger.Level, nil)
-
-	ctx := logger.WithContext(context.Background(), l)
-	relayCtx, relayCancel := context.WithCancel(ctx)
-	defer relayCancel()
+	baseLogger := logger.New(conf.Logger.Level, nil)
+	slog.SetDefault(baseLogger)
+	ctx, cancel := context.WithCancel(logger.WithContext(context.Background(), baseLogger))
+	defer cancel()
 
 	pool, err := db.NewPool(ctx, conf.Db)
 	if err != nil {
-		l.Error("failed to connect to database", "error", err)
+		baseLogger.Error("failed to connect to database", "error", err)
 		os.Exit(1)
 	}
 	defer pool.Close()
-	l.Info("database connected")
+	baseLogger.Info("database connected")
 
 	app, err := bootstrap.Build(ctx, pool, conf)
 	if err != nil {
-		l.Error("failed to build app", "error", err)
+		baseLogger.Error("failed to build app", "error", err)
 		os.Exit(1)
 	}
 
-	go app.Relay.Run(relayCtx)
-	l.Info("outbox relay started")
+	go app.Relay.Run(ctx)
+	baseLogger.Info("outbox relay started")
 
 	addr := conf.Server.ApiPort
 	srv := &http.Server{
@@ -83,25 +83,24 @@ func main() {
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
-		l.Info("server started", "addr", addr)
+		baseLogger.Info("server started", "addr", addr)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			l.Error("server error", "error", err)
+			baseLogger.Error("server error", "error", err)
 			os.Exit(1)
 		}
 	}()
 
 	<-quit
-	l.Info("shutting down...")
-
-	relayCancel()
+	baseLogger.Info("shutting down...")
+	cancel()
 
 	shutdownCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {
-		l.Error("graceful shutdown failed", "error", err)
+		baseLogger.Error("graceful shutdown failed", "error", err)
 		os.Exit(1)
 	}
 
-	l.Info("server stopped")
+	baseLogger.Info("server stopped")
 }

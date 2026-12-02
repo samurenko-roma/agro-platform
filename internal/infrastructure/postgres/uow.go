@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"runtime/debug"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -11,16 +12,16 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/aggregate"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
-	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
 
 type unitOfWork struct {
 	pool          *pgxpool.Pool
 	outboxFactory func(db uow.DB) outbox.Writer
+	log           *slog.Logger // ← новое
 }
 
-func NewUnitOfWork(pool *pgxpool.Pool, outboxFactory func(db uow.DB) outbox.Writer) uow.UnitOfWork {
-	return &unitOfWork{pool: pool, outboxFactory: outboxFactory}
+func NewUnitOfWork(pool *pgxpool.Pool, outboxFactory func(db uow.DB) outbox.Writer, log *slog.Logger) uow.UnitOfWork {
+	return &unitOfWork{pool: pool, outboxFactory: outboxFactory, log: log}
 }
 
 func (u *unitOfWork) Ping(ctx context.Context) error {
@@ -32,7 +33,7 @@ func (u *unitOfWork) Execute(
 	build func(db uow.DB) repository.RepositoryProvider,
 	fn func(provider repository.RepositoryProvider, exec uow.Execution) (any, error),
 ) (data any, err error) {
-	log := logger.FromContext(ctx)
+	log := u.log
 
 	tx, err := u.pool.Begin(ctx)
 	if err != nil {

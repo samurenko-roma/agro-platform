@@ -33,9 +33,14 @@ type App struct {
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
-	log := logger.FromContext(ctx)
+	base := logger.FromContext(ctx) // базовый (без component)
 
-	log.Info("bootstrap: initializing application")
+	// Логгеры компонентов
+	apiLog := base.With("component", "api")
+	outboxLog := base.With("component", "outbox")
+	dbLog := base.With("component", "db")
+
+	base.Info("bootstrap: initializing application")
 
 	bus := inmemory.NewInMemoryEventBus()
 	publisher := inmemory.NewPublisher(bus)
@@ -44,7 +49,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	uow := postgres.NewUnitOfWork(pool, outboxFactory)
+	uow := postgres.NewUnitOfWork(pool, outboxFactory, dbLog)
 	outboxReader := postgres.NewOutboxRepo(pool)
 
 	jwtService := jwt.NewService(conf.Auth)
@@ -67,17 +72,17 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		module.RegisterCommands(commandRouter)
 	}
 	eventhandlers.RegisterBatchHandlers(bus, uow)
-	log.Info("bootstrap: modules registered", "count", len(appModules))
+	base.Info("bootstrap: modules registered", "count", len(appModules))
 
 	httpHandler := http2.NewRouter(http2.RouterConfig{
 		CommandRouter: commandRouter,
 		QueryRouter:   queryRouter,
 		Uow:           uow,
 		JWTService:    jwtService,
-		Logger:        log,
+		Logger:        apiLog,
 	})
 
-	relay := outbox.NewRelay(outboxReader, publisher)
+	relay := outbox.NewRelay(outboxReader, publisher, outboxLog)
 
 	return &App{
 		DB:            pool,
