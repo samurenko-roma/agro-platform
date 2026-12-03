@@ -23,7 +23,7 @@ func (s *StockItem) WriteOff(amount float64) error {
 	}
 	s.Quantity -= amount
 	s.UpdatedAt = time.Now()
-	s.AddEvent(NewStockWrittenOff(s.ID, amount))
+	//s.AddEvent(NewWrittenOff(s.ID, amount))
 	return nil
 }
 

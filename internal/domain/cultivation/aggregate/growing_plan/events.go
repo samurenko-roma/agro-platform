@@ -23,14 +23,14 @@ func init() {
 
 type PlanCreated struct{ ev.BaseEvent }
 
-func NewPlanCreated(id vo.ID) PlanCreated {
-	return PlanCreated{ev.NewBaseEvent(id, EventPlanCreated)}
+func NewPlanCreated(id vo.ID) *PlanCreated {
+	return &PlanCreated{ev.NewBaseEvent(id, EventPlanCreated)}
 }
 
 type PlanArchived struct{ ev.BaseEvent }
 
-func NewPlanArchived(id vo.ID) PlanArchived {
-	return PlanArchived{ev.NewBaseEvent(id, EventPlanArchived)}
+func NewPlanArchived(id vo.ID) *PlanArchived {
+	return &PlanArchived{ev.NewBaseEvent(id, EventPlanArchived)}
 }
 
 type StageAdded struct {
@@ -38,11 +38,8 @@ type StageAdded struct {
 	StageID string
 }
 
-func NewStageAdded(planID vo.ID, stageID string) StageAdded {
-	return StageAdded{
-		BaseEvent: ev.NewBaseEvent(planID, EventStageAdded),
-		StageID:   stageID,
-	}
+func NewStageAdded(planID vo.ID, stageID string) *StageAdded {
+	return &StageAdded{BaseEvent: ev.NewBaseEvent(planID, EventStageAdded), StageID: stageID}
 }
 
 type StageUpdated struct {
@@ -50,11 +47,8 @@ type StageUpdated struct {
 	StageID string
 }
 
-func NewStageUpdated(planID vo.ID, stageID string) StageUpdated {
-	return StageUpdated{
-		BaseEvent: ev.NewBaseEvent(planID, EventStageUpdated),
-		StageID:   stageID,
-	}
+func NewStageUpdated(planID vo.ID, stageID string) *StageUpdated {
+	return &StageUpdated{BaseEvent: ev.NewBaseEvent(planID, EventStageUpdated), StageID: stageID}
 }
 
 type StageRemoved struct {
@@ -62,9 +56,6 @@ type StageRemoved struct {
 	StageID string
 }
 
-func NewStageRemoved(planID vo.ID, stageID string) StageRemoved {
-	return StageRemoved{
-		BaseEvent: ev.NewBaseEvent(planID, EventStageRemoved),
-		StageID:   stageID,
-	}
+func NewStageRemoved(planID vo.ID, stageID string) *StageRemoved {
+	return &StageRemoved{BaseEvent: ev.NewBaseEvent(planID, EventStageRemoved), StageID: stageID}
 }

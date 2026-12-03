@@ -87,6 +87,44 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	})
 }
 
+// Harvest — → archived
+// @Summary собрать урожай
+// @Tags cultivation
+// @Router /api/commands/cultivation.batch.harvest [post]
+func (h *Handler) Harvest(ctx context.Context, payload any) (any, error) {
+	cmd, ok := payload.(*HarvestCommand)
+	if !ok {
+		return nil, command.ErrInvalidCommandType
+	}
+	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return h.uow.Execute(ctx, providers.NewCultivationProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		prov, ok := provider.(cultivation.CultivationProvider)
+		if !ok {
+			return nil, repository.ErrInvalidProviderType
+		}
+		b, err := prov.Batches().GetByID(ctx, cmd.ID, orgID)
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			return nil, ErrBatchNotFound
+		}
+		if err := b.Harvest(cmd.WeightKG, cmd.Count, cmd.Quality); err != nil {
+			return nil, err
+		}
+		if err := prov.Batches().Save(ctx, b); err != nil {
+			return nil, err
+		}
+		exec.RegisterAggregate(b)
+		return response.Id(b.ID), nil
+	})
+
+	// ... uow.Execute, GetByID, batch.Harvest, Save, RegisterAggregate
+}
+
 // Start — planned → growing
 // @Summary Начать посев
 // @Tags cultivation

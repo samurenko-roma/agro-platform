@@ -1,6 +1,8 @@
 package batch
 
 import (
+	"time"
+
 	ev "github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
@@ -13,6 +15,7 @@ const (
 	EventCompleted  = "cultivation.batch.completed"
 	EventFailed     = "cultivation.batch.failed"
 	EventArchived   = "cultivation.batch.archived"
+	EventHarvested  = "cultivation.batch.harvested"
 )
 
 func init() {
@@ -23,6 +26,7 @@ func init() {
 	ev.Register(EventCompleted, func() ev.DomainEvent { return &Completed{} })
 	ev.Register(EventFailed, func() ev.DomainEvent { return &Failed{} })
 	ev.Register(EventArchived, func() ev.DomainEvent { return &Archived{} })
+	ev.Register(EventHarvested, func() ev.DomainEvent { return &Harvested{} })
 }
 
 type Planned struct {
@@ -83,4 +87,24 @@ type Archived struct{ ev.BaseEvent }
 
 func NewArchived(id vo.ID) *Archived {
 	return &Archived{ev.NewBaseEvent(id, EventArchived)}
+}
+
+type Harvested struct {
+	ev.BaseEvent
+	ProductionUnitID vo.ID
+	WeightKG         float64
+	Count            *int
+	Quality          *string
+	HarvestedAt      time.Time
+}
+
+func NewHarvested(id, unitID vo.ID, weightKG float64, count *int, quality *string, at time.Time) *Harvested {
+	return &Harvested{
+		BaseEvent:        ev.NewBaseEvent(id, EventHarvested),
+		ProductionUnitID: unitID,
+		WeightKG:         weightKG,
+		Count:            count,
+		Quality:          quality,
+		HarvestedAt:      at,
+	}
 }

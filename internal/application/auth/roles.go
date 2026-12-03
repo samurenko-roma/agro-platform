@@ -51,6 +51,7 @@ var CommandRoles = map[string][]organization.OrganizationRole{
 	"cultivation.batch.complete":         {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom, organization.OrgRoleWorker},
 	"cultivation.batch.fail":             {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom},
 	"cultivation.batch.archive":          {organization.OrgRoleOwner, organization.OrgRoleAdmin},
+	"cultivation.batch.harvest":          {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom, organization.OrgRoleWorker},
 
 	// ==== inventory ====
 	"inventory.stock.create":    {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom},

@@ -175,3 +175,26 @@ func (p *Batch) Archive() error {
 	p.AddEvent(NewArchived(p.ID))
 	return nil
 }
+
+func (p *Batch) Harvest(weightKG float64, count *int, quality *string) error {
+	if p.ArchivedAt != nil {
+		return ErrArchived
+	}
+	if p.Status != BatchGrowing && p.Status != BatchFruiting && p.Status != BatchHarvesting {
+		return ErrInvalidTransition
+	}
+	now := time.Now()
+	if p.HarvestedWeightKG == nil {
+		p.HarvestedWeightKG = new(float64)
+	}
+	*p.HarvestedWeightKG += weightKG
+	if count != nil {
+		if p.HarvestedCount == nil {
+			p.HarvestedCount = new(int)
+		}
+		*p.HarvestedCount += *count
+	}
+	p.UpdatedAt = now
+	p.AddEvent(NewHarvested(p.ID, p.ProductionUnitID, weightKG, count, quality, now))
+	return nil
+}

@@ -31,6 +31,13 @@ type CreateCommand struct {
 	Quantity            *QuantityDTO `json:"quantity,omitempty"`
 }
 
+type HarvestCommand struct {
+	ID       vo.ID   `json:"id"`
+	WeightKG float64 `json:"weight_kg"`
+	Count    *int    `json:"count,omitempty"`
+	Quality  *string `json:"quality,omitempty"`
+}
+
 type IDCommand struct {
 	ID vo.ID `json:"id" validate:"required"`
 }

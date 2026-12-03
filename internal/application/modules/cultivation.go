@@ -33,6 +33,7 @@ func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB, svc *weathersvc.Servic
 			cmd[bCmd.IDCommand]("cultivation.batch.complete", plH.Complete),
 			cmd[bCmd.IDCommand]("cultivation.batch.fail", plH.Fail),
 			cmd[bCmd.IDCommand]("cultivation.batch.archive", plH.Archive),
+			cmd[bCmd.HarvestCommand]("cultivation.batch.harvest", plH.Harvest),
 		},
 		Queries: []*QueryCNF{
 			q[gpQuery.OneQuery]("cultivation.gp.one", gpProj.GetOne),
