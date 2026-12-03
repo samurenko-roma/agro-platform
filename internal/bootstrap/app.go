@@ -24,11 +24,13 @@ import (
 
 type App struct {
 	DB            unitOfWork.DB
+	Uow           unitOfWork.UnitOfWork
 	CommandRouter commands.Router
 	QueryRouter   queries.Router
 	HTTPHandler   http.Handler
 	Relay         *outbox.Relay
-	Publisher     *rabbitmq.Publisher // ← для Close
+	Publisher     *rabbitmq.Publisher
+	Consumer      *rabbitmq.Consumer
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
@@ -42,13 +44,17 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 
 	log.Info("bootstrap: initializing application")
 
-	// RabbitMQ publisher (единственный outbox.Publisher)
 	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, rmqLog)
 	if err != nil {
 		return nil, fmt.Errorf("rabbitmq publisher: %w", err)
 	}
 
-	// outbox factory (writer поверх tx)
+	rmqConsumer, err := rabbitmq.NewConsumer(conf.RabbitMQ.URL, "spatial.production_unit", rmqLog)
+	if err != nil {
+		_ = rmqPublisher.Close()
+		return nil, fmt.Errorf("rabbitmq consumer: %w", err)
+	}
+
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
@@ -74,7 +80,6 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		module.RegisterQueries(queryRouter)
 		module.RegisterCommands(commandRouter)
 	}
-	// eventhandlers.RegisterBatchHandlers(bus, uow)  ← УБРАТЬ: inmemory bus больше не нужен
 	log.Info("bootstrap: modules registered", "count", len(appModules))
 
 	httpHandler := http2.NewRouter(http2.RouterConfig{
@@ -89,10 +94,12 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 
 	return &App{
 		DB:            pool,
+		Uow:           uow,
 		CommandRouter: commandRouter,
 		QueryRouter:   queryRouter,
 		HTTPHandler:   httpHandler,
 		Relay:         relay,
-		Publisher:     rmqPublisher, // ← для Close
+		Publisher:     rmqPublisher,
+		Consumer:      rmqConsumer,
 	}, nil
 }

@@ -1,17 +1,5 @@
 // Package swaggerdocs содержит "теневые" (никогда не вызываемые) функции
 // с swag-аннотациями — источник для генерации docs/swagger/openapi.json.
-//
-// У каждой CQRS-команды/запроса — свой задокументированный путь вида
-// /api/commands/{name} или /api/queries/{name}. Эти пути РЕАЛЬНЫ (см.
-// CommandByNameEndpoint/QueryByNameEndpoint в internal/interfaces/http) —
-// тело запроса в них это сразу "data", без конверта. Классический вызов
-// через POST /api/commands с конвертом {"command"/"query", "data"}
-// продолжает работать параллельно — это просто два способа обратиться к
-// одному и тому же диспатчеру.
-//
-// ВАЖНО: @BasePath намеренно пустой (не "/api"), потому что /auth/* живут
-// на корне (см. router.go), а не под /api — префикс "/api" прописан явно
-// в @Router каждой команды/запроса.
 //package swaggerdocs
 
 // @title Agro Platform API
@@ -37,6 +25,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/samurenkoroma/agro-platform/internal/application/eventhandlers"
 	"github.com/samurenkoroma/agro-platform/internal/bootstrap"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
 	"github.com/samurenkoroma/agro-platform/pkg/db"
@@ -50,6 +39,7 @@ func main() {
 	}
 	baseLogger := logger.New(conf.Logger.Level, nil)
 	slog.SetDefault(baseLogger)
+
 	ctx, cancel := context.WithCancel(logger.WithContext(context.Background(), baseLogger))
 	defer cancel()
 
@@ -66,9 +56,20 @@ func main() {
 		baseLogger.Error("failed to build app", "error", err)
 		os.Exit(1)
 	}
+	defer func() {
+		_ = app.Publisher.Close()
+	}()
+	defer func() {
+		_ = app.Consumer.Close()
+	}()
 
 	go app.Relay.Run(ctx)
-	baseLogger.Info("outbox relay started")
+	go func() {
+		if err := app.Consumer.Run(ctx, eventhandlers.Handlers(app.Uow)); err != nil {
+			baseLogger.Error("rabbitmq consumer stopped", "error", err)
+		}
+	}()
+	baseLogger.Info("outbox relay + rabbitmq consumer started")
 
 	addr := conf.Server.ApiPort
 	srv := &http.Server{
@@ -94,8 +95,8 @@ func main() {
 	baseLogger.Info("shutting down...")
 	cancel()
 
-	shutdownCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer shutdownCancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		baseLogger.Error("graceful shutdown failed", "error", err)

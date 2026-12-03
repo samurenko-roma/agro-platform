@@ -28,6 +28,10 @@ type RedisConfig struct {
 	DB       int
 }
 
+type RabbitMQConfig struct {
+	URL string
+}
+
 type AuthConfig struct {
 	Secret     string
 	AccessTTL  time.Duration
@@ -40,9 +44,6 @@ type ServerConfig struct {
 	ApiHost    string
 	StorageDir string
 }
-type RabbitMQConfig struct {
-	URL string
-}
 
 type LoggerConfig struct {
 	Level string // debug | info | warn | error
@@ -53,18 +54,6 @@ type DbConfig struct {
 	Logger int
 }
 
-// LoadEnv загружает .env-файлы с учётом окружения.
-// Порядок (последний перезаписывает предыдущий):
-//  1. .env                  — базовые настройки (в git)
-//  2. .env.<env>            — настройки окружения (development/test/production)
-//  3. .env.local            — локальные переопределения (в .gitignore)
-//  4. .env.<env>.local      — локальные переопределения для окружения
-//
-// Окружение берётся из APP_ENV (по умолчанию "development").
-// Для test — .env.local и .env.<env>.local НЕ загружаются (предсказуемость).
-//
-// godotenv.Load НЕ перезаписывает уже установленные переменные,
-// поэтому файлы, загруженные позже, имеют более высокий приоритет.
 func LoadEnv() (string, error) {
 	env := os.Getenv("APP_ENV")
 	if env == "" {
@@ -88,9 +77,9 @@ func LoadEnv() (string, error) {
 		}
 		var loadErr error
 		if strings.HasSuffix(file, ".local") {
-			loadErr = godotenv.Overload(file) // локальные перезаписывают
+			loadErr = godotenv.Overload(file)
 		} else {
-			loadErr = godotenv.Load(file) // базовые не трогают системные
+			loadErr = godotenv.Load(file)
 		}
 		if loadErr != nil {
 			return env, fmt.Errorf("load %s: %w", file, loadErr)
@@ -100,7 +89,6 @@ func LoadEnv() (string, error) {
 	return env, nil
 }
 
-// LoadConfig загружает .env (по окружениям) и читает конфиг.
 func LoadConfig() *Config {
 	if _, err := LoadEnv(); err != nil {
 		log.Printf("config: env load warning: %v", err)
@@ -114,7 +102,7 @@ func LoadConfig() *Config {
 		Auth: AuthConfig{
 			Secret:     getString("SECRET_JWT", ""),
 			AccessTTL:  time.Duration(getInt("JWT_ACCESS_TTL", 1)) * time.Hour,
-			RefreshTTL: time.Duration(getInt("JWT_REFRESH_TTL", 168)) * time.Hour, // 7 дней
+			RefreshTTL: time.Duration(getInt("JWT_REFRESH_TTL", 168)) * time.Hour,
 			Issuer:     getString("ISSUER_JWT", "agro-platform"),
 		},
 		Server: ServerConfig{
@@ -172,6 +160,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Auth.RefreshTTL <= 0 {
 		return errors.New("JWT_REFRESH_TTL must be positive")
+	}
+	if c.RabbitMQ.URL == "" {
+		return errors.New("RABBITMQ_URL is required")
 	}
 	return nil
 }

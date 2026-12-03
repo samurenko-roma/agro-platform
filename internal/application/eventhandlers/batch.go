@@ -12,25 +12,28 @@ import (
 	productionunit "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	spatialrepo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	spatialProviders "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
-	"github.com/samurenkoroma/agro-platform/internal/shared/bus"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
-func RegisterBatchHandlers(eventBus bus.EventBus, uow uow.UnitOfWork) {
-	eventBus.Register(batch.EventPlanned, onPlanned(uow))
-	eventBus.Register(batch.EventStarted, onActive(uow))
-	eventBus.Register(batch.EventFruiting, onActive(uow))
-	eventBus.Register(batch.EventHarvesting, onActive(uow))
-	eventBus.Register(batch.EventCompleted, onRelease(uow))
-	eventBus.Register(batch.EventFailed, onRelease(uow))
+// BatchHandlers — handler'ы для событий batch.
+// Возвращает map «event_type → []Handler» (event.Handlers).
+func BatchHandlers(u uow.UnitOfWork) event.Handlers {
+	return event.Handlers{
+		batch.EventPlanned:    {onPlanned(u)},
+		batch.EventStarted:    {onActive(u)},
+		batch.EventFruiting:   {onActive(u)},
+		batch.EventHarvesting: {onActive(u)},
+		batch.EventCompleted:  {onRelease(u)},
+		batch.EventFailed:     {onRelease(u)},
+	}
 }
 
 // --- handlers ---
 
-func onPlanned(u uow.UnitOfWork) bus.EventHandler {
+func onPlanned(u uow.UnitOfWork) event.Handler {
 	return func(ctx context.Context, e event.DomainEvent) error {
-		evt, ok := e.(batch.Planned)
+		evt, ok := e.(*batch.Planned)
 		if !ok {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
@@ -38,15 +41,15 @@ func onPlanned(u uow.UnitOfWork) bus.EventHandler {
 	}
 }
 
-func onActive(u uow.UnitOfWork) bus.EventHandler {
+func onActive(u uow.UnitOfWork) event.Handler {
 	return func(ctx context.Context, e event.DomainEvent) error {
 		var unitID vo.ID
 		switch evt := e.(type) {
-		case batch.Started:
+		case *batch.Started:
 			unitID = evt.ProductionUnitID
-		case batch.Fruiting:
+		case *batch.Fruiting:
 			unitID = evt.ProductionUnitID
-		case batch.Harvesting:
+		case *batch.Harvesting:
 			unitID = evt.ProductionUnitID
 		default:
 			return fmt.Errorf("unexpected event type: %T", e)
@@ -55,13 +58,13 @@ func onActive(u uow.UnitOfWork) bus.EventHandler {
 	}
 }
 
-func onRelease(u uow.UnitOfWork) bus.EventHandler {
+func onRelease(u uow.UnitOfWork) event.Handler {
 	return func(ctx context.Context, e event.DomainEvent) error {
 		var unitID vo.ID
 		switch evt := e.(type) {
-		case batch.Completed:
+		case *batch.Completed:
 			unitID = evt.ProductionUnitID
-		case batch.Failed:
+		case *batch.Failed:
 			unitID = evt.ProductionUnitID
 		default:
 			return fmt.Errorf("unexpected event type: %T", e)
@@ -78,11 +81,6 @@ const (
 	unitStatusEmpty       = "empty"
 )
 
-// setUnitStatus загружает ProductionUnit и переводит в нужный статус.
-// Occupy/Release/SetPreparation идемпотентны (no-op, если уже в статусе).
-// Если unit уже архивирован — ошибка (ErrAlreadyArchived) пробрасывается,
-// но мы её игнорируем: статус batch всё равно уже сохранён, а архивный
-// unit менять нельзя.
 func setUnitStatus(ctx context.Context, u uow.UnitOfWork, unitID vo.ID, status string) error {
 	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
 	if err != nil {
