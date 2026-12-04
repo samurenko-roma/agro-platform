@@ -7,6 +7,14 @@ import (
 // CommandRoles — матрица «команда → допустимые роли в организации».
 // Имена команд — как в modules/*.go (RegisterCommands).
 // Если команды нет в map — действует defaultRoles (owner, admin).
+var (
+	owner   = organization.OrgRoleOwner
+	admin   = organization.OrgRoleAdmin
+	agronom = organization.OrgRoleAgronom
+	worker  = organization.OrgRoleWorker
+	viewer  = organization.OrgRoleViewer
+)
+
 var CommandRoles = map[string][]organization.OrganizationRole{
 	// ==== account ====
 	"account.organization.create": {organization.OrgRoleOwner},
@@ -59,6 +67,14 @@ var CommandRoles = map[string][]organization.OrganizationRole{
 	"inventory.stock.write_off": {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom, organization.OrgRoleWorker},
 	"inventory.stock.adjust":    {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom},
 	"inventory.stock.archive":   {organization.OrgRoleOwner, organization.OrgRoleAdmin},
+
+	// operations
+	"operations.task.create":   {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom},
+	"operations.task.assign":   {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom},
+	"operations.task.start":    {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom, organization.OrgRoleWorker},
+	"operations.task.complete": {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom, organization.OrgRoleWorker},
+	"operations.task.cancel":   {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom},
+	"operations.task.list":     {organization.OrgRoleOwner, organization.OrgRoleAdmin, organization.OrgRoleAgronom, organization.OrgRoleWorker, organization.OrgRoleViewer},
 }
 
 // defaultRoles — безопасный дефолт для команд, которых нет в матрице.

@@ -16,15 +16,15 @@ type Task struct {
 	Description      *string
 	OperationType    *oe.OperationType
 	FarmID           vo.ID
-	BatchID          *vo.ID // ← новое (было GrowingCycleID)
+	BatchID          *vo.ID
 	ProductionUnitID *vo.ID
-	PlantID          *vo.ID
 	Assignment       *Assignment
 	Status           Status
 	Priority         Priority
 	DueDate          *time.Time
-	Payload          map[string]any // ← новое (план: сколько удобрения, воды)
-	Actual           map[string]any // ← новое (факт: что реально сделали)
+	StartedAt        *time.Time // ← добавил (ты уже)
+	Payload          map[string]any
+	Actual           map[string]any
 	CompletedAt      *time.Time
 	Metadata         vo.Metadata
 	CreatedAt        time.Time

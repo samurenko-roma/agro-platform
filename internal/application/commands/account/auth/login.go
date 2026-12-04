@@ -76,7 +76,7 @@ func (h *Handler) Login(ctx context.Context, payload any) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			orgRole = membership.GetRoleName()
+			orgRole = string(membership.Role)
 		}
 
 		// Генерируем токены с текущей организацией

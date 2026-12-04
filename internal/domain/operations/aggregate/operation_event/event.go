@@ -12,9 +12,9 @@ type OperationEvent struct {
 	ID               vo.ID
 	Type             OperationType
 	FarmID           vo.ID
+	TaskID           *vo.ID
 	ProductionUnitID *vo.ID
-	GrowingCycleID   *vo.ID
-	PlantID          *vo.ID
+	BatchID          *vo.ID // ← было GrowingCycleID (нейтрально: batch — растение/животное/гриб)
 	HarvestBatchID   *vo.ID
 	YieldBatchID     *vo.ID
 	PerformedBy      *vo.ID
@@ -23,17 +23,15 @@ type OperationEvent struct {
 	Metadata         vo.Metadata
 }
 
-func New(farmID vo.ID, opType OperationType) *OperationEvent {
+func New(farmID vo.ID, opType OperationType, taskID *vo.ID) *OperationEvent {
 	root := &OperationEvent{
 		ID:        vo.NewID(),
 		FarmID:    farmID,
 		Type:      opType,
+		TaskID:    taskID,
 		Timestamp: time.Now(),
 		Payload:   make(Payload),
 		Metadata:  vo.NewMetadata(),
 	}
-
-	//root.AddEvent(NewOperationRecorded(root.ID))
-
 	return root
 }

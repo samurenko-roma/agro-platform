@@ -30,3 +30,11 @@ func OrgIDFromCtx(ctx context.Context) (vo.ID, error) {
 	}
 	return vo.ID(v), nil
 }
+
+func UserIDFromCtx(ctx context.Context) (vo.ID, error) {
+	v, ok := FromContext(ctx, UserID)
+	if !ok || v == "" {
+		return "", ErrMissingUserID
+	}
+	return vo.ID(v), nil
+}

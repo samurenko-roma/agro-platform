@@ -17,4 +17,10 @@ const (
 	LightChanged      OperationType = "LIGHT_CHANGED"
 	SensorAlert       OperationType = "SENSOR_ALERT"
 	LayoutChanged     OperationType = "LAYOUT_CHANGED"
+
+	FED        OperationType = "FED"
+	MILKED     OperationType = "MILKED"
+	VACCINATED OperationType = "VACCINATED"
+	INOCULATED OperationType = "INOCULATED"
+	FLUSHED    OperationType = "FLUSHED"
 )
