@@ -454,6 +454,15 @@
                 "responses": {}
             }
         },
+        "/api/commands/cultivation.batch.harvest": {
+            "post": {
+                "tags": [
+                    "cultivation"
+                ],
+                "summary": "собрать урожай",
+                "responses": {}
+            }
+        },
         "/api/commands/cultivation.batch.set_fruiting": {
             "post": {
                 "tags": [
@@ -826,7 +835,144 @@
                 "responses": {}
             }
         },
-        "/api/commands/spatial.archive_production_unit": {
+        "/api/commands/operations.task.assign": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "operations"
+                ],
+                "summary": "Назначить исполнителя",
+                "parameters": [
+                    {
+                        "description": "Назначение",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/task.CancelCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/commands/operations.task.complete": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "operations"
+                ],
+                "summary": "Завершить задачу",
+                "parameters": [
+                    {
+                        "description": "Завершение",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/task.CompleteCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/commands/operations.task.create": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "operations"
+                ],
+                "summary": "Создать задачу",
+                "parameters": [
+                    {
+                        "description": "Задача",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/task.CreateCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.IdResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/commands/operations.task.start": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "operations"
+                ],
+                "summary": "Назначить исполнителя",
+                "parameters": [
+                    {
+                        "description": "Назначение",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/task.StartCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/commands/spatial.pu.archive": {
             "post": {
                 "security": [
                     {
@@ -888,63 +1034,7 @@
                 }
             }
         },
-        "/api/commands/spatial.configure_production_unit": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "spatial"
-                ],
-                "summary": "Сгенерировать схему узла",
-                "parameters": [
-                    {
-                        "description": "ID родителя и схема раскладки",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/productionunit.ConfigureCommand"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/response.IdResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "VALIDATION_ERROR",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/commands/spatial.create_production_unit": {
+        "/api/commands/spatial.pu.create": {
             "post": {
                 "security": [
                     {
@@ -1000,7 +1090,7 @@
                 }
             }
         },
-        "/api/commands/spatial.update_production_unit": {
+        "/api/commands/spatial.pu.update": {
             "post": {
                 "security": [
                     {
@@ -1451,6 +1541,53 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/growingplan.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/queries/operations.task.list": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "operations"
+                ],
+                "summary": "Список задач",
+                "parameters": [
+                    {
+                        "description": "Фильтр",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/task.ListQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/task.ListItem"
+                                            }
                                         }
                                     }
                                 }
@@ -2940,17 +3077,6 @@
                 }
             }
         },
-        "productionunit.ConfigureCommand": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "schema": {
-                    "$ref": "#/definitions/productionunit.LayoutSchema"
-                }
-            }
-        },
         "productionunit.CreateCommand": {
             "type": "object",
             "required": [
@@ -3075,43 +3201,6 @@
                 },
                 "width": {
                     "type": "number"
-                }
-            }
-        },
-        "productionunit.Element": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "length": {
-                    "type": "number"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "type": {
-                    "$ref": "#/definitions/productionunit.ProductionUnitType"
-                },
-                "width": {
-                    "type": "number"
-                },
-                "x": {
-                    "type": "number"
-                },
-                "y": {
-                    "type": "number"
-                }
-            }
-        },
-        "productionunit.LayoutSchema": {
-            "type": "object",
-            "properties": {
-                "elements": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/productionunit.Element"
-                    }
                 }
             }
         },
@@ -3362,6 +3451,168 @@
                 "data": {},
                 "success": {
                     "type": "boolean"
+                }
+            }
+        },
+        "task.AssignCommand": {
+            "type": "object",
+            "required": [
+                "id",
+                "user_id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "task.CancelCommand": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "task.CompleteCommand": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "actual": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "task.CreateCommand": {
+            "type": "object",
+            "required": [
+                "operation_type",
+                "title"
+            ],
+            "properties": {
+                "assignee_id": {
+                    "type": "string"
+                },
+                "batch_id": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "operation_type": {
+                    "type": "string"
+                },
+                "payload": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "priority": {
+                    "type": "string"
+                },
+                "production_unit_id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "task.ListItem": {
+            "type": "object",
+            "properties": {
+                "assigneeId": {
+                    "type": "string"
+                },
+                "batchId": {
+                    "type": "string"
+                },
+                "completedAt": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "operationType": {
+                    "type": "string"
+                },
+                "priority": {
+                    "type": "string"
+                },
+                "productionUnitId": {
+                    "type": "string"
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "task.ListQuery": {
+            "type": "object",
+            "properties": {
+                "assignedTo": {
+                    "type": "string"
+                },
+                "batchId": {
+                    "type": "string"
+                },
+                "dueBefore": {
+                    "type": "string"
+                },
+                "includeArchived": {
+                    "type": "boolean"
+                },
+                "productionUnitId": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "task.StartCommand": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
                 }
             }
         },

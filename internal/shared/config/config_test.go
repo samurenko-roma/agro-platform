@@ -32,6 +32,9 @@ func TestValidate_OK(t *testing.T) {
 			AccessTTL:  time.Minute,
 			RefreshTTL: time.Hour,
 		},
+		RabbitMQ: config.RabbitMQConfig{
+			URL: "postgres://x",
+		},
 	}
 	if err := cfg.Validate(); err != nil {
 		t.Fatalf("unexpected: %v", err)

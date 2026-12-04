@@ -730,13 +730,6 @@ definitions:
     - name
     - type
     type: object
-  productionunit.ConfigureCommand:
-    properties:
-      id:
-        type: string
-      schema:
-        $ref: '#/definitions/productionunit.LayoutSchema'
-    type: object
   productionunit.CreateCommand:
     properties:
       area:
@@ -824,30 +817,6 @@ definitions:
         type: number
       width:
         type: number
-    type: object
-  productionunit.Element:
-    properties:
-      id:
-        type: string
-      length:
-        type: number
-      name:
-        type: string
-      type:
-        $ref: '#/definitions/productionunit.ProductionUnitType'
-      width:
-        type: number
-      x:
-        type: number
-      "y":
-        type: number
-    type: object
-  productionunit.LayoutSchema:
-    properties:
-      elements:
-        items:
-          $ref: '#/definitions/productionunit.Element'
-        type: array
     type: object
   productionunit.OneQuery:
     properties:
@@ -1042,6 +1011,113 @@ definitions:
       data: {}
       success:
         type: boolean
+    type: object
+  task.AssignCommand:
+    properties:
+      id:
+        type: string
+      user_id:
+        type: string
+    required:
+    - id
+    - user_id
+    type: object
+  task.CancelCommand:
+    properties:
+      id:
+        type: string
+      reason:
+        type: string
+    required:
+    - id
+    type: object
+  task.CompleteCommand:
+    properties:
+      actual:
+        additionalProperties: {}
+        type: object
+      id:
+        type: string
+    required:
+    - id
+    type: object
+  task.CreateCommand:
+    properties:
+      assignee_id:
+        type: string
+      batch_id:
+        type: string
+      description:
+        type: string
+      due_date:
+        type: string
+      operation_type:
+        type: string
+      payload:
+        additionalProperties: {}
+        type: object
+      priority:
+        type: string
+      production_unit_id:
+        type: string
+      title:
+        type: string
+    required:
+    - operation_type
+    - title
+    type: object
+  task.ListItem:
+    properties:
+      assigneeId:
+        type: string
+      batchId:
+        type: string
+      completedAt:
+        type: string
+      createdAt:
+        type: string
+      description:
+        type: string
+      dueDate:
+        type: string
+      id:
+        type: string
+      operationType:
+        type: string
+      priority:
+        type: string
+      productionUnitId:
+        type: string
+      startedAt:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  task.ListQuery:
+    properties:
+      assignedTo:
+        type: string
+      batchId:
+        type: string
+      dueBefore:
+        type: string
+      includeArchived:
+        type: boolean
+      productionUnitId:
+        type: string
+      status:
+        type: string
+    type: object
+  task.StartCommand:
+    properties:
+      id:
+        type: string
+    required:
+    - id
     type: object
   valueobject.Geometry:
     properties:
@@ -1386,6 +1462,12 @@ paths:
       summary: Отметить неудачу
       tags:
       - cultivation
+  /api/commands/cultivation.batch.harvest:
+    post:
+      responses: {}
+      summary: собрать урожай
+      tags:
+      - cultivation
   /api/commands/cultivation.batch.set_fruiting:
     post:
       responses: {}
@@ -1602,7 +1684,86 @@ paths:
       summary: Расход со склада
       tags:
       - inventory
-  /api/commands/spatial.archive_production_unit:
+  /api/commands/operations.task.assign:
+    post:
+      parameters:
+      - description: Назначение
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.CancelCommand'
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      summary: Назначить исполнителя
+      tags:
+      - operations
+  /api/commands/operations.task.complete:
+    post:
+      parameters:
+      - description: Завершение
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.CompleteCommand'
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      summary: Завершить задачу
+      tags:
+      - operations
+  /api/commands/operations.task.create:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Задача
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.CreateCommand'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.IdResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Создать задачу
+      tags:
+      - operations
+  /api/commands/operations.task.start:
+    post:
+      parameters:
+      - description: Назначение
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.StartCommand'
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      summary: Назначить исполнителя
+      tags:
+      - operations
+  /api/commands/spatial.pu.archive:
     post:
       consumes:
       - application/json
@@ -1638,39 +1799,7 @@ paths:
       summary: Архивировать узел
       tags:
       - spatial
-  /api/commands/spatial.configure_production_unit:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: ID родителя и схема раскладки
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/productionunit.ConfigureCommand'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/response.IdResponse'
-              type: object
-        "400":
-          description: VALIDATION_ERROR
-          schema:
-            $ref: '#/definitions/response.ErrResponse'
-      security:
-      - BearerAuth: []
-      summary: Сгенерировать схему узла
-      tags:
-      - spatial
-  /api/commands/spatial.create_production_unit:
+  /api/commands/spatial.pu.create:
     post:
       consumes:
       - application/json
@@ -1702,7 +1831,7 @@ paths:
       summary: Создать узел
       tags:
       - spatial
-  /api/commands/spatial.update_production_unit:
+  /api/commands/spatial.pu.update:
     post:
       consumes:
       - application/json
@@ -1966,6 +2095,32 @@ paths:
       summary: Получить план выращивания
       tags:
       - cultivation
+  /api/queries/operations.task.list:
+    post:
+      parameters:
+      - description: Фильтр
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.ListQuery'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/task.ListItem'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Список задач
+      tags:
+      - operations
   /api/queries/spatial.pu.list:
     post:
       consumes:

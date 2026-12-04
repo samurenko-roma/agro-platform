@@ -32,7 +32,7 @@ func NewHandler(uow uow.UnitOfWork) *Handler {
 // @Produce json
 // @Security BearerAuth
 // @Param request body CreateCommand true "Задача"
-// @Success 200 {object} response.SuccessResponse{data=CreateResult}
+// @Success 200 {object} response.SuccessResponse{data=response.IdResponse}
 // @Router /api/commands/operations.task.create [post]
 func (h *Handler) Create(ctx context.Context, cmd any) (any, error) {
 	c, ok := cmd.(*CreateCommand)
@@ -116,8 +116,12 @@ func (h *Handler) Complete(ctx context.Context, cmd any) (any, error) {
 		if err != nil {
 			return nil, err
 		}
+
 		if task == nil {
 			return nil, fmt.Errorf("task %s not found", c.ID)
+		}
+		if err := EnsureOwnership(ctx, task); err != nil { // ← новое
+			return nil, err
 		}
 
 		if err := task.Complete(c.Actual); err != nil {
@@ -179,7 +183,9 @@ func (h *Handler) Start(ctx context.Context, cmd any) (any, error) {
 		if task == nil {
 			return nil, fmt.Errorf("task %s not found", c.ID)
 		}
-
+		if err := EnsureOwnership(ctx, task); err != nil { // ← новое
+			return nil, err
+		}
 		if err := task.Start(); err != nil {
 			return nil, err
 		}
@@ -265,7 +271,9 @@ func (h *Handler) Cancel(ctx context.Context, cmd any) (any, error) {
 		if task == nil {
 			return nil, fmt.Errorf("task %s not found", c.ID)
 		}
-
+		if err := EnsureOwnership(ctx, task); err != nil { // ← новое
+			return nil, err
+		}
 		if err := task.Cancel(c.Reason); err != nil {
 			return nil, err
 		}

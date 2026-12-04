@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/aggregate"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -75,6 +76,7 @@ func NewUser(email, username, password, firstName, lastName, phone string) (*Use
 
 // SetCurrentOrganization устанавливает текущую организацию
 func (u *User) SetCurrentOrganization(orgID string) {
+	u.AddEvent(NewChangeOrganization(vo.ID(u.ID), vo.ID(orgID)))
 	u.CurrentOrganizationID = &orgID
 	u.UpdatedAt = time.Now()
 }

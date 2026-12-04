@@ -13,6 +13,7 @@ func Handlers(u uow.UnitOfWork) event.Handlers {
 
 	// batch → ProductionUnit
 	merge(all, BatchHandlers(u))
+	merge(all, IamHandlers(u))
 
 	// operations → Task / OperationEvent / Timeline (когда появятся)
 	// merge(all, OperationsHandlers(u))

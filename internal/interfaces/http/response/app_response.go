@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+
+	"github.com/samurenkoroma/agro-platform/internal/application"
 )
 
 // AppResponse стандартный ответ для CQRS команд
@@ -28,8 +30,6 @@ type ErrorInfo struct {
 	Message string `json:"message"`
 	Details string `json:"details,omitempty"`
 }
-
-var ErrForbidden = errors.New("forbidden")
 
 // Predefined error codes
 const (
@@ -70,7 +70,7 @@ func Error(code, message string, details ...string) *AppResponse {
 func FromError(err error) *AppResponse {
 	// Попытка определить тип ошибки по строке
 	errMsg := err.Error()
-	if errors.Is(err, ErrForbidden) {
+	if errors.Is(err, application.ErrForbidden) {
 		return Error(CodeForbidden, "forbidden")
 	}
 	switch {

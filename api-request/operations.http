@@ -1,31 +1,22 @@
-### === OPERATIONS MODULE ===
-### POST /api/commands  { "command": "...", "data": {} }
-### POST /api/queries   { "query": "...",   "data": {} }
-
-@base = http://localhost:8080
-
-### --- TASKS ---
 
 ### Создать задачу
-POST {{base}}/api/commands/
+POST {{host}}/api/commands/operations.task.create
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "command": "operations.create_task",
-  "data": {
-    "title": "Проверить полив секции A",
-    "description": "Убедиться что капельницы работают корректно",
-    "operationType": "IRRIGATED",
-    "priority": "HIGH",
-    "dueDate": "2026-06-20T10:00:00Z"
-  }
+  "title": "Проверить полив секции A",
+  "operation_type": "PLOWED",
+  "description": "Убедиться что капельницы работают корректно",
+  "operationType": "IRRIGATED",
+  "priority": "HIGH",
+  "dueDate": "2026-06-20T10:00:00Z"
 }
 
 ###
 
 ### Создать задачу с привязкой к циклу
-POST {{base}}/api/commands/
+POST {{host}}/api/commands/
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
