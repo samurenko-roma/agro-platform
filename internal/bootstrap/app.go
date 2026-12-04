@@ -8,11 +8,13 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/lib/pq"
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
+	"github.com/samurenkoroma/agro-platform/internal/application/eventhandlers"
 	"github.com/samurenkoroma/agro-platform/internal/application/modules"
 	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
+	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/rabbitmq"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
@@ -22,6 +24,12 @@ import (
 	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
 
+// ConsumerBinding — очередь + bind + handler'ы.
+type ConsumerBinding struct {
+	Consumer *rabbitmq.Consumer
+	Handlers event.Handlers
+}
+
 type App struct {
 	DB            unitOfWork.DB
 	Uow           unitOfWork.UnitOfWork
@@ -30,7 +38,7 @@ type App struct {
 	HTTPHandler   http.Handler
 	Relay         *outbox.Relay
 	Publisher     *rabbitmq.Publisher
-	Consumer      *rabbitmq.Consumer
+	Consumers     []ConsumerBinding // ← новое
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
@@ -40,25 +48,49 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	apiLog := base.With("component", "api")
 	outboxLog := base.With("component", "outbox")
 	dbLog := base.With("component", "db")
-	rmqLog := base.With("component", "rabbitmq")
 
 	log.Info("bootstrap: initializing application")
-
-	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, rmqLog)
-	if err != nil {
-		return nil, fmt.Errorf("rabbitmq publisher: %w", err)
-	}
-
-	rmqConsumer, err := rabbitmq.NewConsumer(conf.RabbitMQ.URL, "spatial.production_unit", rmqLog)
-	if err != nil {
-		_ = rmqPublisher.Close()
-		return nil, fmt.Errorf("rabbitmq consumer: %w", err)
-	}
-
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
 	uow := postgres.NewUnitOfWork(pool, outboxFactory, dbLog)
+
+	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, base.With("component", "rabbitmq-publisher"))
+	if err != nil {
+		return nil, fmt.Errorf("rabbitmq publisher: %w", err)
+	}
+
+	consumerCfgs := []struct {
+		queue    string
+		binds    []string
+		handlers event.Handlers
+	}{
+		{
+			queue:    "spatial",
+			binds:    []string{"cultivation.batch.*"},
+			handlers: eventhandlers.SpatialHandlers(uow),
+		},
+		{
+			queue:    "operations",
+			binds:    []string{"operations.task.*", "cultivation.batch.started"},
+			handlers: eventhandlers.OperationsHandlers(uow),
+		},
+		// {"inventory.stock", []string{"inventory.stock.*", "cultivation.batch.harvested"}, eventhandlers.InventoryHandlers(uow)},  ← 2.3
+	}
+
+	consumers := make([]ConsumerBinding, 0, len(consumerCfgs))
+	for _, cfg := range consumerCfgs {
+		c, err := rabbitmq.NewConsumer(conf.RabbitMQ.URL, cfg.queue, cfg.binds, base.With("component", "rabbitmq-consumer"))
+		if err != nil {
+			for _, b := range consumers {
+				_ = b.Consumer.Close()
+			}
+			_ = rmqPublisher.Close()
+			return nil, fmt.Errorf("rabbitmq consumer %s: %w", cfg.queue, err)
+		}
+		consumers = append(consumers, ConsumerBinding{Consumer: c, Handlers: cfg.handlers})
+	}
+
 	outboxReader := postgres.NewOutboxRepo(pool)
 
 	jwtService := jwt.NewService(conf.Auth)
@@ -101,6 +133,6 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		HTTPHandler:   httpHandler,
 		Relay:         relay,
 		Publisher:     rmqPublisher,
-		Consumer:      rmqConsumer,
+		Consumers:     consumers,
 	}, nil
 }

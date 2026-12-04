@@ -16,9 +16,9 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
-// BatchHandlers — handler'ы для событий batch.
+// SpatialHandlers — handler'ы для событий batch.
 // Возвращает map «event_type → []Handler» (event.Handlers).
-func BatchHandlers(u uow.UnitOfWork) event.Handlers {
+func SpatialHandlers(u uow.UnitOfWork) event.Handlers {
 	return event.Handlers{
 		batch.EventPlanned:    {onPlanned(u)},
 		batch.EventStarted:    {onActive(u)},

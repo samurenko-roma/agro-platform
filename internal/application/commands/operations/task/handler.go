@@ -3,14 +3,12 @@ package task
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	oe "github.com/samurenkoroma/agro-platform/internal/domain/operations/aggregate/operation_event"
 	t "github.com/samurenkoroma/agro-platform/internal/domain/operations/aggregate/task"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/operations/repository"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
@@ -104,8 +102,6 @@ func (h *Handler) Complete(ctx context.Context, cmd any) (any, error) {
 		return nil, err
 	}
 
-	userID, _ := ctxkeys.UserIDFromCtx(ctx) // может быть пустым (системная задача)
-
 	return h.uow.Execute(ctx, providers.NewOperationsProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 		op, ok := provider.(domain.OperationsProvider)
 		if !ok {
@@ -116,39 +112,20 @@ func (h *Handler) Complete(ctx context.Context, cmd any) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-
 		if task == nil {
 			return nil, fmt.Errorf("task %s not found", c.ID)
 		}
-		if err := EnsureOwnership(ctx, task); err != nil { // ← новое
+		if err := EnsureOwnership(ctx, task); err != nil {
 			return nil, err
 		}
 
 		if err := task.Complete(c.Actual); err != nil {
 			return nil, err
 		}
-
 		if err := op.Tasks().Save(ctx, task); err != nil {
 			return nil, err
 		}
-		exec.RegisterAggregate(task)
-
-		var performedBy *vo.ID
-		if !userID.IsZero() {
-			performedBy = &userID
-		}
-		opEvent := oe.New(ownerID, *task.OperationType, &task.ID)
-		opEvent.BatchID = task.BatchID
-		opEvent.ProductionUnitID = task.ProductionUnitID
-		opEvent.PerformedBy = performedBy
-		opEvent.Payload = c.Actual
-		opEvent.Timestamp = time.Now()
-
-		if err := op.Operations().Save(ctx, opEvent); err != nil {
-			return nil, err
-		}
-		exec.RegisterAggregate(opEvent)
-
+		exec.RegisterAggregate(task) // TaskCompleted → outbox → handler
 		return nil, nil
 	})
 }

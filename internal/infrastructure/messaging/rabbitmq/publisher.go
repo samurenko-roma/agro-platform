@@ -21,8 +21,6 @@ type Publisher struct {
 }
 
 func NewPublisher(url string, log *slog.Logger) (*Publisher, error) {
-	log = log.With("component", "rabbitmq")
-
 	conn, err := amqp.Dial(url)
 	if err != nil {
 		log.Error("rabbitmq: dial failed", "url", url, "error", err)

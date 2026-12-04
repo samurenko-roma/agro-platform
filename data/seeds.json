@@ -1,12 +1,218 @@
-{
-  "variety": {
-    "Maturity": {
-      "GDDToHarvest": null,
-      "DaysToHarvest": null
-    },
-    "Tolerance": {
-      "Humidity": {},
-      "Temperature": {}
-    }
+[
+  {
+    "id": "s1",
+    "name": "Посев на рассаду",
+    "type": "PLANTING",
+    "order": 1,
+    "offsetDays": 0,
+    "operations": [
+      {
+        "id": "o1",
+        "name": "Посеять",
+        "resources": [
+          {
+            "name": "Семена томата",
+            "type": "SEED",
+            "unit": "г",
+            "amount": 0.05,
+            "perArea": true
+          }
+        ]
+      }
+    ],
+    "description": "Глубина 1.5–2 см, +24–26°C до всходов, затем +18–20°C",
+    "durationDays": 1
+  },
+  {
+    "id": "s2",
+    "name": "Пикировка",
+    "type": "CARE",
+    "order": 2,
+    "offsetDays": 21,
+    "operations": [
+      {
+        "id": "o2",
+        "name": "Пикировать",
+        "resources": []
+      }
+    ],
+    "description": "В фазе 1–2 настоящих листьев, горшочки 8–10 см, заглубить до семядолей",
+    "durationDays": 1
+  },
+  {
+    "id": "s3",
+    "name": "Уход за рассадой",
+    "type": "CARE",
+    "order": 3,
+    "offsetDays": 22,
+    "operations": [
+      {
+        "id": "o3",
+        "name": "Полить",
+        "resources": [
+          {
+            "name": "Вода",
+            "type": "WATER",
+            "unit": "л",
+            "amount": 0.5,
+            "perArea": false
+          }
+        ],
+        "recurrence": {
+          "everyDays": 3
+        }
+      },
+      {
+        "id": "o4",
+        "name": "Подкормить",
+        "resources": [
+          {
+            "name": "Комплексное удобрение",
+            "type": "FERTILIZER",
+            "unit": "г",
+            "amount": 2,
+            "perArea": false
+          }
+        ],
+        "recurrence": {
+          "everyDays": 14
+        }
+      },
+      {
+        "id": "o5",
+        "name": "Закалить",
+        "resources": []
+      }
+    ],
+    "description": "До 45–50 дней от посева. Полив умеренный, подкормка каждые 14 дней, закаливание за 10–14 дней.",
+    "durationDays": 25
+  },
+  {
+    "id": "s4",
+    "name": "Подготовка почвы",
+    "type": "PREPARATION",
+    "order": 4,
+    "offsetDays": 47,
+    "operations": [
+      {
+        "id": "o6",
+        "name": "Перекопать",
+        "resources": []
+      },
+      {
+        "id": "o7",
+        "name": "Внести перегной",
+        "resources": [
+          {
+            "name": "Перегной",
+            "type": "SOIL_AMENDMENT",
+            "unit": "кг",
+            "amount": 4.5,
+            "perArea": true
+          }
+        ]
+      },
+      {
+        "id": "o8",
+        "name": "Внести золу и суперфосфат",
+        "resources": [
+          {
+            "name": "Зола",
+            "type": "SOIL_AMENDMENT",
+            "unit": "г",
+            "amount": 20,
+            "perArea": true
+          },
+          {
+            "name": "Суперфосфат",
+            "type": "FERTILIZER",
+            "unit": "г",
+            "amount": 20,
+            "perArea": true
+          }
+        ]
+      }
+    ],
+    "description": "Перекопка, перегной, зола и суперфосфат в лунки",
+    "durationDays": 3
+  },
+  {
+    "id": "s5",
+    "name": "Высадка рассады",
+    "type": "PLANTING",
+    "order": 5,
+    "offsetDays": 50,
+    "operations": [
+      {
+        "id": "o9",
+        "name": "Высадить",
+        "resources": []
+      }
+    ],
+    "description": "Почва +15°C, заглубить до первых настоящих листьев",
+    "durationDays": 1
+  },
+  {
+    "id": "s6",
+    "name": "Рост и уход",
+    "type": "CARE",
+    "order": 6,
+    "offsetDays": 51,
+    "operations": [
+      {
+        "id": "o10",
+        "name": "Полить",
+        "resources": [
+          {
+            "name": "Вода",
+            "type": "WATER",
+            "unit": "л",
+            "amount": 8,
+            "perArea": true
+          }
+        ],
+        "recurrence": {
+          "everyDays": 7
+        }
+      },
+      {
+        "id": "o11",
+        "name": "Подкормить",
+        "resources": [
+          {
+            "name": "Комплексное удобрение",
+            "type": "FERTILIZER",
+            "unit": "г",
+            "amount": 25,
+            "perArea": true
+          }
+        ],
+        "recurrence": {
+          "maxTimes": 4,
+          "everyDays": 12
+        }
+      }
+    ],
+    "description": "Полив раз в неделю (7–10 л/м²), подкормка через 2 недели после высадки, далее каждые 10–14 дней. До сбора ~50–60 дней.",
+    "durationDays": 55
+  },
+  {
+    "id": "s7",
+    "name": "Сбор урожая",
+    "type": "HARVEST",
+    "order": 7,
+    "offsetDays": 106,
+    "operations": [
+      {
+        "id": "o12",
+        "name": "Собрать",
+        "resources": [],
+        "recurrence": {
+          "everyDays": 3
+        }
+      }
+    ],
+    "description": "По мере созревания, каждые 2–3 дня, ~40 дней",
+    "durationDays": 40
   }
-}
+]

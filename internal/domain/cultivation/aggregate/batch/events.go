@@ -41,10 +41,15 @@ func NewPlanned(id vo.ID, unitID vo.ID) *Planned {
 type Started struct {
 	ev.BaseEvent
 	ProductionUnitID vo.ID
+	Stages           []Stage
 }
 
-func NewStarted(id vo.ID, unitID vo.ID) *Started {
-	return &Started{BaseEvent: ev.NewBaseEvent(id, EventStarted), ProductionUnitID: unitID}
+func NewStarted(id, unitID vo.ID, stages []Stage) *Started {
+	return &Started{
+		BaseEvent:        ev.NewBaseEvent(id, EventStarted),
+		ProductionUnitID: unitID,
+		Stages:           stages,
+	}
 }
 
 type Fruiting struct {

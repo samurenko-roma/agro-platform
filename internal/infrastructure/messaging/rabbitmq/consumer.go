@@ -18,8 +18,8 @@ type Consumer struct {
 	log       *slog.Logger
 }
 
-func NewConsumer(url, queueName string, log *slog.Logger) (*Consumer, error) {
-	log = log.With("component", "rabbitmq-consumer", "queue", queueName)
+func NewConsumer(url, queueName string, bindKeys []string, log *slog.Logger) (*Consumer, error) {
+	log = log.With("queue", queueName)
 
 	conn, err := amqp.Dial(url)
 	if err != nil {
@@ -47,10 +47,12 @@ func NewConsumer(url, queueName string, log *slog.Logger) (*Consumer, error) {
 		return nil, fmt.Errorf("queue declare: %w", err)
 	}
 
-	if err := ch.QueueBind(q.Name, "#", exchangeName, false, nil); err != nil {
-		_ = ch.Close()
-		_ = conn.Close()
-		return nil, fmt.Errorf("queue bind: %w", err)
+	for _, key := range bindKeys {
+		if err := ch.QueueBind(q.Name, key, exchangeName, false, nil); err != nil {
+			_ = ch.Close()
+			_ = conn.Close()
+			return nil, fmt.Errorf("queue bind %q: %w", key, err)
+		}
 	}
 
 	log.Info("rabbitmq consumer: ready")

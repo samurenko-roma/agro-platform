@@ -97,7 +97,7 @@ func (p *Batch) Start() error {
 	}
 	p.Status = BatchGrowing
 	p.UpdatedAt = now
-	p.AddEvent(NewStarted(p.ID, p.ProductionUnitID))
+	p.AddEvent(NewStarted(p.ID, p.ProductionUnitID, p.Stages)) // ← Stages
 	return nil
 }
 

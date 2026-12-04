@@ -25,7 +25,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/samurenkoroma/agro-platform/internal/application/eventhandlers"
 	"github.com/samurenkoroma/agro-platform/internal/bootstrap"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
 	"github.com/samurenkoroma/agro-platform/pkg/db"
@@ -59,17 +58,23 @@ func main() {
 	defer func() {
 		_ = app.Publisher.Close()
 	}()
-	defer func() {
-		_ = app.Consumer.Close()
-	}()
+	for _, b := range app.Consumers {
+		defer func() {
+			_ = b.Consumer.Close()
+		}()
+
+	}
 
 	go app.Relay.Run(ctx)
-	go func() {
-		if err := app.Consumer.Run(ctx, eventhandlers.Handlers(app.Uow)); err != nil {
-			baseLogger.Error("rabbitmq consumer stopped", "error", err)
-		}
-	}()
-	baseLogger.Info("outbox relay + rabbitmq consumer started")
+	for _, b := range app.Consumers {
+		go func(b bootstrap.ConsumerBinding) {
+			if err := b.Consumer.Run(ctx, b.Handlers); err != nil {
+				baseLogger.Error("rabbitmq consumer stopped",
+					"queue", b.Consumer.QueueName(), "error", err)
+			}
+		}(b)
+	}
+	baseLogger.Info("outbox relay + rabbitmq consumers started", "count", len(app.Consumers))
 
 	addr := conf.Server.ApiPort
 	srv := &http.Server{
