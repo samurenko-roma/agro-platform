@@ -1,6 +1,7 @@
 package http
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 
@@ -24,7 +25,6 @@ func CommandByNameEndpoint(router commands.Router) http.HandlerFunc {
 
 		handlerCmd, err := router.ResolveCommandPayload(name, body)
 		if err != nil {
-			log.Warn("command: failed to resolve", "error", err)
 			response.WriteError(w, http.StatusBadRequest, response.CodeBadRequest,
 				"failed to decode command: "+err.Error())
 			return
@@ -41,7 +41,7 @@ func CommandByNameEndpoint(router commands.Router) http.HandlerFunc {
 
 		result, err := guarded(r.Context(), handlerCmd)
 		if err != nil {
-			log.Warn("command: dispatch failed", "error", err)
+			log.With("payload", fmt.Sprintf("%+v", handlerCmd)).Warn("command: dispatch failed", "error", err)
 			resp := response.FromError(err)
 			resp.WriteJSON(w, getStatusCodeForError(resp.Error.Code))
 			return

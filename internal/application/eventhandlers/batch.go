@@ -12,7 +12,6 @@ import (
 	productionunit "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	spatialrepo "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	spatialProviders "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
-	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -37,39 +36,44 @@ func onPlanned(u uow.UnitOfWork) event.Handler {
 		if !ok {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		return setUnitStatus(ctx, u, evt.ProductionUnitID, unitStatusPreparation)
+		return setUnitStatus(ctx, u, evt.ProductionUnitID, evt.OwnerId, unitStatusPreparation)
 	}
 }
 
 func onActive(u uow.UnitOfWork) event.Handler {
 	return func(ctx context.Context, e event.DomainEvent) error {
-		var unitID vo.ID
+		var unitID, ownerId vo.ID
 		switch evt := e.(type) {
 		case *batch.Started:
 			unitID = evt.ProductionUnitID
+			ownerId = evt.OwnerId
 		case *batch.Fruiting:
 			unitID = evt.ProductionUnitID
+			ownerId = evt.OwnerId
 		case *batch.Harvesting:
 			unitID = evt.ProductionUnitID
+			ownerId = evt.OwnerId
 		default:
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		return setUnitStatus(ctx, u, unitID, unitStatusGrowing)
+		return setUnitStatus(ctx, u, unitID, ownerId, unitStatusGrowing)
 	}
 }
 
 func onRelease(u uow.UnitOfWork) event.Handler {
 	return func(ctx context.Context, e event.DomainEvent) error {
-		var unitID vo.ID
+		var unitID, ownerId vo.ID
 		switch evt := e.(type) {
 		case *batch.Completed:
 			unitID = evt.ProductionUnitID
+			ownerId = evt.OwnerId
 		case *batch.Failed:
 			unitID = evt.ProductionUnitID
+			ownerId = evt.OwnerId
 		default:
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
-		return setUnitStatus(ctx, u, unitID, unitStatusEmpty)
+		return setUnitStatus(ctx, u, unitID, ownerId, unitStatusEmpty)
 	}
 }
 
@@ -81,18 +85,14 @@ const (
 	unitStatusEmpty       = "empty"
 )
 
-func setUnitStatus(ctx context.Context, u uow.UnitOfWork, unitID vo.ID, status string) error {
-	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
-	if err != nil {
-		return err
-	}
+func setUnitStatus(ctx context.Context, u uow.UnitOfWork, unitID vo.ID, ownerID vo.ID, status string) error {
 
-	_, err = u.Execute(ctx, spatialProviders.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+	_, err := u.Execute(ctx, spatialProviders.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 		sp, ok := provider.(spatialrepo.SpatialProvider)
 		if !ok {
 			return nil, repository.ErrInvalidProviderType
 		}
-		unit, err := sp.Units().GetByID(ctx, unitID, orgID)
+		unit, err := sp.Units().GetByID(ctx, unitID, ownerID)
 		if err != nil {
 			return nil, fmt.Errorf("production unit %s: %w", unitID, err)
 		}

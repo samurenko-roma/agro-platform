@@ -36,15 +36,18 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-
+	var startedAt *time.Time
+	if cmd.StartedAt != nil {
+		t := cmd.StartedAt.Time
+		startedAt = &t
+	}
 	return h.uow.Execute(ctx, providers.NewCultivationProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 		prov, ok := provider.(cultivation.CultivationProvider)
 		if !ok {
 			return nil, repository.ErrInvalidProviderType
 		}
 
-		p, err := batch.New(orgID, cmd.ProductionUnitID, cmd.CultivatedItemID,
-			cmd.CultivatedVariantID, cmd.PlanID, cmd.StartedAt)
+		p, err := batch.New(orgID, cmd.ProductionUnitID, cmd.CultivatedItemID, cmd.CultivatedVariantID, cmd.PlanID, startedAt)
 		if err != nil {
 			return nil, err
 		}

@@ -1,10 +1,9 @@
 package batch
 
 import (
-	"time"
-
 	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
 type SpacingDTO struct {
@@ -26,7 +25,7 @@ type CreateCommand struct {
 	CultivatedItemID    vo.ID        `json:"cultivatedItemId" validate:"required"`
 	CultivatedVariantID *vo.ID       `json:"cultivatedVariantId,omitempty"`
 	PlanID              *vo.ID       `json:"planId,omitempty"`
-	StartedAt           *time.Time   `json:"startedAt,omitempty"`
+	StartedAt           *utils.Date  `json:"startedAt,omitempty"`
 	Spacing             *SpacingDTO  `json:"spacing,omitempty"`
 	Quantity            *QuantityDTO `json:"quantity,omitempty"`
 }

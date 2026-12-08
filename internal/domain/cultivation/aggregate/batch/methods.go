@@ -97,7 +97,7 @@ func (p *Batch) Start() error {
 	}
 	p.Status = BatchGrowing
 	p.UpdatedAt = now
-	p.AddEvent(NewStarted(p.ID, p.ProductionUnitID, p.Stages)) // ← Stages
+	p.AddEvent(NewStarted(p.ID, p.ProductionUnitID, p.OwnerID, p.Stages)) // ← Stages
 	return nil
 }
 
@@ -110,7 +110,7 @@ func (p *Batch) SetFruiting() error {
 	}
 	p.Status = BatchFruiting
 	p.UpdatedAt = time.Now()
-	p.AddEvent(NewFruiting(p.ID, p.ProductionUnitID))
+	p.AddEvent(NewFruiting(p.ID, p.ProductionUnitID, p.OwnerID))
 	return nil
 }
 
@@ -130,7 +130,7 @@ func (p *Batch) StartHarvesting() error {
 	}
 	p.Status = BatchHarvesting
 	p.UpdatedAt = now
-	p.AddEvent(NewHarvesting(p.ID, p.ProductionUnitID))
+	p.AddEvent(NewHarvesting(p.ID, p.ProductionUnitID, p.OwnerID))
 	return nil
 }
 
@@ -145,7 +145,7 @@ func (p *Batch) Complete() error {
 	p.Status = BatchCompleted
 	p.CompletedAt = &now
 	p.UpdatedAt = now
-	p.AddEvent(NewCompleted(p.ID, p.ProductionUnitID))
+	p.AddEvent(NewCompleted(p.ID, p.ProductionUnitID, p.OwnerID))
 	return nil
 }
 
@@ -160,7 +160,7 @@ func (p *Batch) Fail() error {
 	p.Status = BatchFailed
 	p.CompletedAt = &now
 	p.UpdatedAt = now
-	p.AddEvent(NewFailed(p.ID, p.ProductionUnitID))
+	p.AddEvent(NewFailed(p.ID, p.ProductionUnitID, p.OwnerID))
 	return nil
 }
 
@@ -195,6 +195,6 @@ func (p *Batch) Harvest(weightKG float64, count *int, quality *string) error {
 		*p.HarvestedCount += *count
 	}
 	p.UpdatedAt = now
-	p.AddEvent(NewHarvested(p.ID, p.ProductionUnitID, weightKG, count, quality, now))
+	p.AddEvent(NewHarvested(p.ID, p.ProductionUnitID, p.OwnerID, weightKG, count, quality, now))
 	return nil
 }

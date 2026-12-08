@@ -51,14 +51,14 @@ type Batch struct {
 	ArchivedAt *time.Time
 }
 
-// New создаёт Batch в статусе planned (или growing, если plantedAt задан и в прошлом).
+// New создаёт Batch в статусе planned (или growing, если startedAt задан и в прошлом).
 func New(
 	ownerID vo.ID,
 	unitID vo.ID,
 	itemID vo.ID,
 	variantID *vo.ID,
 	planID *vo.ID,
-	plantedAt *time.Time,
+	startedAt *time.Time,
 ) (*Batch, error) {
 	if ownerID.IsZero() {
 		return nil, ErrOwnerRequired
@@ -78,14 +78,20 @@ func New(
 		CultivatedItemID:    itemID,
 		CultivatedVariantID: variantID,
 		PlanID:              planID,
-		Status:              BatchPlanned,
-		StartedAt:           plantedAt,
+		StartedAt:           startedAt,
 		Stages:              make([]Stage, 0),
 		Metadata:            vo.NewMetadata(),
 		CreatedAt:           now,
 		UpdatedAt:           now,
 	}
 
-	p.AddEvent(NewPlanned(p.ID, p.ProductionUnitID))
+	if startedAt != nil && startedAt.Before(now) {
+		p.Status = BatchGrowing
+		p.AddEvent(NewStarted(p.ID, p.ProductionUnitID, ownerID, p.Stages))
+	} else {
+		p.Status = BatchPlanned
+		p.AddEvent(NewPlanned(p.ID, p.ProductionUnitID, ownerID))
+	}
+
 	return p, nil
 }

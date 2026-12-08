@@ -19,9 +19,9 @@ func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB, svc *weathersvc.Servic
 	gpProj := gpQuery.NewHandler(cultivation2.NewGrowingPlanProjection(db))
 	return Module{
 		Commands: []*CommandCNF{
-			cmd[gpCmd.ArchiveCommand]("cultivation.gp.archive", gpH.Archive),
 			cmd[gpCmd.CreateCommand]("cultivation.gp.create", gpH.Create),
 			cmd[gpCmd.UpdateCommand]("cultivation.gp.update", gpH.Update),
+			cmd[gpCmd.ArchiveCommand]("cultivation.gp.archive", gpH.Archive),
 			cmd[gpCmd.AddStageCommand]("cultivation.gp.add_stage", gpH.AddStage),
 			cmd[gpCmd.UpdateStageCommand]("cultivation.gp.update_stage", gpH.UpdateStage),
 			cmd[gpCmd.RemoveStageCommand]("cultivation.gp.remove_stage", gpH.RemoveStage),
