@@ -7,13 +7,6 @@ import (
 // CommandRoles — матрица «команда → допустимые роли в организации».
 // Имена команд — как в modules/*.go (RegisterCommands).
 // Если команды нет в map — действует defaultRoles (owner, admin).
-var (
-	owner   = organization.OrgRoleOwner
-	admin   = organization.OrgRoleAdmin
-	agronom = organization.OrgRoleAgronom
-	worker  = organization.OrgRoleWorker
-	viewer  = organization.OrgRoleViewer
-)
 
 var CommandRoles = map[string][]organization.OrganizationRole{
 	// ==== account ====

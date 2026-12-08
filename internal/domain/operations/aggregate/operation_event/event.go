@@ -33,5 +33,6 @@ func New(farmID vo.ID, opType OperationType, taskID *vo.ID) *OperationEvent {
 		Payload:   make(Payload),
 		Metadata:  vo.NewMetadata(),
 	}
+	root.AddEvent(NewOperationRecorded(root.ID, root.TaskID, nil, nil, string(opType), root.Payload, nil, time.Now()))
 	return root
 }
