@@ -8,11 +8,12 @@ import (
 )
 
 var farmID = vo.NewID()
+var taskID = vo.NewID()
 
 // --- New ---
 
 func TestNew_DefaultsAreCorrect(t *testing.T) {
-	e := operationevent.New(farmID, operationevent.Irrigated)
+	e := operationevent.New(farmID, operationevent.Irrigated, &taskID)
 
 	if e.ID.IsZero() {
 		t.Error("expected non-zero ID")
@@ -32,7 +33,7 @@ func TestNew_DefaultsAreCorrect(t *testing.T) {
 }
 
 func TestNew_EmitsOperationRecordedEvent(t *testing.T) {
-	e := operationevent.New(farmID, operationevent.Irrigated)
+	e := operationevent.New(farmID, operationevent.Irrigated, &taskID)
 	events := e.PullEvents()
 
 	if len(events) != 1 {
@@ -46,7 +47,7 @@ func TestNew_EmitsOperationRecordedEvent(t *testing.T) {
 // --- Payload ---
 
 func TestNew_PayloadCanBePopulated(t *testing.T) {
-	e := operationevent.New(farmID, operationevent.Fertilized)
+	e := operationevent.New(farmID, operationevent.Fertilized, &taskID)
 	e.Payload["volumeLiters"] = 120.0
 	e.Payload["method"] = "drip"
 
@@ -61,7 +62,7 @@ func TestNew_PayloadCanBePopulated(t *testing.T) {
 // --- References ---
 
 func TestNew_CanBeLinkedToProductionUnit(t *testing.T) {
-	e := operationevent.New(farmID, operationevent.Irrigated)
+	e := operationevent.New(farmID, operationevent.Irrigated, &taskID)
 	unitID := vo.NewID()
 	e.ProductionUnitID = &unitID
 
@@ -71,17 +72,17 @@ func TestNew_CanBeLinkedToProductionUnit(t *testing.T) {
 }
 
 func TestNew_CanBeLinkedToGrowingCycle(t *testing.T) {
-	e := operationevent.New(farmID, operationevent.Fertilized)
+	e := operationevent.New(farmID, operationevent.Fertilized, &taskID)
 	cycleID := vo.NewID()
-	e.GrowingCycleID = &cycleID
+	e.BatchID = &cycleID
 
-	if e.GrowingCycleID == nil || *e.GrowingCycleID != cycleID {
+	if e.BatchID == nil || *e.BatchID != cycleID {
 		t.Error("GrowingCycleID not set correctly")
 	}
 }
 
 func TestNew_CanBeLinkedToPerformer(t *testing.T) {
-	e := operationevent.New(farmID, operationevent.PHAdjusted)
+	e := operationevent.New(farmID, operationevent.PHAdjusted, &taskID)
 	userID := vo.NewID()
 	e.PerformedBy = &userID
 
@@ -104,7 +105,7 @@ func TestOperationTypes_AllAreValid(t *testing.T) {
 	}
 
 	for _, ot := range types {
-		e := operationevent.New(farmID, ot)
+		e := operationevent.New(farmID, ot, &taskID)
 		if e.Type != ot {
 			t.Errorf("type mismatch: got %s, want %s", e.Type, ot)
 		}
