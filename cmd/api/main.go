@@ -36,7 +36,7 @@ func main() {
 	if err := conf.Validate(); err != nil {
 		log.Fatalf("config: %v", err)
 	}
-	baseLogger := logger.New(conf.Logger.Level, nil)
+	baseLogger := logger.New(conf.Logger.Level, nil).With("env", conf.AppEnv)
 	slog.SetDefault(baseLogger)
 
 	ctx, cancel := context.WithCancel(logger.WithContext(context.Background(), baseLogger))

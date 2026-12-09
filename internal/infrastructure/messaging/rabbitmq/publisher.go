@@ -12,15 +12,14 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 )
 
-const exchangeName = "agro.events" // topic exchange
-
 type Publisher struct {
-	conn *amqp.Connection
-	ch   *amqp.Channel
-	log  *slog.Logger
+	conn     *amqp.Connection
+	ch       *amqp.Channel
+	log      *slog.Logger
+	exchange string
 }
 
-func NewPublisher(url string, log *slog.Logger) (*Publisher, error) {
+func NewPublisher(url string, exchangeName string, log *slog.Logger) (*Publisher, error) {
 	conn, err := amqp.Dial(url)
 	if err != nil {
 		log.Error("rabbitmq: dial failed", "url", url, "error", err)
@@ -52,7 +51,7 @@ func NewPublisher(url string, log *slog.Logger) (*Publisher, error) {
 	}
 
 	log.Info("rabbitmq: publisher ready", "exchange", exchangeName)
-	return &Publisher{conn: conn, ch: ch, log: log}, nil
+	return &Publisher{conn: conn, ch: ch, log: log, exchange: exchangeName}, nil
 }
 
 func (p *Publisher) Publish(ctx context.Context, events []event.DomainEvent) error {
@@ -66,7 +65,7 @@ func (p *Publisher) Publish(ctx context.Context, events []event.DomainEvent) err
 
 		confirm, err := p.ch.PublishWithDeferredConfirmWithContext(
 			ctx,
-			exchangeName,
+			p.exchange,
 			e.EventType(),
 			false, false,
 			amqp.Publishing{

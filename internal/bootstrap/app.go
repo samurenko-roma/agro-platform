@@ -55,7 +55,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	}
 	uow := postgres.NewUnitOfWork(pool, outboxFactory, dbLog)
 
-	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, base.With("component", "rabbitmq-publisher"))
+	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, conf.RabbitMQ.ExchangeName, base.With("component", "rabbitmq-publisher"))
 	if err != nil {
 		return nil, fmt.Errorf("rabbitmq publisher: %w", err)
 	}
@@ -80,7 +80,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 
 	consumers := make([]ConsumerBinding, 0, len(consumerCfgs))
 	for _, cfg := range consumerCfgs {
-		c, err := rabbitmq.NewConsumer(conf.RabbitMQ.URL, cfg.queue, cfg.binds, base.With("component", "rabbitmq-consumer"))
+		c, err := rabbitmq.NewConsumer(conf.RabbitMQ, cfg.queue, cfg.binds, base.With("component", "rabbitmq-consumer"))
 		if err != nil {
 			for _, b := range consumers {
 				_ = b.Consumer.Close()

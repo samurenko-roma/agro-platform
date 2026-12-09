@@ -140,3 +140,9 @@ docker-build: ## Собрать прод-образ api
 .PHONY: docker-run
 docker-run: ## Запустить прод-образ (нужен .env)
 	docker run --rm -p 8081:8080 --env-file .env $(APP_NAME)-api:local
+
+.PHONY: check
+check:
+	go vet ./...
+	golangci-lint run --timeout=5m
+	go test ./...

@@ -13,6 +13,7 @@ import (
 )
 
 type Config struct {
+	AppEnv   string
 	Db       DbConfig
 	Auth     AuthConfig
 	Server   ServerConfig
@@ -29,7 +30,9 @@ type RedisConfig struct {
 }
 
 type RabbitMQConfig struct {
-	URL string
+	URL          string
+	ExchangeName string
+	Prefix       string
 }
 
 type AuthConfig struct {
@@ -90,11 +93,15 @@ func LoadEnv() (string, error) {
 }
 
 func LoadConfig() *Config {
-	if _, err := LoadEnv(); err != nil {
+	env, err := LoadEnv()
+	if err != nil {
 		log.Printf("config: env load warning: %v", err)
 	}
 
+	prefix := env + "."
+
 	return &Config{
+		AppEnv: env,
 		Db: DbConfig{
 			Dsn:    getString("DSN", ""),
 			Logger: getInt("DB_LOGGER", 0),
@@ -120,7 +127,9 @@ func LoadConfig() *Config {
 			DB:       getInt("REDIS_DB", 0),
 		},
 		RabbitMQ: RabbitMQConfig{
-			URL: getString("RABBITMQ_URL", "amqp://agro:agro123@localhost:5672/"),
+			URL:          getString("RABBITMQ_URL", "amqp://agro:agro123@localhost:5672/"),
+			ExchangeName: fmt.Sprintf("%sagro.events", prefix),
+			Prefix:       prefix,
 		},
 	}
 }

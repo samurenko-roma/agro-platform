@@ -9,6 +9,7 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
+	"github.com/samurenkoroma/agro-platform/internal/shared/config"
 )
 
 type Consumer struct {
@@ -18,10 +19,11 @@ type Consumer struct {
 	log       *slog.Logger
 }
 
-func NewConsumer(url, queueName string, bindKeys []string, log *slog.Logger) (*Consumer, error) {
+func NewConsumer(conf config.RabbitMQConfig, queueName string, bindKeys []string, log *slog.Logger) (*Consumer, error) {
+	queueName = fmt.Sprintf("%s%s", conf.Prefix, queueName)
 	log = log.With("queue", queueName)
 
-	conn, err := amqp.Dial(url)
+	conn, err := amqp.Dial(conf.URL)
 	if err != nil {
 		log.Error("rabbitmq consumer: dial failed", "error", err)
 		return nil, fmt.Errorf("rabbitmq consumer dial: %w", err)
@@ -34,7 +36,7 @@ func NewConsumer(url, queueName string, bindKeys []string, log *slog.Logger) (*C
 		return nil, fmt.Errorf("rabbitmq consumer channel: %w", err)
 	}
 
-	if err := ch.ExchangeDeclare(exchangeName, "topic", true, false, false, false, nil); err != nil {
+	if err := ch.ExchangeDeclare(conf.ExchangeName, "topic", true, false, false, false, nil); err != nil {
 		_ = ch.Close()
 		_ = conn.Close()
 		return nil, fmt.Errorf("consumer exchange declare: %w", err)
@@ -48,7 +50,7 @@ func NewConsumer(url, queueName string, bindKeys []string, log *slog.Logger) (*C
 	}
 
 	for _, key := range bindKeys {
-		if err := ch.QueueBind(q.Name, key, exchangeName, false, nil); err != nil {
+		if err := ch.QueueBind(q.Name, key, conf.ExchangeName, false, nil); err != nil {
 			_ = ch.Close()
 			_ = conn.Close()
 			return nil, fmt.Errorf("queue bind %q: %w", key, err)
