@@ -1,5 +1,7 @@
 package growingplan
 
+import vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+
 // Stage — этап плана выращивания.
 type Stage struct {
 	ID          string    `json:"id"` // локальный id
@@ -14,7 +16,7 @@ type Stage struct {
 	Operations []Operation `json:"operations,omitempty"`
 }
 
-func (s Stage) Validate() error {
+func (s *Stage) Validate() error {
 	if s.ID == "" {
 		return ErrStageIDRequired
 	}
@@ -39,4 +41,8 @@ func (s Stage) Validate() error {
 		}
 	}
 	return nil
+}
+
+func (s *Stage) SetID(i int) {
+	s.ID = vo.NewSimpleId("s", i)
 }

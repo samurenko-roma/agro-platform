@@ -2,6 +2,7 @@ package valueobject
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/google/uuid"
 )
@@ -12,6 +13,10 @@ type ID string
 
 func NewID() ID {
 	return ID(uuid.NewString())
+}
+
+func NewSimpleId(pref string, i int) string {
+	return fmt.Sprintf("%s%d", pref, i)
 }
 
 func ParseID(v string) (ID, error) {

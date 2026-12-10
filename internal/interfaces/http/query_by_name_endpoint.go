@@ -12,16 +12,14 @@ import (
 // QueryByNameEndpoint — аналог CommandByNameEndpoint для запросов.
 func QueryByNameEndpoint(router queries.Router) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		log := logger.FromContext(r.Context())
 		name := r.PathValue("name")
+		log := logger.FromContext(r.Context()).With("query", name)
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			response.WriteValidationError(w, "invalid request body")
 			return
 		}
-
-		log = log.With("query", name)
 
 		result, err := router.Dispatch(r.Context(), name, body)
 		if err != nil {
@@ -31,7 +29,6 @@ func QueryByNameEndpoint(router queries.Router) http.HandlerFunc {
 			return
 		}
 
-		log.Info("query: executed")
 		response.WriteSuccess(w, result)
 	}
 }

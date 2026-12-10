@@ -1,5 +1,3 @@
-# Отдельный compose ТОЛЬКО для разработки/CI.
-# Прод/инфра — в docker-compose.localhost.yaml (traefik, monitoring, storage-db и т.д.).
 name: agro-platform-dev
 
 services:
@@ -12,7 +10,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-agro}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agro123}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"   # 5433, чтобы не конфликтовать с traefik:5432
+      - "5432:5432"
     volumes:
       - agro_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,6 +20,28 @@ services:
       retries: 10
       start_period: 10s
 
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-agro}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-agro123}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-/}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
 volumes:
   agro_pgdata:
     name: agro_pgdata
+  rabbitmq_data:
+    name: rabbitmq_data
