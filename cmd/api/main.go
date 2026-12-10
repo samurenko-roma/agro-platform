@@ -1,7 +1,3 @@
-// Package swaggerdocs содержит "теневые" (никогда не вызываемые) функции
-// с swag-аннотациями — источник для генерации docs/swagger/openapi.json.
-//package swaggerdocs
-
 // @title Agro Platform API
 // @version 1.0
 // @description CQRS-style API. У каждой команды/запроса — свой путь вида

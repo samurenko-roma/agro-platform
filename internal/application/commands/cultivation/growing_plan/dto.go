@@ -25,7 +25,6 @@ type UpdateCommand struct {
 // --- Stages ---
 
 type StageDTO struct {
-	ID           string         `json:"id" validate:"required"`
 	Order        int            `json:"order"`
 	Type         gp.StageType   `json:"type" validate:"required"`
 	Name         string         `json:"name" validate:"required"`
@@ -36,7 +35,6 @@ type StageDTO struct {
 }
 
 type OperationDTO struct {
-	ID          string         `json:"id" validate:"required"`
 	Name        string         `json:"name" validate:"required"`
 	Description *string        `json:"description,omitempty"`
 	Recurrence  *RecurrenceDTO `json:"recurrence,omitempty"`
@@ -84,11 +82,10 @@ type ArchiveCommand struct {
 
 func (s StageDTO) toDomain() gp.Stage {
 	ops := make([]gp.Operation, 0, len(s.Operations))
-	for _, o := range s.Operations {
-		ops = append(ops, o.toDomain())
+	for i, o := range s.Operations {
+		ops = append(ops, o.toDomain(vo.NewSimpleId("o", i)))
 	}
 	return gp.Stage{
-		ID:           s.ID,
 		Order:        s.Order,
 		Type:         s.Type,
 		Name:         s.Name,
@@ -99,7 +96,7 @@ func (s StageDTO) toDomain() gp.Stage {
 	}
 }
 
-func (o OperationDTO) toDomain() gp.Operation {
+func (o OperationDTO) toDomain(id string) gp.Operation {
 	var rec *gp.Recurrence
 	if o.Recurrence != nil {
 		rec = &gp.Recurrence{EveryDays: o.Recurrence.EveryDays, MaxTimes: o.Recurrence.MaxTimes}
@@ -111,7 +108,7 @@ func (o OperationDTO) toDomain() gp.Operation {
 		})
 	}
 	return gp.Operation{
-		ID: o.ID, Name: o.Name, Description: o.Description,
+		ID: id, Name: o.Name, Description: o.Description,
 		Recurrence: rec, Resources: res, Conditions: o.Conditions,
 	}
 }

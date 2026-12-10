@@ -12,16 +12,14 @@ import (
 
 func CommandByNameEndpoint(router commands.Router) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		log := logger.FromContext(r.Context())
 		name := r.PathValue("name")
+		log := logger.FromContext(r.Context()).With("command", name)
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			response.WriteValidationError(w, "invalid request body")
 			return
 		}
-
-		log = log.With("command", name)
 
 		handlerCmd, err := router.ResolveCommandPayload(name, body)
 		if err != nil {
@@ -47,7 +45,6 @@ func CommandByNameEndpoint(router commands.Router) http.HandlerFunc {
 			return
 		}
 
-		log.Info("command: executed")
 		if result != nil {
 			response.WriteSuccess(w, result)
 		} else {
