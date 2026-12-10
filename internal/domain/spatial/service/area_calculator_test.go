@@ -22,7 +22,7 @@ func (m mockGeometryArea) Area(ctx context.Context, geom vo.Geometry) (float64, 
 
 func newUnit(unitType pu.ProductionUnitType) *pu.ProductionUnit {
 	name := "test"
-	return pu.New(vo.NewID(), nil, unitType, "CODE01", &name, 1)
+	return pu.New(vo.NewID(), nil, unitType, &name, 1)
 }
 
 const areaEps = 1e-9
