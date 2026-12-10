@@ -13,7 +13,7 @@ var ownerID = vo.NewID()
 func newUnit(t *testing.T) *pu.ProductionUnit {
 	t.Helper()
 	name := "Грядка 1"
-	unit := pu.New(ownerID, nil, pu.Bed, "BED01", &name, 1)
+	unit := pu.New(ownerID, nil, pu.Bed, &name, 1)
 	unit.PullEvents()
 	return unit
 }
@@ -22,7 +22,7 @@ func newUnit(t *testing.T) *pu.ProductionUnit {
 
 func TestNew_DefaultsAreCorrect(t *testing.T) {
 	name := "Поле"
-	unit := pu.New(ownerID, nil, pu.Field, "FIELD01", &name, 1)
+	unit := pu.New(ownerID, nil, pu.Field, &name, 1)
 
 	if unit.ID.IsZero() {
 		t.Error("expected non-zero ID")
@@ -47,7 +47,7 @@ func TestNew_NilNameDoesNotPanic(t *testing.T) {
 			t.Fatalf("New panicked with nil name: %v", r)
 		}
 	}()
-	unit := pu.New(ownerID, nil, pu.Field, "FIELD01", nil, 1)
+	unit := pu.New(ownerID, nil, pu.Field, nil, 1)
 	if unit.Properties.Metadata["name"] != "" {
 		t.Errorf("expected empty name, got %v", unit.Properties.Metadata["name"])
 	}
@@ -55,7 +55,7 @@ func TestNew_NilNameDoesNotPanic(t *testing.T) {
 
 func TestNew_EmitsProductionUnitCreatedEvent(t *testing.T) {
 	name := "Поле"
-	unit := pu.New(ownerID, nil, pu.Field, "FIELD01", &name, 1)
+	unit := pu.New(ownerID, nil, pu.Field, &name, 1)
 	events := unit.PullEvents()
 	if len(events) != 1 {
 		t.Fatalf("expected 1 event, got %d", len(events))

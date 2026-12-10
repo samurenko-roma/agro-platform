@@ -14,7 +14,7 @@ export
 endif
 
 # Локальный DSN (порт 5433 — из docker-compose.yml)
-DB_DSN ?= postgres://agro:agro123@localhost:5433/agrodb?sslmode=disable
+DB_DSN ?= postgres://agro:agro123@localhost:5432/agrodb?sslmode=disable
 
 .PHONY: help
 help: ## Список команд
@@ -30,12 +30,12 @@ build: ## Собрать бинарник api
 run: ## Запустить api локально
 	$(GO) run $(CMD_API)
 
-# ==== Dev-инфра (только postgres, без traefik/monitoring) ====
+# ==== Dev-инфра (postgres + rabbitmq, без traefik/monitoring) ====
 .PHONY: up
-up: ## Поднять dev-postgres и применить миграции (все модули)
+up: ## Поднять dev-инфру и применить миграции (все модули)
 	$(COMPOSE) up -d
 	@echo "⏳ ждём postgres..."
-	@until $(COMPOSE) exec -T postgres pg_isready -U $${POSTGRES_USER:-agro} -d $${POSTGRES_DB:-agrodb} >/dev/null 2>&1; do sleep 1; done
+	@until $(COMPOSE) exec -T postgres sh -c 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' >/dev/null 2>&1; do sleep 1; done
 	@for m in iam catalog spatial cultivation inventory weather; do \
 		echo "→ migrate $$m"; \
 		$(GO) run $(CMD_MIGRATE) -module=$$m -direction=up -verbose=true || exit 1; \
@@ -140,9 +140,3 @@ docker-build: ## Собрать прод-образ api
 .PHONY: docker-run
 docker-run: ## Запустить прод-образ (нужен .env)
 	docker run --rm -p 8081:8080 --env-file .env $(APP_NAME)-api:local
-
-.PHONY: check
-check:
-	go vet ./...
-	golangci-lint run --timeout=5m
-	go test ./...

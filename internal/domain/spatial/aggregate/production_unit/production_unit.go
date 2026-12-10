@@ -3,6 +3,7 @@ package productionunit
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	ev "github.com/samurenkoroma/agro-platform/internal/domain/shared/aggregate"
@@ -50,22 +51,28 @@ type ProductionUnit struct {
 
 func New(
 	ownerID vo.ID,
-	ParentId *vo.ID,
+	parent *ProductionUnit,
 	unitType ProductionUnitType,
-	code string,
 	name *string,
 	sequence int,
 ) *ProductionUnit {
 	now := time.Now()
+	parentCode := ""
+	var parentID *vo.ID
 
+	if parent != nil {
+		parentCode = parent.Code
+		parentID = &parent.ID
+	}
+
+	code := BuildCode(parentCode, unitType, sequence)
 	displayName := ""
 	if name != nil {
 		displayName = *name
 	}
-
 	root := &ProductionUnit{
 		ID:         vo.NewID(),
-		ParentID:   ParentId,
+		ParentID:   parentID,
 		OwnerID:    ownerID,
 		Code:       code,
 		Sequence:   sequence,
@@ -169,7 +176,7 @@ func (obj *ProductionUnit) Archive() error {
 }
 
 func BuildCode(parentCode string, unitType ProductionUnitType, seq int) string {
-	part := fmt.Sprintf("%s%02d", unitType, seq)
+	part := fmt.Sprintf("%s%02d", strings.ToUpper(string(unitType)), seq)
 
 	if parentCode == "" {
 		return part

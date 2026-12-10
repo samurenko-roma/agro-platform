@@ -58,10 +58,10 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			return nil, repository.ErrInvalidProviderType
 		}
 
-		var parentCode string
+		var parent *pu.ProductionUnit
 
 		if cmd.ParentID != nil {
-			parent, err := spatialProvider.Units().GetByID(ctx, *cmd.ParentID, orgID)
+			parent, err = spatialProvider.Units().GetByID(ctx, *cmd.ParentID, orgID)
 			if err != nil {
 				return nil, err
 			}
@@ -74,7 +74,6 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			if !h.topology.CanAttach(parent.Type, cmd.Type) {
 				return nil, pu.ErrInvalidHierarchy
 			}
-			parentCode = parent.Code
 		}
 
 		seq, err := spatialProvider.Units().GetNextSequence(ctx, orgID, cmd.ParentID, cmd.Type)
@@ -82,9 +81,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 
-		code := pu.BuildCode(parentCode, cmd.Type, seq)
-
-		unit := pu.New(orgID, cmd.ParentID, cmd.Type, code, cmd.Name, seq)
+		unit := pu.New(orgID, parent, cmd.Type, cmd.Name, seq)
 		unit.Properties.AddCapabilities(cmd.Capabilities)
 
 		if cmd.Position != nil {
@@ -138,8 +135,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 					seq = s
 				}
 
-				code := pu.BuildCode(unit.Code, child.Type, seq)
-				ch := pu.New(orgID, &unit.ID, child.Type, code, &child.Name, seq)
+				ch := pu.New(orgID, unit, child.Type, &child.Name, seq)
 
 				if child.Position != nil {
 					ch.Properties.Position = child.Position

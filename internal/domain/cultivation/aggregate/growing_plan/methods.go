@@ -15,6 +15,7 @@ func (p *GrowingPlan) AddStage(stage Stage) error {
 			return ErrStageIDConflict
 		}
 	}
+	stage.SetID(len(p.Stages) + 1)
 	p.Stages = append(p.Stages, stage)
 	p.UpdatedAt = time.Now()
 	p.Recalculate()

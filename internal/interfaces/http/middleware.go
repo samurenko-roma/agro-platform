@@ -24,7 +24,7 @@ func loggingMiddleware(next http.Handler, base *slog.Logger) http.Handler {
 		start := time.Now()
 		requestID := uuid.New().String()
 
-		log := base.With("request_id", requestID, "method", r.Method, "path", r.URL.Path)
+		log := base.With("request_id", requestID)
 
 		w.Header().Set("X-Request-ID", requestID)
 
