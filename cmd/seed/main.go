@@ -51,7 +51,7 @@ func main() {
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	uow := postgres.NewUnitOfWork(pool, outboxFactory, logger.New(cfg.Logger.Level, nil))
+	uow := postgres.NewUnitOfWork(pool, outboxFactory, logger.New(cfg.Logger, nil))
 	data, err := readFile()
 	if err != nil {
 		log.Fatalf("%v", err)

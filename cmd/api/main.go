@@ -13,6 +13,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"log/slog"
 	"net/http"
@@ -32,7 +33,7 @@ func main() {
 	if err := conf.Validate(); err != nil {
 		log.Fatalf("config: %v", err)
 	}
-	baseLogger := logger.New(conf.Logger.Level, nil).With("env", conf.AppEnv)
+	baseLogger := logger.New(conf.Logger, nil)
 	slog.SetDefault(baseLogger)
 
 	ctx, cancel := context.WithCancel(logger.WithContext(context.Background(), baseLogger))
@@ -86,7 +87,7 @@ func main() {
 
 	go func() {
 		baseLogger.Info("server started", "addr", addr)
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			baseLogger.Error("server error", "error", err)
 			os.Exit(1)
 		}

@@ -2,7 +2,6 @@ package cultivateditem
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
@@ -49,7 +48,6 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	if len(cmd.GrowingProfile) > 0 && string(cmd.GrowingProfile) != "null" {
 
 		p, err := decodeGrowingProfile(kind, cmd.GrowingProfile)
-		fmt.Printf("request: %s / profile: %s", cmd.GrowingProfile, p)
 		if err != nil {
 			return nil, err
 		}

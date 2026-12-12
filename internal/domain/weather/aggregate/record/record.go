@@ -48,6 +48,6 @@ func newRecord(locationID vo.ID, kind Kind, source Source, ts time.Time, forecas
 		CreatedAt:  now,
 		UpdatedAt:  now,
 	}
-	r.AddEvent(NewRecordCreated(r.ID, kind))
+	//r.AddEvent(NewRecordCreated(r.ID, kind))
 	return r
 }

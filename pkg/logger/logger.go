@@ -5,18 +5,20 @@ import (
 	"io"
 	"log/slog"
 	"os"
+
+	"github.com/samurenkoroma/agro-platform/internal/shared/config"
 )
 
 type contextKey struct{}
 
 // New создаёт JSON-логгер. level: "debug" | "info" | "warn" | "error"
-func New(level string, w io.Writer) *slog.Logger {
+func New(cfg config.LoggerConfig, w io.Writer) *slog.Logger {
 	if w == nil {
 		w = os.Stdout
 	}
 	return slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{
-		Level:     parseLevel(level),
-		AddSource: true,
+		Level:     parseLevel(cfg.Level),
+		AddSource: cfg.ShowSource,
 	}))
 }
 

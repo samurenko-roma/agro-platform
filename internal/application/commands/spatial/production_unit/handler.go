@@ -2,7 +2,6 @@ package productionunit
 
 import (
 	"context"
-	"fmt"
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
@@ -47,7 +46,6 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	}
 
 	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
-	fmt.Print(orgID)
 	if err != nil {
 		return nil, err
 	}

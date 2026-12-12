@@ -2,7 +2,6 @@ package user
 
 import (
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -102,7 +101,6 @@ func hashPassword(password string) (string, error) {
 	// Дополнительная проверка, что преобразование прошло успешно
 	if passwordBytes == nil {
 		err := errors.New("failed to convert password to bytes")
-		fmt.Print(err)
 		return "", err
 	}
 	bytes, err := bcrypt.GenerateFromPassword(passwordBytes, bcrypt.DefaultCost)
@@ -115,7 +113,6 @@ func (u *User) CheckPassword(password string) bool {
 
 	// Дополнительная проверка, что преобразование прошло успешно
 	if passwordBytes == nil {
-		fmt.Print(errors.New("failed to convert password to bytes"))
 		return false
 	}
 	err := bcrypt.CompareHashAndPassword([]byte(u.Password), passwordBytes)

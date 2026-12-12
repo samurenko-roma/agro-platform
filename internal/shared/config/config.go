@@ -49,7 +49,8 @@ type ServerConfig struct {
 }
 
 type LoggerConfig struct {
-	Level string // debug | info | warn | error
+	Level      string // debug | info | warn | error
+	ShowSource bool
 }
 
 type DbConfig struct {
@@ -118,7 +119,8 @@ func LoadConfig() *Config {
 			StorageDir: getString("STORAGE_DIR", "/mnt"),
 		},
 		Logger: LoggerConfig{
-			Level: getString("LOG_LEVEL", "info"),
+			Level:      getString("LOG_LEVEL", "info"),
+			ShowSource: getBool("LOG_SHOW_SOURCE", false),
 		},
 		Redis: RedisConfig{
 			Host:     getString("REDIS_HOST", "localhost"),
@@ -151,6 +153,16 @@ func getInt(key string, defaultValue int) int {
 	if err != nil {
 		return defaultValue
 	}
+	return result
+}
+func getBool(key string, defaultValue bool) bool {
+	value := os.Getenv(key)
+	result, err := strconv.ParseBool(value)
+
+	if err != nil {
+		return defaultValue
+	}
+
 	return result
 }
 
