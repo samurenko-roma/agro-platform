@@ -24,9 +24,36 @@ func (v VariantType) String() string {
 	return string(v)
 }
 
-func (v VariantType) DecodeProfile(raw json.RawMessage, p VariantProfile) error {
-	if err := json.Unmarshal(raw, p); err != nil {
-		return err
+func (v VariantType) DecodeProfile(raw json.RawMessage) (VariantProfile, error) {
+	switch v {
+	case VariantTypeVariety:
+		var p VarietyProfile
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, err
+		}
+		if err := p.Validate(); err != nil {
+			return nil, err
+		}
+		return p, nil
+	case VariantTypeBreed:
+		var p BreedProfile
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, err
+		}
+		if err := p.Validate(); err != nil {
+			return nil, err
+		}
+		return p, nil
+	case VariantTypeStrain:
+		var p StrainProfile
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, err
+		}
+		if err := p.Validate(); err != nil {
+			return nil, err
+		}
+		return p, nil
+	default:
+		return nil, ErrInvalidVariantType
 	}
-	return p.Validate()
 }

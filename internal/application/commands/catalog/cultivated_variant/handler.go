@@ -45,7 +45,10 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 
 	var profile cultivatedvariant.VariantProfile
 	if len(cmd.VariantProfile) > 0 && string(cmd.VariantProfile) != "null" {
-		if err := variantType.DecodeProfile(cmd.VariantProfile, profile); err != nil {
+		// Теперь присваиваем результат
+		var err error
+		profile, err = variantType.DecodeProfile(cmd.VariantProfile)
+		if err != nil {
 			return nil, err
 		}
 	}

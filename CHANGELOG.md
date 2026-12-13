@@ -7,12 +7,14 @@
 
 ---
 
-## [Unreleased]
+## [v0.1.9]
 
 ### Added
 
 ### Changed
-
+- поправлен refresh auth
+- вынесены dto создания/редактирования productionUnit
+- иправлены роуты каталога
 ### Removed
 
 ### Fixed

@@ -18,20 +18,6 @@ const (
 	Empty       ProductionUnitStatus = "empty"
 )
 
-type Element struct {
-	Id     string             `json:"id"`
-	Type   ProductionUnitType `json:"type"`
-	X      float64            `json:"x"`
-	Y      float64            `json:"y"`
-	Width  float64            `json:"width"`
-	Length float64            `json:"length"`
-	Name   string             `json:"name"`
-}
-
-type LayoutSchema struct {
-	Elements []Element `json:"elements"`
-}
-
 type ProductionUnit struct {
 	ev.BaseAggregate
 	OwnerID    vo.ID

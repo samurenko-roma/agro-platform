@@ -34,8 +34,22 @@ type UpdateCommand struct {
 }
 
 type ConfigureCommand struct {
-	Id     vo.ID           `json:"id"`
-	Schema pu.LayoutSchema `json:"schema"`
+	Id     vo.ID        `json:"id"`
+	Schema LayoutSchema `json:"schema"`
+}
+
+type Element struct {
+	Id     string                `json:"id"`
+	Type   pu.ProductionUnitType `json:"type"`
+	X      float64               `json:"x"`
+	Y      float64               `json:"y"`
+	Width  float64               `json:"width"`
+	Length float64               `json:"length"`
+	Name   string                `json:"name"`
+}
+
+type LayoutSchema struct {
+	Elements []Element `json:"elements"`
 }
 
 type ArchiveCommand struct {

@@ -10,7 +10,7 @@ import (
 
 // RefreshRequest запрос на обновление токена
 type RefreshRequest struct {
-	RefreshToken string `json:"refresh_token"`
+	RefreshToken string `json:"refreshToken"`
 }
 
 // RefreshResponse ответ с новой парой токенов
