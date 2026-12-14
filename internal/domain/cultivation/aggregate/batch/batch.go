@@ -25,6 +25,9 @@ type Batch struct {
 	ActualHarvestAt   *time.Time
 	CompletedAt       *time.Time
 
+	AccumulatedGDD *float64
+	LastGDDCalcAt  *time.Time
+
 	SeedsCount   *int
 	SeedsWeightG *float64
 	Count        *int

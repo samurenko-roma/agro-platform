@@ -12,9 +12,11 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/modules"
 	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
+	"github.com/samurenkoroma/agro-platform/internal/application/services/gdd"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/cron"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/rabbitmq"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
@@ -39,6 +41,7 @@ type App struct {
 	Relay         *outbox.Relay
 	Publisher     *rabbitmq.Publisher
 	Consumers     []ConsumerBinding // ← новое
+	GDDScheduler  *cron.GDDScheduler
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
@@ -99,6 +102,10 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 
 	provider := openmeteo.NewProvider()
 	weatherSvc := weathersvc.NewService(uow, provider)
+
+	// Создаем сервисы (как раньше)
+	gddSvc := gdd.NewService(uow, weatherSvc)
+
 	appModules := []modules.Module{
 		modules.MakeAccountModule(uow, jwtService),
 		modules.MakeCatalogModule(uow, pool),
@@ -134,5 +141,6 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		Relay:         relay,
 		Publisher:     rmqPublisher,
 		Consumers:     consumers,
+		GDDScheduler:  cron.NewGDDScheduler(uow, gddSvc, base),
 	}, nil
 }

@@ -2067,7 +2067,7 @@
         "auth.RefreshRequest": {
             "type": "object",
             "properties": {
-                "refresh_token": {
+                "refreshToken": {
                     "type": "string"
                 }
             }
@@ -2163,7 +2163,7 @@
                     "$ref": "#/definitions/batch.SpacingDTO"
                 },
                 "startedAt": {
-                    "type": "string"
+                    "$ref": "#/definitions/utils.Date"
                 }
             }
         },
@@ -2646,7 +2646,6 @@
         "growingplan.OperationDTO": {
             "type": "object",
             "required": [
-                "id",
                 "name"
             ],
             "properties": {
@@ -2654,9 +2653,6 @@
                     "type": "string"
                 },
                 "description": {
-                    "type": "string"
-                },
-                "id": {
                     "type": "string"
                 },
                 "name": {
@@ -2842,7 +2838,6 @@
         "growingplan.StageDTO": {
             "type": "object",
             "required": [
-                "id",
                 "name",
                 "type"
             ],
@@ -2852,9 +2847,6 @@
                 },
                 "durationDays": {
                     "type": "integer"
-                },
-                "id": {
-                    "type": "string"
                 },
                 "name": {
                     "type": "string"
@@ -3612,6 +3604,14 @@
             ],
             "properties": {
                 "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "utils.Date": {
+            "type": "object",
+            "properties": {
+                "time.Time": {
                     "type": "string"
                 }
             }

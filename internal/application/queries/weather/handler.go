@@ -2,11 +2,11 @@ package weather
 
 import (
 	"context"
-	"time"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
+	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
 type Handler struct{ svc *weathersvc.Service }
@@ -67,10 +67,10 @@ func (h *Handler) CurrentForOrg(ctx context.Context, payload any) (any, error) {
 }
 
 type GetHistoricalQuery struct {
-	Latitude  float64   `json:"latitude" validate:"required"`
-	Longitude float64   `json:"longitude" validate:"required"`
-	From      time.Time `json:"from" validate:"required"`
-	To        time.Time `json:"to" validate:"required"`
+	Latitude  float64    `json:"latitude" validate:"required"`
+	Longitude float64    `json:"longitude" validate:"required"`
+	From      utils.Date `json:"from" validate:"required"`
+	To        utils.Date `json:"to" validate:"required"`
 }
 
 // GetHistorical
@@ -82,7 +82,7 @@ func (h *Handler) GetHistorical(ctx context.Context, payload any) (any, error) {
 	if !ok {
 		return nil, queries.ErrInvalidQueryType
 	}
-	records, err := h.svc.GetHistorical(ctx, q.Latitude, q.Longitude, q.From, q.To)
+	records, err := h.svc.GetHistorical(ctx, q.Latitude, q.Longitude, q.From.Time, q.To.Time)
 	if err != nil {
 		return nil, err
 	}

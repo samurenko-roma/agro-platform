@@ -62,7 +62,9 @@ func main() {
 
 	}
 
+	go app.GDDScheduler.Start(ctx)
 	go app.Relay.Run(ctx)
+
 	for _, b := range app.Consumers {
 		go func(b bootstrap.ConsumerBinding) {
 			if err := b.Consumer.Run(ctx, b.Handlers); err != nil {

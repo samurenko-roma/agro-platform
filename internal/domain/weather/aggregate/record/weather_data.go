@@ -1,5 +1,7 @@
 package record
 
+import "time"
+
 // WeatherData — набор метеопоказателей в одной записи.
 // Все поля опциональны: разные источники дают разный набор данных.
 type WeatherData struct {
@@ -35,4 +37,29 @@ type WeatherData struct {
 	WeatherCode *int     `json:"weatherCode,omitempty"` // WMO code
 	Visibility  *float64 `json:"visibility,omitempty"`  // м
 	IsDay       *bool    `json:"isDay,omitempty"`
+}
+
+type DailyWeatherData struct {
+	WeatherCode     *int     `json:"weatherCode,omitempty"` // WMO code
+	TemperatureMax  *float64 `json:"temperatureMax,omitempty"`
+	TemperatureMin  *float64 `json:"temperatureMin,omitempty"`
+	TemperatureMean *float64 `json:"temperatureMean,omitempty"`
+
+	SoilTemperatureTo7Mean  *float64 `json:"soilTemperatureTo7Mean,omitempty"`
+	SoilTemperatureTo28Mean *float64 `json:"soilTemperatureTo28Mean,omitempty"`
+
+	PrecipitationSum   *float64 `json:"precipitationSum,omitempty"`
+	RainSum            *float64 `json:"rainSum,omitempty"`
+	SnowfallSum        *float64 `json:"snowfallSum,omitempty"`
+	PrecipitationHours *float64 `json:"precipitationHours,omitempty"`
+
+	Sunrise                  *time.Time `json:"sunrise,omitempty"`
+	Sunset                   *time.Time `json:"sunset,omitempty"`
+	SunshineDuration         *float64   `json:"sunshineDuration,omitempty"`
+	DaylightDuration         *float64   `json:"daylightDuration,omitempty"`
+	WindSpeed10mMax          *float64   `json:"windSpeed10mMax,omitempty"`
+	WindGusts10mMax          *float64   `json:"windGusts10mMax,omitempty"`
+	WindDirection10mDominant *float64   `json:"windDirection10mDominant,omitempty"`
+	ShortwaveRadiationSum    *float64   `json:"shortwaveRadiationSum,omitempty"`
+	ET0FaoEvapotranspiration *float64   `json:"et0FaoEvapotranspiration,omitempty"`
 }

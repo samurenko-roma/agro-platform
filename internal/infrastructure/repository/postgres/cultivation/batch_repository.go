@@ -45,13 +45,13 @@ func (r *batchRepository) Save(ctx context.Context, p *pl.Batch) error {
 			plan_id, status, started_at, expected_harvest_at, actual_harvest_at, completed_at,
 			seeds_count, seeds_weight_g, count, area_m2, spacing, stages,
 			water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
-			notes, metadata, created_at, updated_at, archived_at
+			notes, metadata, created_at, updated_at, archived_at, accumulated_gdd, last_gdd_calc_at
 		) VALUES (
 			$1, $2, $3, $4, $5,
 			$6, $7, $8, $9, $10, $11,
 			$12, $13, $14, $15, $16, $17,
 			$18, $19, $20, $21, $22,
-			$23, $24, $25, $26, $27
+			$23, $24, $25, $26, $27, $28, $29
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			cultivated_item_id    = EXCLUDED.cultivated_item_id,
@@ -76,7 +76,9 @@ func (r *batchRepository) Save(ctx context.Context, p *pl.Batch) error {
 			notes                 = EXCLUDED.notes,
 			metadata              = EXCLUDED.metadata,
 			archived_at           = EXCLUDED.archived_at,
-			updated_at            = now()
+			updated_at            = now(),
+			accumulated_gdd = EXCLUDED.accumulated_gdd,
+			last_gdd_calc_at = EXCLUDED.last_gdd_calc_at
 		WHERE cultivation.batches.owner_id = EXCLUDED.owner_id
 	`
 
@@ -85,7 +87,7 @@ func (r *batchRepository) Save(ctx context.Context, p *pl.Batch) error {
 		p.PlanID, p.Status, p.StartedAt, p.ExpectedHarvestAt, p.ActualHarvestAt, p.CompletedAt,
 		p.SeedsCount, p.SeedsWeightG, p.Count, p.AreaM2, spacingJSON, stagesJSON,
 		p.WaterLiters, p.FertilizerKG, p.TotalCost, p.HarvestedWeightKG, p.HarvestedCount,
-		p.Notes, metadataJSON, p.CreatedAt, p.UpdatedAt, p.ArchivedAt,
+		p.Notes, metadataJSON, p.CreatedAt, p.UpdatedAt, p.ArchivedAt, p.AccumulatedGDD, p.LastGDDCalcAt,
 	)
 	if err != nil {
 		return err
@@ -102,7 +104,7 @@ func (r *batchRepository) GetByID(ctx context.Context, id vo.ID, ownerID vo.ID) 
 		       plan_id, status, started_at, expected_harvest_at, actual_harvest_at, completed_at,
 		       seeds_count, seeds_weight_g, count, area_m2, spacing, stages,
 		       water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
-		       notes, metadata, created_at, updated_at, archived_at
+		       notes, metadata, created_at, updated_at, archived_at, accumulated_gdd, last_gdd_calc_at
 		FROM cultivation.batches
 		WHERE id = $1 AND owner_id = $2
 	`
@@ -119,7 +121,7 @@ func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilte
 		       plan_id, status, started_at, expected_harvest_at, actual_harvest_at, completed_at,
 		       seeds_count, seeds_weight_g, count, area_m2, spacing, stages,
 		       water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
-		       notes, metadata, created_at, updated_at, archived_at
+		       notes, metadata, created_at, updated_at, archived_at, accumulated_gdd, last_gdd_calc_at
 		FROM cultivation.batches
 		WHERE owner_id = $1
 	`
@@ -135,9 +137,13 @@ func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilte
 		args = append(args, *filter.CultivatedItemID)
 		idx++
 	}
-	if filter.Status != nil {
-		q += fmt.Sprintf(" AND status = $%d", idx)
-		args = append(args, string(*filter.Status))
+	if len(filter.Statuses) > 0 {
+		statuses := make([]string, len(filter.Statuses))
+		for i, s := range filter.Statuses {
+			statuses[i] = string(s)
+		}
+		q += fmt.Sprintf(" AND status = ANY($%d)", idx)
+		args = append(args, statuses)
 		idx++
 		_ = idx
 	}
@@ -193,7 +199,7 @@ func scanBatch(row interface{ Scan(...any) error }) (*pl.Batch, error) {
 		&p.PlanID, &p.Status, &p.StartedAt, &p.ExpectedHarvestAt, &p.ActualHarvestAt, &p.CompletedAt,
 		&p.SeedsCount, &p.SeedsWeightG, &p.Count, &p.AreaM2, &spacingJSON, &stagesJSON,
 		&p.WaterLiters, &p.FertilizerKG, &p.TotalCost, &p.HarvestedWeightKG, &p.HarvestedCount,
-		&p.Notes, &metadataJSON, &p.CreatedAt, &p.UpdatedAt, &p.ArchivedAt,
+		&p.Notes, &metadataJSON, &p.CreatedAt, &p.UpdatedAt, &p.ArchivedAt, &p.AccumulatedGDD, &p.LastGDDCalcAt,
 	); err != nil {
 		return nil, err
 	}
@@ -216,4 +222,19 @@ func scanBatch(row interface{ Scan(...any) error }) (*pl.Batch, error) {
 		}
 	}
 	return &p, nil
+}
+
+func (r *batchRepository) AcquireAdvisoryXactLock(ctx context.Context, key int64) (bool, error) {
+	const q = `SELECT pg_try_advisory_xact_lock($1)`
+	var acquired bool
+	if err := r.db.QueryRow(ctx, q, key).Scan(&acquired); err != nil {
+		return false, err
+	}
+	return acquired, nil
+}
+
+func (r *batchRepository) ReleaseAdvisoryLock(ctx context.Context, key int64) error {
+	const q = `SELECT pg_advisory_unlock($1)`
+	_, err := r.db.Exec(ctx, q, key)
+	return err
 }

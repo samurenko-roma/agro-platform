@@ -1,0 +1,16 @@
+POST http://{{host}}/api/queries/cultivation.batch.gdd
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"batchId":  "3baf7bdc-4ded-4d16-9ebd-7432ba5cb9cc"}
+
+###
+
+POST http://{{host}}/api/queries/cultivation.batch.list
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{}
+
+###
+

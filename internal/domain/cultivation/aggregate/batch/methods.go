@@ -8,18 +8,29 @@ import (
 
 // ApplyPlan копирует Stages из GrowingPlan (снапшот на момент создания)
 // и запоминает PlanID. Не меняет Stages, если план не задан.
-func (p *Batch) ApplyPlan(plan *gp.GrowingPlan) {
+func (b *Batch) ApplyPlan(plan *gp.GrowingPlan) {
 	if plan == nil {
 		return
 	}
-	p.PlanID = &plan.ID
-	p.Stages = make([]Stage, 0, len(plan.Stages))
+	b.PlanID = &plan.ID
+	b.Stages = make([]Stage, 0, len(plan.Stages))
 	for _, s := range plan.Stages {
-		p.Stages = append(p.Stages, stageFromPlan(s))
+		b.Stages = append(b.Stages, stageFromPlan(s))
 	}
-	p.UpdatedAt = time.Now()
+	b.UpdatedAt = time.Now()
 }
 
+// UpdateGDD — обновляет кэш GDD и прогноз сбора.
+// Вызывается из GDDService (роут или крон).
+func (b *Batch) UpdateGDD(accumulated float64, expectedHarvestAt *time.Time) {
+	now := time.Now()
+	b.AccumulatedGDD = &accumulated
+	b.LastGDDCalcAt = &now
+	if expectedHarvestAt != nil {
+		b.ExpectedHarvestAt = expectedHarvestAt
+	}
+	b.UpdatedAt = now
+}
 func stageFromPlan(s gp.Stage) Stage {
 	ops := make([]Operation, 0, len(s.Operations))
 	for _, o := range s.Operations {
@@ -51,19 +62,19 @@ func stageFromPlan(s gp.Stage) Stage {
 }
 
 // SetSpacing задаёт схему посадки.
-func (p *Batch) SetSpacing(s *Spacing) error {
+func (b *Batch) SetSpacing(s *Spacing) error {
 	if s != nil {
 		if err := s.Validate(); err != nil {
 			return err
 		}
 	}
-	p.Spacing = s
-	p.UpdatedAt = time.Now()
+	b.Spacing = s
+	b.UpdatedAt = time.Now()
 	return nil
 }
 
 // SetQuantity задаёт количество (семена/растения) и площадь.
-func (p *Batch) SetQuantity(seedsCount *int, seedsWeightG *float64, count *int, areaM2 *float64) error {
+func (b *Batch) SetQuantity(seedsCount *int, seedsWeightG *float64, count *int, areaM2 *float64) error {
 	if seedsCount != nil && *seedsCount < 0 {
 		return ErrInvalidQuantity
 	}
@@ -76,125 +87,125 @@ func (p *Batch) SetQuantity(seedsCount *int, seedsWeightG *float64, count *int, 
 	if areaM2 != nil && *areaM2 < 0 {
 		return ErrInvalidQuantity
 	}
-	p.SeedsCount = seedsCount
-	p.SeedsWeightG = seedsWeightG
-	p.Count = count
-	p.AreaM2 = areaM2
-	p.UpdatedAt = time.Now()
+	b.SeedsCount = seedsCount
+	b.SeedsWeightG = seedsWeightG
+	b.Count = count
+	b.AreaM2 = areaM2
+	b.UpdatedAt = time.Now()
 	return nil
 }
 
-func (p *Batch) Start() error {
-	if p.ArchivedAt != nil {
+func (b *Batch) Start() error {
+	if b.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != BatchPlanned {
+	if b.Status != BatchPlanned {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	if p.StartedAt == nil {
-		p.StartedAt = &now
+	if b.StartedAt == nil {
+		b.StartedAt = &now
 	}
-	p.Status = BatchGrowing
-	p.UpdatedAt = now
-	p.AddEvent(NewStarted(p.ID, p.ProductionUnitID, p.OwnerID, p.Stages)) // ← Stages
+	b.Status = BatchGrowing
+	b.UpdatedAt = now
+	b.AddEvent(NewStarted(b.ID, b.ProductionUnitID, b.OwnerID, b.Stages)) // ← Stages
 	return nil
 }
 
-func (p *Batch) SetFruiting() error {
-	if p.ArchivedAt != nil {
+func (b *Batch) SetFruiting() error {
+	if b.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != BatchGrowing {
+	if b.Status != BatchGrowing {
 		return ErrInvalidTransition
 	}
-	p.Status = BatchFruiting
-	p.UpdatedAt = time.Now()
-	p.AddEvent(NewFruiting(p.ID, p.ProductionUnitID, p.OwnerID))
+	b.Status = BatchFruiting
+	b.UpdatedAt = time.Now()
+	b.AddEvent(NewFruiting(b.ID, b.ProductionUnitID, b.OwnerID))
 	return nil
 }
 
-func (p *Batch) StartHarvesting() error {
-	if p.ArchivedAt != nil {
+func (b *Batch) StartHarvesting() error {
+	if b.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status == BatchHarvesting {
+	if b.Status == BatchHarvesting {
 		return nil
 	}
-	if p.Status != BatchFruiting && p.Status != BatchGrowing {
+	if b.Status != BatchFruiting && b.Status != BatchGrowing {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	if p.ActualHarvestAt == nil {
-		p.ActualHarvestAt = &now
+	if b.ActualHarvestAt == nil {
+		b.ActualHarvestAt = &now
 	}
-	p.Status = BatchHarvesting
-	p.UpdatedAt = now
-	p.AddEvent(NewHarvesting(p.ID, p.ProductionUnitID, p.OwnerID))
+	b.Status = BatchHarvesting
+	b.UpdatedAt = now
+	b.AddEvent(NewHarvesting(b.ID, b.ProductionUnitID, b.OwnerID))
 	return nil
 }
 
-func (p *Batch) Complete() error {
-	if p.ArchivedAt != nil {
+func (b *Batch) Complete() error {
+	if b.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != BatchHarvesting && p.Status != BatchFruiting && p.Status != BatchGrowing {
+	if b.Status != BatchHarvesting && b.Status != BatchFruiting && b.Status != BatchGrowing {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	p.Status = BatchCompleted
-	p.CompletedAt = &now
-	p.UpdatedAt = now
-	p.AddEvent(NewCompleted(p.ID, p.ProductionUnitID, p.OwnerID))
+	b.Status = BatchCompleted
+	b.CompletedAt = &now
+	b.UpdatedAt = now
+	b.AddEvent(NewCompleted(b.ID, b.ProductionUnitID, b.OwnerID))
 	return nil
 }
 
-func (p *Batch) Fail() error {
-	if p.ArchivedAt != nil {
+func (b *Batch) Fail() error {
+	if b.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status.IsTerminal() || p.Status == BatchArchived {
+	if b.Status.IsTerminal() || b.Status == BatchArchived {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	p.Status = BatchFailed
-	p.CompletedAt = &now
-	p.UpdatedAt = now
-	p.AddEvent(NewFailed(p.ID, p.ProductionUnitID, p.OwnerID))
+	b.Status = BatchFailed
+	b.CompletedAt = &now
+	b.UpdatedAt = now
+	b.AddEvent(NewFailed(b.ID, b.ProductionUnitID, b.OwnerID))
 	return nil
 }
 
 // Archive помечает архивным. Идемпотентно.
-func (p *Batch) Archive() error {
-	if p.ArchivedAt != nil {
+func (b *Batch) Archive() error {
+	if b.ArchivedAt != nil {
 		return ErrAlreadyArchived
 	}
 	now := time.Now()
-	p.ArchivedAt = &now
-	p.UpdatedAt = now
-	p.AddEvent(NewArchived(p.ID))
+	b.ArchivedAt = &now
+	b.UpdatedAt = now
+	b.AddEvent(NewArchived(b.ID))
 	return nil
 }
 
-func (p *Batch) Harvest(weightKG float64, count *int, quality *string) error {
-	if p.ArchivedAt != nil {
+func (b *Batch) Harvest(weightKG float64, count *int, quality *string) error {
+	if b.ArchivedAt != nil {
 		return ErrArchived
 	}
-	if p.Status != BatchGrowing && p.Status != BatchFruiting && p.Status != BatchHarvesting {
+	if b.Status != BatchGrowing && b.Status != BatchFruiting && b.Status != BatchHarvesting {
 		return ErrInvalidTransition
 	}
 	now := time.Now()
-	if p.HarvestedWeightKG == nil {
-		p.HarvestedWeightKG = new(float64)
+	if b.HarvestedWeightKG == nil {
+		b.HarvestedWeightKG = new(float64)
 	}
-	*p.HarvestedWeightKG += weightKG
+	*b.HarvestedWeightKG += weightKG
 	if count != nil {
-		if p.HarvestedCount == nil {
-			p.HarvestedCount = new(int)
+		if b.HarvestedCount == nil {
+			b.HarvestedCount = new(int)
 		}
-		*p.HarvestedCount += *count
+		*b.HarvestedCount += *count
 	}
-	p.UpdatedAt = now
-	p.AddEvent(NewHarvested(p.ID, p.ProductionUnitID, p.OwnerID, weightKG, count, quality, now))
+	b.UpdatedAt = now
+	b.AddEvent(NewHarvested(b.ID, b.ProductionUnitID, b.OwnerID, weightKG, count, quality, now))
 	return nil
 }

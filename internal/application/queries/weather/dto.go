@@ -8,13 +8,14 @@ import (
 )
 
 type Detail struct {
-	ID         vo.ID           `json:"id"`
-	LocationID vo.ID           `json:"locationId"`
-	Kind       string          `json:"kind"`
-	Source     string          `json:"source"`
-	Timestamp  time.Time       `json:"timestamp"`
-	ForecastAt *time.Time      `json:"forecastAt,omitempty"`
-	Data       rec.WeatherData `json:"data"`
+	ID         vo.ID                 `json:"id"`
+	LocationID vo.ID                 `json:"locationId"`
+	Kind       string                `json:"kind"`
+	Source     string                `json:"source"`
+	Timestamp  time.Time             `json:"timestamp"`
+	ForecastAt *time.Time            `json:"forecastAt,omitempty"`
+	Data       rec.WeatherData       `json:"data"`
+	Daily      *rec.DailyWeatherData `json:"daily,omitempty"`
 }
 
 func toDetail(r *rec.Record) *Detail {
@@ -29,6 +30,7 @@ func toDetail(r *rec.Record) *Detail {
 		Timestamp:  r.Timestamp,
 		ForecastAt: r.ForecastAt,
 		Data:       r.Data,
+		Daily:      r.DailyData,
 	}
 }
 

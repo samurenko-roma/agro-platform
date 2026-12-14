@@ -51,7 +51,7 @@ definitions:
     type: object
   auth.RefreshRequest:
     properties:
-      refresh_token:
+      refreshToken:
         type: string
     type: object
   auth.RefreshResponse:
@@ -111,7 +111,7 @@ definitions:
       spacing:
         $ref: '#/definitions/batch.SpacingDTO'
       startedAt:
-        type: string
+        $ref: '#/definitions/utils.Date'
     required:
     - cultivatedItemId
     - productionUnitId
@@ -436,8 +436,6 @@ definitions:
         type: string
       description:
         type: string
-      id:
-        type: string
       name:
         type: string
       recurrence:
@@ -447,7 +445,6 @@ definitions:
           $ref: '#/definitions/growingplan.ResourceDTO'
         type: array
     required:
-    - id
     - name
     type: object
   growingplan.Recurrence:
@@ -577,8 +574,6 @@ definitions:
         type: string
       durationDays:
         type: integer
-      id:
-        type: string
       name:
         type: string
       offsetDays:
@@ -592,7 +587,6 @@ definitions:
       type:
         $ref: '#/definitions/growingplan.StageType'
     required:
-    - id
     - name
     - type
     type: object
@@ -1118,6 +1112,11 @@ definitions:
         type: string
     required:
     - id
+    type: object
+  utils.Date:
+    properties:
+      time.Time:
+        type: string
     type: object
   valueobject.Geometry:
     properties:

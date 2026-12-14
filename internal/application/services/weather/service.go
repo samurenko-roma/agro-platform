@@ -168,7 +168,7 @@ func (s *Service) GetHistorical(ctx context.Context, lat, lon float64, from, to 
 		}
 		records := make([]*rec.Record, 0, len(points))
 		for _, pt := range points {
-			records = append(records, rec.NewHistorical(loc.ID, s.provider.Name(), pt.Time, pt.Data))
+			records = append(records, rec.NewHistoricalDaily(loc.ID, s.provider.Name(), pt.Time, pt.Data))
 		}
 		if err := wp.Records().SaveBatch(ctx, records); err != nil {
 			return nil, err

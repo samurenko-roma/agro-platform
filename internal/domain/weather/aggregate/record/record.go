@@ -18,6 +18,7 @@ type Record struct {
 	Timestamp  time.Time  // время наблюдения / прогноза
 	ForecastAt *time.Time // когда был сделан прогноз (для FORECAST)
 	Data       WeatherData
+	DailyData  *DailyWeatherData
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
 }
@@ -34,7 +35,11 @@ func NewForecast(locationID vo.ID, source Source, forecastFor time.Time, data We
 func NewHistorical(locationID vo.ID, source Source, observedAt time.Time, data WeatherData) *Record {
 	return newRecord(locationID, KindHistorical, source, observedAt, nil, data)
 }
-
+func NewHistoricalDaily(locationID vo.ID, source Source, observedAt time.Time, data DailyWeatherData) *Record {
+	r := newRecord(locationID, KindHistorical, source, observedAt, nil, WeatherData{})
+	r.DailyData = &data
+	return r
+}
 func newRecord(locationID vo.ID, kind Kind, source Source, ts time.Time, forecastAt *time.Time, data WeatherData) *Record {
 	now := time.Now()
 	r := &Record{

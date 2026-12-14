@@ -38,25 +38,14 @@ func targetGDDFromVariant(v *variant.CultivatedVariant) *float64 {
 
 // accumulateGDD — суммирует GDD по дням.
 // records — почасовые (Open-Meteo), группируем по дате, считаем T_avg, GDD_day.
-func accumulateGDD(records []*rec.Record, baseTemp float64) (acc float64, days int) {
-	dayTemps := map[string][]float64{}
+func accumulateGDD(records []*rec.Record, baseTemp float64) (float64, int) {
+	var acc float64
+	var days int
 	for _, r := range records {
-		if r.Data.Temperature == nil {
+		if r.Kind != rec.KindHistorical || r.DailyData == nil || r.DailyData.TemperatureMean == nil {
 			continue
 		}
-		day := r.Timestamp.Format("2006-01-02")
-		dayTemps[day] = append(dayTemps[day], *r.Data.Temperature)
-	}
-	for _, temps := range dayTemps {
-		if len(temps) == 0 {
-			continue
-		}
-		var sum float64
-		for _, t := range temps {
-			sum += t
-		}
-		avg := sum / float64(len(temps))
-		gdd := avg - baseTemp
+		gdd := *r.DailyData.TemperatureMean - baseTemp
 		if gdd > 0 {
 			acc += gdd
 		}

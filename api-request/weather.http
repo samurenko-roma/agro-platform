@@ -11,3 +11,11 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {"latitude": 45.92, "longitude": 30.01, "days":  7}
+
+###
+
+POST http://{{host}}/api/queries/weather.historical
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"latitude": 45.92, "longitude": 30.01, "from":  "2020-12-10", "to":  "2021-12-14"}

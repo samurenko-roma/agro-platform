@@ -43,6 +43,28 @@ var hourlyVars = []string{
 	"visibility",
 	"is_day",
 }
+var dailyVars = []string{
+	"weather_code",
+	"temperature_2m_max",
+	"temperature_2m_min",
+	"temperature_2m_mean",
+	"precipitation_sum",
+	"rain_sum",
+	"snowfall_sum",
+	"precipitation_hours",
+	"wind_speed_10m_max",
+	"wind_gusts_10m_max",
+	"wind_direction_10m_dominant",
+	"shortwave_radiation_sum",
+	"et0_fao_evapotranspiration",
+	"sunrise",
+	"sunset",
+	"sunshine_duration",
+	"daylight_duration",
+	"winddirection_10m_dominant",
+	"soil_temperature_0_to_7cm_mean",
+	"soil_temperature_7_to_28cm_mean",
+}
 
 var currentVars = []string{
 	"temperature_2m",
@@ -121,6 +143,29 @@ type response struct {
 		Visibility               []*float64 `json:"visibility"`
 		IsDay                    []*int     `json:"is_day"`
 	} `json:"hourly"`
+
+	Daily struct {
+		Time                     []string   `json:"time"`
+		Temperature2mMax         []*float64 `json:"temperature_2m_max"`
+		Temperature2mMin         []*float64 `json:"temperature_2m_min"`
+		Temperature2mMean        []*float64 `json:"temperature_2m_mean"`
+		PrecipitationSum         []*float64 `json:"precipitation_sum"`
+		RainSum                  []*float64 `json:"rain_sum"`
+		SnowfallSum              []*float64 `json:"snowfall_sum"`
+		PrecipitationHours       []*float64 `json:"precipitation_hours"`
+		SunshineDuration         []*float64 `json:"sunshine_duration"`
+		DaylightDuration         []*float64 `json:"daylight_duration"`
+		WindSpeed10mMax          []*float64 `json:"wind_speed_10m_max"`
+		WindGusts10mMax          []*float64 `json:"wind_gusts_10m_max"`
+		WindDirection10mDominant []*float64 `json:"wind_direction_10m_dominant"`
+		ShortwaveRadiationSum    []*float64 `json:"shortwave_radiation_sum"`
+		ET0FaoEvapotranspiration []*float64 `json:"et0_fao_evapotranspiration"`
+		SoilTemperature7Mean     []*float64 `json:"soil_temperature_0_to_7cm_mean"`
+		SoilTemperatureTo28Mean  []*float64 `json:"soil_temperature_7_to_28cm_mean"`
+		Sunrise                  []string   `json:"sunrise"`
+		Sunset                   []string   `json:"sunset"`
+		WeatherCode              []*int     `json:"weather_code"`
+	} `json:"daily"`
 }
 
 func (c *client) fetch(ctx context.Context, baseURL string, params url.Values) (*response, error) {
@@ -174,10 +219,11 @@ func (c *client) fetchHistorical(ctx context.Context, lat, lon float64, from, to
 	params := url.Values{}
 	params.Set("latitude", fmt.Sprintf("%.4f", lat))
 	params.Set("longitude", fmt.Sprintf("%.4f", lon))
-	params.Set("hourly", strings.Join(hourlyVars, ","))
+	//params.Set("hourly", strings.Join(hourlyVars, ","))
+	params.Set("daily", strings.Join(dailyVars, ","))
 	params.Set("start_date", from.Format("2006-01-02"))
 	params.Set("end_date", to.Format("2006-01-02"))
 	params.Set("wind_speed_unit", "kmh")
-	params.Set("timezone", "auto")
+	params.Set("timezone", "Europe/Kiev")
 	return c.fetch(ctx, historicalBaseURL, params)
 }

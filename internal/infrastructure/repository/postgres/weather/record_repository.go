@@ -61,8 +61,16 @@ func (r *recordRepository) SaveBatch(ctx context.Context, records []*rec.Record)
 			forecast_at = EXCLUDED.forecast_at,
 			updated_at = now()
 	`
+
 	for _, record := range records {
-		dataJSON, err := json.Marshal(record.Data)
+		var dataJSON []byte
+		var err error
+		if record.Kind == rec.KindHistorical {
+			dataJSON, err = json.Marshal(record.DailyData)
+		} else {
+			dataJSON, err = json.Marshal(record.Data)
+
+		}
 		if err != nil {
 			return fmt.Errorf("marshal weather data: %w", err)
 		}
@@ -176,6 +184,9 @@ func scanRecord(row interface{ Scan(...any) error }) (*rec.Record, error) {
 	record.Source = rec.Source(sourceStr)
 	record.Kind = rec.Kind(kindStr)
 	if err := json.Unmarshal(dataJSON, &record.Data); err != nil {
+		return nil, fmt.Errorf("unmarshal weather data: %w", err)
+	}
+	if err := json.Unmarshal(dataJSON, &record.DailyData); err != nil {
 		return nil, fmt.Errorf("unmarshal weather data: %w", err)
 	}
 	return &record, nil

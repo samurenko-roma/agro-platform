@@ -31,5 +31,5 @@ type ForecastPoint struct {
 
 type HistoricalPoint struct {
 	Time time.Time
-	Data rec.WeatherData
+	Data rec.DailyWeatherData
 }

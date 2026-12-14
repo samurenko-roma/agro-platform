@@ -71,18 +71,96 @@ func (p *Provider) FetchHistorical(ctx context.Context, lat, lon float64, from, 
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo FetchHistorical: %w", err)
 	}
-	points := make([]provider.HistoricalPoint, 0, len(resp.Hourly.Time))
-	for i, timeStr := range resp.Hourly.Time {
-		t, err := time.ParseInLocation("2006-01-02T15:04", timeStr, time.Local)
+
+	loc, err := time.LoadLocation(resp.Timezone)
+	if err != nil {
+		loc = time.UTC
+	}
+
+	points := make([]provider.HistoricalPoint, 0, len(resp.Daily.Time))
+	for i, timeStr := range resp.Daily.Time {
+		t, err := time.ParseInLocation("2006-01-02", timeStr, time.Local)
 		if err != nil {
 			continue
 		}
 		points = append(points, provider.HistoricalPoint{
 			Time: t,
-			Data: mapHourlyIndex(resp, i),
+			Data: mapDailyIndex(resp, i, loc),
 		})
 	}
 	return points, nil
+}
+
+// mapDailyIndex — маппинг одного дня из Open-Meteo в DailyWeatherData.
+func mapDailyIndex(resp *response, i int, loc *time.Location) rec.DailyWeatherData {
+	d := resp.Daily
+	res := rec.DailyWeatherData{}
+
+	if i < len(d.WeatherCode) {
+		res.WeatherCode = d.WeatherCode[i]
+	}
+
+	if i < len(d.SoilTemperature7Mean) {
+		res.SoilTemperatureTo7Mean = d.SoilTemperature7Mean[i]
+	}
+	if i < len(d.SoilTemperatureTo28Mean) {
+		res.SoilTemperatureTo28Mean = d.SoilTemperatureTo28Mean[i]
+	}
+
+	if i < len(d.Sunrise) && d.Sunrise[i] != "" {
+		if t, err := time.ParseInLocation("2006-01-02T15:04", d.Sunrise[i], loc); err == nil {
+			res.Sunrise = &t
+		}
+	}
+	if i < len(d.Sunset) && d.Sunset[i] != "" {
+		if t, err := time.ParseInLocation("2006-01-02T15:04", d.Sunset[i], loc); err == nil {
+			res.Sunset = &t
+		}
+	}
+
+	if i < len(d.Temperature2mMax) {
+		res.TemperatureMax = d.Temperature2mMax[i]
+	}
+	if i < len(d.Temperature2mMin) {
+		res.TemperatureMin = d.Temperature2mMin[i]
+	}
+	if i < len(d.Temperature2mMean) {
+		res.TemperatureMean = d.Temperature2mMean[i]
+	}
+	if i < len(d.PrecipitationSum) {
+		res.PrecipitationSum = d.PrecipitationSum[i]
+	}
+	if i < len(d.RainSum) {
+		res.RainSum = d.RainSum[i]
+	}
+	if i < len(d.SnowfallSum) {
+		res.SnowfallSum = d.SnowfallSum[i]
+	}
+	if i < len(d.PrecipitationHours) {
+		res.PrecipitationHours = d.PrecipitationHours[i]
+	}
+	if i < len(d.SunshineDuration) {
+		res.SunshineDuration = d.SunshineDuration[i]
+	}
+	if i < len(d.DaylightDuration) {
+		res.DaylightDuration = d.DaylightDuration[i]
+	}
+	if i < len(d.WindSpeed10mMax) {
+		res.WindSpeed10mMax = d.WindSpeed10mMax[i]
+	}
+	if i < len(d.WindGusts10mMax) {
+		res.WindGusts10mMax = d.WindGusts10mMax[i]
+	}
+	if i < len(d.WindDirection10mDominant) {
+		res.WindDirection10mDominant = d.WindDirection10mDominant[i]
+	}
+	if i < len(d.ShortwaveRadiationSum) {
+		res.ShortwaveRadiationSum = d.ShortwaveRadiationSum[i]
+	}
+	if i < len(d.ET0FaoEvapotranspiration) {
+		res.ET0FaoEvapotranspiration = d.ET0FaoEvapotranspiration[i]
+	}
+	return res
 }
 
 // mapHourlyIndex — маппинг одного часа из Open-Meteo в WeatherData.

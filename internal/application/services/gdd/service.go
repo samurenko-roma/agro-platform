@@ -8,7 +8,10 @@ import (
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	batch "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
+	cultivation "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
+	sharedrepo "github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
 type Result struct {
@@ -37,6 +40,13 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 		return &Result{AccumulatedGDD: 0, DaysElapsed: 0}, nil
 	}
 
+	if b.LastGDDCalcAt != nil && time.Since(*b.LastGDDCalcAt) < time.Hour && b.AccumulatedGDD != nil {
+		return &Result{
+			AccumulatedGDD:    *b.AccumulatedGDD,
+			ExpectedHarvestAt: b.ExpectedHarvestAt,
+		}, nil
+	}
+
 	it, err := s.loadItem(ctx, b.CultivatedItemID)
 	if err != nil {
 		return nil, err
@@ -55,7 +65,6 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 		targetGDD = targetGDDFromVariant(v)
 	}
 
-	// 5. Погода за [startedAt, now] — через weather.Service (кэш + провайдер).
 	from := *b.StartedAt
 	to := time.Now()
 	records, err := s.weather.GetHistorical(ctx, lat, lon, from, to)
@@ -79,5 +88,26 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 		}
 	}
 
+	// Сохраняем результат в Batch (кэш).
+	b.UpdateGDD(acc, result.ExpectedHarvestAt)
+	if err := s.saveBatch(ctx, b); err != nil {
+		return nil, fmt.Errorf("gdd: save batch: %w", err)
+	}
+
 	return result, nil
+}
+
+func (s *Service) saveBatch(ctx context.Context, b *batch.Batch) error {
+	_, err := s.uow.Execute(ctx, providers.NewCultivationProvider, func(p sharedrepo.RepositoryProvider, exec uow.Execution) (any, error) {
+		cp, ok := p.(cultivation.CultivationProvider)
+		if !ok {
+			return nil, fmt.Errorf("expected CultivationProvider")
+		}
+		if err := cp.Batches().Save(ctx, b); err != nil {
+			return nil, err
+		}
+		exec.RegisterAggregate(b)
+		return nil, nil
+	})
+	return err
 }
