@@ -3,6 +3,7 @@ package gdd
 import (
 	"context"
 	"fmt"
+	"sort"
 	"time"
 
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
@@ -10,18 +11,23 @@ import (
 	batch "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	cultivation "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/record"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	sharedrepo "github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
 type Result struct {
-	AccumulatedGDD    float64    `json:"accumulatedGdd"`
-	TargetGDD         *float64   `json:"targetGdd"`
-	BaseTemperature   float64    `json:"baseTemperature"`
-	ExpectedHarvestAt *time.Time `json:"expectedHarvestAt"`
-	DaysElapsed       int        `json:"daysElapsed"`
+	AccumulatedGDD    float64     `json:"accumulatedGdd"`
+	TargetGDD         *float64    `json:"targetGdd"`
+	BaseTemperature   float64     `json:"baseTemperature"`
+	ExpectedHarvestAt *time.Time  `json:"expectedHarvestAt"`
+	DaysElapsed       int         `json:"daysElapsed"`
+	DailyTemperatures []DailyTemp `json:"dailyTemperatures,omitempty"` // ← новое
 }
-
+type DailyTemp struct {
+	Date    string  `json:"date"`    // YYYY-MM-DD
+	AvgTemp float64 `json:"avgTemp"` // среднесуточная
+}
 type Service struct {
 	uow     uow.UnitOfWork
 	weather *weathersvc.Service
@@ -40,12 +46,12 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 		return &Result{AccumulatedGDD: 0, DaysElapsed: 0}, nil
 	}
 
-	if b.LastGDDCalcAt != nil && time.Since(*b.LastGDDCalcAt) < time.Hour && b.AccumulatedGDD != nil {
-		return &Result{
-			AccumulatedGDD:    *b.AccumulatedGDD,
-			ExpectedHarvestAt: b.ExpectedHarvestAt,
-		}, nil
-	}
+	//if b.LastGDDCalcAt != nil && time.Since(*b.LastGDDCalcAt) < time.Hour && b.AccumulatedGDD != nil {
+	//	return &Result{
+	//		AccumulatedGDD:    *b.AccumulatedGDD,
+	//		ExpectedHarvestAt: b.ExpectedHarvestAt,
+	//	}, nil
+	//}
 
 	it, err := s.loadItem(ctx, b.CultivatedItemID)
 	if err != nil {
@@ -73,12 +79,14 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 	}
 
 	acc, days := accumulateGDD(records, baseTemp)
+	dailyTemps := buildDailyTemperatures(records)
 
 	result := &Result{
-		AccumulatedGDD:  acc,
-		TargetGDD:       targetGDD,
-		BaseTemperature: baseTemp,
-		DaysElapsed:     days,
+		AccumulatedGDD:    acc,
+		TargetGDD:         targetGDD,
+		BaseTemperature:   baseTemp,
+		DaysElapsed:       days,
+		DailyTemperatures: dailyTemps,
 	}
 
 	if targetGDD != nil && acc < *targetGDD {
@@ -110,4 +118,23 @@ func (s *Service) saveBatch(ctx context.Context, b *batch.Batch) error {
 		return nil, nil
 	})
 	return err
+}
+
+func buildDailyTemperatures(records []*record.Record) []DailyTemp {
+	// Группируем по дням (у нас уже суточные данные в DailyData)
+	result := make([]DailyTemp, 0, len(records))
+	for _, r := range records {
+		if r.DailyData == nil || r.DailyData.TemperatureMean == nil {
+			continue
+		}
+		result = append(result, DailyTemp{
+			Date:    r.Timestamp.Format("2006-01-02"),
+			AvgTemp: *r.DailyData.TemperatureMean,
+		})
+	}
+	// Сортируем по дате (если нужно)
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].Date < result[j].Date
+	})
+	return result
 }
