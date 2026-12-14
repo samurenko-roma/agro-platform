@@ -15,11 +15,11 @@ import (
 )
 
 type Result struct {
-	AccumulatedGDD    float64
-	TargetGDD         *float64
-	BaseTemperature   float64
-	ExpectedHarvestAt *time.Time
-	DaysElapsed       int
+	AccumulatedGDD    float64    `json:"accumulatedGdd"`
+	TargetGDD         *float64   `json:"targetGdd"`
+	BaseTemperature   float64    `json:"baseTemperature"`
+	ExpectedHarvestAt *time.Time `json:"expectedHarvestAt"`
+	DaysElapsed       int        `json:"daysElapsed"`
 }
 
 type Service struct {
