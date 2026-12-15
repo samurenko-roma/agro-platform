@@ -17,7 +17,7 @@ type BatchRepository interface {
 }
 
 type BatchFilter struct {
-	OwnerID          vo.ID
+	OwnerID          *vo.ID
 	ProductionUnitID *vo.ID
 	CultivatedItemID *vo.ID
 	Archived         *bool

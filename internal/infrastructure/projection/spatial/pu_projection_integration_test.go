@@ -27,13 +27,13 @@ func TestGet_NonRootUnit_DoesNotPanic(t *testing.T) {
 	ownerID := vo.NewID()
 	createOrg(t, db, ownerID)
 	fieldName := "Поле"
-	field := pu.New(ownerID, nil, pu.Field, "FIELD01", &fieldName, 1)
+	field := pu.New(ownerID, nil, pu.Field, &fieldName, 1)
 	if err := repo.Save(ctx, field); err != nil {
 		t.Fatalf("save field: %v", err)
 	}
 
 	blockName := "Блок"
-	block := pu.New(ownerID, &field.ID, pu.Block, "FIELD01-BLOCK01", &blockName, 1)
+	block := pu.New(ownerID, field, pu.Block, &blockName, 1)
 	if err := repo.Save(ctx, block); err != nil {
 		t.Fatalf("save block: %v", err)
 	}
@@ -67,7 +67,7 @@ func TestListRoots_UnitWithoutChildren_ChildrenIsEmptySliceNotNil(t *testing.T) 
 	ownerID := vo.NewID()
 	createOrg(t, db, ownerID)
 	name := "Теплица"
-	gh := pu.New(ownerID, nil, pu.Greenhouse, "GH01", &name, 1)
+	gh := pu.New(ownerID, nil, pu.Greenhouse, &name, 1)
 	if err := repo.Save(ctx, gh); err != nil {
 		t.Fatalf("save: %v", err)
 	}

@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,6 +15,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
+	"github.com/samurenkoroma/agro-platform/pkg/db"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
@@ -64,9 +68,10 @@ func NewTestDB(t *testing.T, modules ...string) *TestDB {
 		t.Fatalf("container port: %v", err)
 	}
 
-	dsn := fmt.Sprintf("postgres://agro:agro123@%s:%s/agrodb_test?sslmode=disable", host, port.Port())
+	conf := configs.LoadConfig()
+	conf.Db.Dsn = fmt.Sprintf("postgres://agro:agro123@%s:%s/agrodb_test?sslmode=disable", host, port.Port())
 
-	pool, err := pgxpool.New(ctx, dsn)
+	pool, err := db.NewPool(ctx, conf.Db)
 	if err != nil {
 		t.Fatalf("create pool: %v", err)
 	}
@@ -82,7 +87,7 @@ func NewTestDB(t *testing.T, modules ...string) *TestDB {
 		}
 	}
 
-	return &TestDB{Pool: pool, DSN: dsn}
+	return &TestDB{Pool: pool, DSN: conf.Db.Dsn}
 }
 
 func waitForPing(ctx context.Context, pool *pgxpool.Pool) error {
@@ -120,4 +125,75 @@ func applyMigrations(ctx context.Context, pool *pgxpool.Pool, module string) err
 		}
 	}
 	return nil
+}
+
+func CreateTestOrganization(t *testing.T, db *TestDB, ctx context.Context) vo.ID {
+	t.Helper()
+	ownerID := vo.NewID()
+	_, err := db.Pool.Exec(ctx, `
+		INSERT INTO iam.organizations (id, name, is_active, created_at, updated_at)
+		VALUES ($1, 'Test Farm', true, now(), now())
+	`, ownerID)
+	if err != nil {
+		t.Fatalf("create org: %v", err)
+	}
+	return ownerID
+}
+
+func CreateTestCultivatedItem(t *testing.T, db *TestDB, ctx context.Context) vo.ID {
+	t.Helper()
+	itemID := vo.NewID()
+	profile := map[string]any{
+		"agronomy": map[string]any{
+			"ThermalRequirements": map[string]any{
+				"BaseTemperature":  5,
+				"UpperTemperature": 30,
+			},
+		},
+	}
+	profileJSON, err := json.Marshal(profile)
+	if err != nil {
+		t.Fatalf("marshal profile: %v", err)
+	}
+	_, err = db.Pool.Exec(ctx, `
+		INSERT INTO catalog.cultivated_items (
+			id, name, kind, category, family, growing_profile, metadata, created_at, updated_at
+		) VALUES ($1, 'Чеснок', 'PLANT', 'VEGETABLE', 'Amaryllidaceae', $2, '{}', now(), now())
+	`, itemID, profileJSON)
+	if err != nil {
+		t.Fatalf("create item: %v", err)
+	}
+	return itemID
+}
+
+// createTestProductionUnit — создаём BED в spatial.production_units.
+func CreateTestProductionUnit(t *testing.T, db *TestDB, ctx context.Context, ownerID vo.ID) vo.ID {
+	t.Helper()
+	unitID := vo.NewID()
+	_, err := db.Pool.Exec(ctx, `
+		INSERT INTO spatial.production_units (
+			id, owner_id, type, sequence, status, code, area, properties, created_at, updated_at
+		) VALUES (
+			$1, $2, 'BED', 1, 'empty', $3, 0, '{}', now(), now()
+		)
+	`, unitID, ownerID, "TEST-BED-"+unitID.String())
+	if err != nil {
+		t.Fatalf("create production unit: %v", err)
+	}
+	return unitID
+}
+
+func CreateTestBatch(t *testing.T, db *TestDB, ctx context.Context, ownerID, unitID, itemID vo.ID, startedAt time.Time) vo.ID {
+	t.Helper()
+	batchID := vo.NewID()
+	_, err := db.Pool.Exec(ctx, `
+		INSERT INTO cultivation.batches (
+			id, owner_id, production_unit_id, cultivated_item_id,
+			status, started_at, created_at, updated_at
+		) VALUES ($1, $2, $3, $4, 'growing', $5, now(), now())
+	`, batchID, ownerID, unitID, itemID, startedAt)
+	if err != nil {
+		t.Fatalf("create batch: %v", err)
+	}
+	return batchID
 }

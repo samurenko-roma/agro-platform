@@ -20,7 +20,7 @@ func TestOutbox_AppendFetchMark(t *testing.T) {
 	ctx := context.Background()
 
 	// batch.Started — указатель (после твоей правки events.go)
-	started := batch.NewStarted(vo.NewID(), vo.NewID())
+	started := batch.NewStarted(vo.NewID(), vo.NewID(), vo.NewID(), []batch.Stage{})
 	if err := repo.Append(ctx, []event.DomainEvent{started}); err != nil {
 		t.Fatalf("append: %v", err)
 	}

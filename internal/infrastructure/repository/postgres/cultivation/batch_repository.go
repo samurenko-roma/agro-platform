@@ -123,10 +123,15 @@ func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilte
 		       water_liters, fertilizer_kg, total_cost, harvested_weight_kg, harvested_count,
 		       notes, metadata, created_at, updated_at, archived_at, accumulated_gdd, last_gdd_calc_at
 		FROM cultivation.batches
-		WHERE owner_id = $1
+		WHERE 1=1
 	`
-	args := []any{filter.OwnerID}
-	idx := 2
+	args := []any{}
+	idx := 1
+	if filter.OwnerID != nil {
+		q += fmt.Sprintf(" AND owner_id = $%d", idx)
+		args = append(args, *filter.OwnerID)
+		idx++
+	}
 	if filter.ProductionUnitID != nil {
 		q += fmt.Sprintf(" AND production_unit_id = $%d", idx)
 		args = append(args, *filter.ProductionUnitID)
@@ -142,7 +147,7 @@ func (r *batchRepository) List(ctx context.Context, filter repository.BatchFilte
 		for i, s := range filter.Statuses {
 			statuses[i] = string(s)
 		}
-		q += fmt.Sprintf(" AND status = ANY($%d)", idx)
+		q += fmt.Sprintf(" AND status = ANY($%d::text[])", idx)
 		args = append(args, statuses)
 		idx++
 		_ = idx
@@ -225,7 +230,7 @@ func scanBatch(row interface{ Scan(...any) error }) (*pl.Batch, error) {
 }
 
 func (r *batchRepository) AcquireAdvisoryXactLock(ctx context.Context, key int64) (bool, error) {
-	const q = `SELECT pg_try_advisory_xact_lock($1)`
+	const q = `SELECT pg_try_advisory_xact_lock($1::bigint)`
 	var acquired bool
 	if err := r.db.QueryRow(ctx, q, key).Scan(&acquired); err != nil {
 		return false, err

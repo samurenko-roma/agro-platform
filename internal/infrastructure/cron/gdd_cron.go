@@ -58,6 +58,10 @@ func (s *GDDScheduler) Start(ctx context.Context) {
 	s.cron.Stop()
 }
 
+func (s *GDDScheduler) RunOnce(ctx context.Context) {
+	s.run(ctx)
+}
+
 func (s *GDDScheduler) run(ctx context.Context) {
 	s.log.Info("gdd cron: start")
 
@@ -89,6 +93,10 @@ func (s *GDDScheduler) run(ctx context.Context) {
 
 		for _, b := range batches {
 			if b.StartedAt == nil {
+				continue
+			}
+			if b.OwnerID.IsZero() {
+				s.log.Warn("gdd cron: batch has empty owner_id", "batch_id", b.ID)
 				continue
 			}
 			// TODO: координаты из Organization.location

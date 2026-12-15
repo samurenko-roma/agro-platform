@@ -4,6 +4,7 @@ package postgres_test
 
 import (
 	"context"
+	"log/slog"
 	"testing"
 	"time"
 
@@ -22,7 +23,7 @@ func TestUnitOfWork_PanicInFn_RollsBackAndPoolSurvives(t *testing.T) {
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	u := postgres.NewUnitOfWork(db.Pool, outboxFactory)
+	u := postgres.NewUnitOfWork(db.Pool, outboxFactory, slog.Default())
 
 	// 1. Паника внутри fn — UoW должен восстановиться, откатить tx, вернуть ошибку.
 	_, err := u.Execute(context.Background(),

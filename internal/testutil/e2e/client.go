@@ -68,7 +68,7 @@ func buildApp(t *testing.T, pool *pgxpool.Pool, dsn string) http.Handler {
 		Logger: configs.LoggerConfig{Level: "error"},
 	}
 
-	ctx := logger.WithContext(context.Background(), logger.New("error", nil))
+	ctx := logger.WithContext(context.Background(), logger.New(conf.Logger, nil))
 
 	app, err := bootstrap.Build(ctx, pool, conf)
 	if err != nil {
