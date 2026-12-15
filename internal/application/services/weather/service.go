@@ -120,11 +120,11 @@ func (s *Service) GetForecast(ctx context.Context, lat, lon float64, days int) (
 		}
 		records := make([]*rec.Record, 0, len(points))
 		for _, pt := range points {
-			records = append(records, rec.NewForecast(loc.ID, s.provider.Name(), pt.Time, pt.Data))
+			records = append(records, rec.NewForecastDaily(loc.ID, s.provider.Name(), pt.Time, pt.DailyData))
 		}
-		if err := wp.Records().SaveBatch(ctx, records); err != nil {
-			return nil, err
-		}
+		//if err := wp.Records().SaveBatch(ctx, records); err != nil {
+		//	return nil, err
+		//}
 		for _, r := range records {
 			exec.RegisterAggregate(r)
 		}

@@ -32,6 +32,12 @@ func NewForecast(locationID vo.ID, source Source, forecastFor time.Time, data We
 	return newRecord(locationID, KindForecast, source, forecastFor, &now, data)
 }
 
+func NewForecastDaily(locationID vo.ID, source Source, observedAt time.Time, data DailyWeatherData) *Record {
+	r := newRecord(locationID, KindForecast, source, observedAt, nil, WeatherData{})
+	r.DailyData = &data
+	return r
+}
+
 func NewHistorical(locationID vo.ID, source Source, observedAt time.Time, data WeatherData) *Record {
 	return newRecord(locationID, KindHistorical, source, observedAt, nil, data)
 }

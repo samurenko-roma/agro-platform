@@ -25,8 +25,9 @@ type WeatherProvider interface {
 }
 
 type ForecastPoint struct {
-	Time time.Time
-	Data rec.WeatherData
+	Time      time.Time
+	Data      rec.WeatherData
+	DailyData rec.DailyWeatherData
 }
 
 type HistoricalPoint struct {

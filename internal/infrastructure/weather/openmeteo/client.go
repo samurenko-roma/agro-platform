@@ -11,9 +11,13 @@ import (
 	"time"
 )
 
+type Granularity string
+
 const (
-	forecastBaseURL   = "https://api.open-meteo.com/v1/forecast"
-	historicalBaseURL = "https://archive-api.open-meteo.com/v1/archive"
+	forecastBaseURL               = "https://api.open-meteo.com/v1/forecast"
+	historicalBaseURL             = "https://archive-api.open-meteo.com/v1/archive"
+	GranularityHourly Granularity = "hourly"
+	GranularityDaily  Granularity = "daily"
 )
 
 var hourlyVars = []string{
@@ -201,14 +205,15 @@ func (c *client) fetchCurrent(ctx context.Context, lat, lon float64) (*response,
 	return c.fetch(ctx, forecastBaseURL, params)
 }
 
-func (c *client) fetchForecast(ctx context.Context, lat, lon float64, days int) (*response, error) {
+func (c *client) fetchForecast(ctx context.Context, lat, lon float64, days int, g Granularity) (*response, error) {
 	if days < 1 || days > 16 {
 		days = 7
 	}
+
 	params := url.Values{}
 	params.Set("latitude", fmt.Sprintf("%.4f", lat))
 	params.Set("longitude", fmt.Sprintf("%.4f", lon))
-	params.Set("hourly", strings.Join(hourlyVars, ","))
+	params.Set(string(g), strings.Join(getVars(g), ","))
 	params.Set("forecast_days", fmt.Sprintf("%d", days))
 	params.Set("wind_speed_unit", "kmh")
 	params.Set("timezone", "auto")
@@ -226,4 +231,15 @@ func (c *client) fetchHistorical(ctx context.Context, lat, lon float64, from, to
 	params.Set("wind_speed_unit", "kmh")
 	params.Set("timezone", "Europe/Kiev")
 	return c.fetch(ctx, historicalBaseURL, params)
+}
+
+func getVars(g Granularity) []string {
+	switch g {
+	case GranularityHourly:
+		return hourlyVars
+	case GranularityDaily:
+		return dailyVars
+	default:
+		return []string{}
+	}
 }

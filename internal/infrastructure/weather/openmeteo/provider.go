@@ -14,6 +14,7 @@ type Provider struct {
 }
 
 func NewProvider() *Provider {
+
 	return &Provider{client: newClient()}
 }
 
@@ -48,19 +49,25 @@ func (p *Provider) FetchCurrent(ctx context.Context, lat, lon float64) (*rec.Wea
 }
 
 func (p *Provider) FetchForecast(ctx context.Context, lat, lon float64, days int) ([]provider.ForecastPoint, error) {
-	resp, err := p.client.fetchForecast(ctx, lat, lon, days)
+	resp, err := p.client.fetchForecast(ctx, lat, lon, days, GranularityDaily)
 	if err != nil {
 		return nil, fmt.Errorf("open-meteo FetchForecast: %w", err)
 	}
-	points := make([]provider.ForecastPoint, 0, len(resp.Hourly.Time))
-	for i, timeStr := range resp.Hourly.Time {
-		t, err := time.ParseInLocation("2006-01-02T15:04", timeStr, time.Local)
+
+	loc, err := time.LoadLocation(resp.Timezone)
+	if err != nil {
+		loc = time.UTC
+	}
+
+	points := make([]provider.ForecastPoint, 0, len(resp.Daily.Time))
+	for i, timeStr := range resp.Daily.Time {
+		t, err := time.ParseInLocation("2006-01-02", timeStr, time.Local)
 		if err != nil {
 			continue
 		}
 		points = append(points, provider.ForecastPoint{
-			Time: t,
-			Data: mapHourlyIndex(resp, i),
+			Time:      t,
+			DailyData: mapDailyIndex(resp, i, loc),
 		})
 	}
 	return points, nil

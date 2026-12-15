@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
@@ -27,6 +28,7 @@ type Result struct {
 type DailyTemp struct {
 	Date    string  `json:"date"`    // YYYY-MM-DD
 	AvgTemp float64 `json:"avgTemp"` // среднесуточная
+	Kind    string  `json:"kind"`
 }
 type Service struct {
 	uow     uow.UnitOfWork
@@ -45,13 +47,6 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 	if b.StartedAt == nil || b.Status == batch.BatchPlanned {
 		return &Result{AccumulatedGDD: 0, DaysElapsed: 0}, nil
 	}
-
-	//if b.LastGDDCalcAt != nil && time.Since(*b.LastGDDCalcAt) < time.Hour && b.AccumulatedGDD != nil {
-	//	return &Result{
-	//		AccumulatedGDD:    *b.AccumulatedGDD,
-	//		ExpectedHarvestAt: b.ExpectedHarvestAt,
-	//	}, nil
-	//}
 
 	it, err := s.loadItem(ctx, b.CultivatedItemID)
 	if err != nil {
@@ -79,7 +74,9 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 	}
 
 	acc, days := accumulateGDD(records, baseTemp)
-	dailyTemps := buildDailyTemperatures(records)
+
+	forecast, err := s.weather.GetForecast(ctx, lat, lon, 16)
+	dailyTemps := buildDailyTemperatures(append(records, forecast...))
 
 	result := &Result{
 		AccumulatedGDD:    acc,
@@ -90,10 +87,10 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 	}
 
 	if targetGDD != nil && acc < *targetGDD {
-		expected, err := s.predictHarvest(ctx, lat, lon, acc, *targetGDD, baseTemp)
-		if err == nil && expected != nil {
-			result.ExpectedHarvestAt = expected
-		}
+		//expected, err := s.predictHarvest(ctx, lat, lon, acc, *targetGDD, baseTemp)
+		//if err == nil && expected != nil {
+		//	result.ExpectedHarvestAt = expected
+		//}
 	}
 
 	// Сохраняем результат в Batch (кэш).
@@ -130,6 +127,7 @@ func buildDailyTemperatures(records []*record.Record) []DailyTemp {
 		result = append(result, DailyTemp{
 			Date:    r.Timestamp.Format("2006-01-02"),
 			AvgTemp: *r.DailyData.TemperatureMean,
+			Kind:    strings.ToLower(string(r.Kind)),
 		})
 	}
 	// Сортируем по дате (если нужно)
