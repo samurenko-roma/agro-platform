@@ -170,87 +170,87 @@ func mapDailyIndex(resp *response, i int, loc *time.Location) rec.DailyWeatherDa
 	return res
 }
 
-// mapHourlyIndex — маппинг одного часа из Open-Meteo в WeatherData.
-func mapHourlyIndex(resp *response, i int) rec.WeatherData {
-	h := resp.Hourly
-	d := rec.WeatherData{}
-	if i < len(h.Temperature2m) {
-		d.Temperature = h.Temperature2m[i]
-	}
-	if i < len(h.RelativeHumidity2m) {
-		d.Humidity = h.RelativeHumidity2m[i]
-	}
-	if i < len(h.DewPoint2m) {
-		d.DewPoint = h.DewPoint2m[i]
-	}
-	if i < len(h.ApparentTemperature) {
-		d.TemperatureFeelsLike = h.ApparentTemperature[i]
-	}
-	if i < len(h.PrecipitationProbability) {
-		d.PrecipitationProb = h.PrecipitationProbability[i]
-	}
-	if i < len(h.Precipitation) {
-		d.Precipitation = h.Precipitation[i]
-	}
-	if i < len(h.Rain) {
-		d.Rain = h.Rain[i]
-	}
-	if i < len(h.Snowfall) {
-		d.Snowfall = h.Snowfall[i]
-	}
-	if i < len(h.WeatherCode) {
-		d.WeatherCode = h.WeatherCode[i]
-	}
-	if i < len(h.CloudCover) {
-		d.CloudCover = h.CloudCover[i]
-	}
-	if i < len(h.SurfacePressure) {
-		d.PressureSea = h.SurfacePressure[i]
-	}
-	if i < len(h.WindSpeed10m) {
-		d.WindSpeed = h.WindSpeed10m[i]
-	}
-	if i < len(h.WindDirection10m) {
-		d.WindDirection = h.WindDirection10m[i]
-	}
-	if i < len(h.WindGusts10m) {
-		d.WindGusts = h.WindGusts10m[i]
-	}
-	if i < len(h.ShortwaveRadiation) {
-		d.SolarRadiation = h.ShortwaveRadiation[i]
-	}
-	if i < len(h.UVIndex) {
-		d.UVIndex = h.UVIndex[i]
-	}
-	if i < len(h.SunshineDuration) {
-		d.SunshineDuration = h.SunshineDuration[i]
-	}
-	if i < len(h.SoilTemperature0cm) {
-		d.SoilTemperature0cm = h.SoilTemperature0cm[i]
-	}
-	if i < len(h.SoilTemperature6cm) {
-		d.SoilTemperature6cm = h.SoilTemperature6cm[i]
-	}
-	if i < len(h.SoilMoisture0to1cm) {
-		d.SoilMoisture0_1cm = h.SoilMoisture0to1cm[i]
-	}
-	if i < len(h.SoilMoisture1to3cm) {
-		d.SoilMoisture1_3cm = h.SoilMoisture1to3cm[i]
-	}
-	if i < len(h.ET0FaoEvapotranspiration) {
-		d.Evapotranspiration = h.ET0FaoEvapotranspiration[i]
-	}
-	if i < len(h.VapourPressureDeficit) {
-		d.VapourPressureDef = h.VapourPressureDeficit[i]
-	}
-	if i < len(h.Visibility) {
-		d.Visibility = h.Visibility[i]
-	}
-	if i < len(h.IsDay) {
-		if h.IsDay[i] != nil {
-			isDay := *h.IsDay[i] == 1
-			d.IsDay = &isDay
-		}
-	}
-	return d
-}
+//// mapHourlyIndex — маппинг одного часа из Open-Meteo в WeatherData.
+//func mapHourlyIndex(resp *response, i int) rec.WeatherData {
+//	h := resp.Hourly
+//	d := rec.WeatherData{}
+//	if i < len(h.Temperature2m) {
+//		d.Temperature = h.Temperature2m[i]
+//	}
+//	if i < len(h.RelativeHumidity2m) {
+//		d.Humidity = h.RelativeHumidity2m[i]
+//	}
+//	if i < len(h.DewPoint2m) {
+//		d.DewPoint = h.DewPoint2m[i]
+//	}
+//	if i < len(h.ApparentTemperature) {
+//		d.TemperatureFeelsLike = h.ApparentTemperature[i]
+//	}
+//	if i < len(h.PrecipitationProbability) {
+//		d.PrecipitationProb = h.PrecipitationProbability[i]
+//	}
+//	if i < len(h.Precipitation) {
+//		d.Precipitation = h.Precipitation[i]
+//	}
+//	if i < len(h.Rain) {
+//		d.Rain = h.Rain[i]
+//	}
+//	if i < len(h.Snowfall) {
+//		d.Snowfall = h.Snowfall[i]
+//	}
+//	if i < len(h.WeatherCode) {
+//		d.WeatherCode = h.WeatherCode[i]
+//	}
+//	if i < len(h.CloudCover) {
+//		d.CloudCover = h.CloudCover[i]
+//	}
+//	if i < len(h.SurfacePressure) {
+//		d.PressureSea = h.SurfacePressure[i]
+//	}
+//	if i < len(h.WindSpeed10m) {
+//		d.WindSpeed = h.WindSpeed10m[i]
+//	}
+//	if i < len(h.WindDirection10m) {
+//		d.WindDirection = h.WindDirection10m[i]
+//	}
+//	if i < len(h.WindGusts10m) {
+//		d.WindGusts = h.WindGusts10m[i]
+//	}
+//	if i < len(h.ShortwaveRadiation) {
+//		d.SolarRadiation = h.ShortwaveRadiation[i]
+//	}
+//	if i < len(h.UVIndex) {
+//		d.UVIndex = h.UVIndex[i]
+//	}
+//	if i < len(h.SunshineDuration) {
+//		d.SunshineDuration = h.SunshineDuration[i]
+//	}
+//	if i < len(h.SoilTemperature0cm) {
+//		d.SoilTemperature0cm = h.SoilTemperature0cm[i]
+//	}
+//	if i < len(h.SoilTemperature6cm) {
+//		d.SoilTemperature6cm = h.SoilTemperature6cm[i]
+//	}
+//	if i < len(h.SoilMoisture0to1cm) {
+//		d.SoilMoisture0_1cm = h.SoilMoisture0to1cm[i]
+//	}
+//	if i < len(h.SoilMoisture1to3cm) {
+//		d.SoilMoisture1_3cm = h.SoilMoisture1to3cm[i]
+//	}
+//	if i < len(h.ET0FaoEvapotranspiration) {
+//		d.Evapotranspiration = h.ET0FaoEvapotranspiration[i]
+//	}
+//	if i < len(h.VapourPressureDeficit) {
+//		d.VapourPressureDef = h.VapourPressureDeficit[i]
+//	}
+//	if i < len(h.Visibility) {
+//		d.Visibility = h.Visibility[i]
+//	}
+//	if i < len(h.IsDay) {
+//		if h.IsDay[i] != nil {
+//			isDay := *h.IsDay[i] == 1
+//			d.IsDay = &isDay
+//		}
+//	}
+//	return d
+//}

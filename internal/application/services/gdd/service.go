@@ -76,6 +76,9 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 	acc, days := accumulateGDD(records, baseTemp)
 
 	forecast, err := s.weather.GetForecast(ctx, lat, lon, 16)
+	if err != nil {
+		return nil, fmt.Errorf("gdd: get forecast weather: %w", err)
+	}
 	dailyTemps := buildDailyTemperatures(append(records, forecast...))
 
 	result := &Result{
@@ -86,12 +89,12 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 		DailyTemperatures: dailyTemps,
 	}
 
-	if targetGDD != nil && acc < *targetGDD {
-		//expected, err := s.predictHarvest(ctx, lat, lon, acc, *targetGDD, baseTemp)
-		//if err == nil && expected != nil {
-		//	result.ExpectedHarvestAt = expected
-		//}
-	}
+	//if targetGDD != nil && acc < *targetGDD {
+	//expected, err := s.predictHarvest(ctx, lat, lon, acc, *targetGDD, baseTemp)
+	//if err == nil && expected != nil {
+	//	result.ExpectedHarvestAt = expected
+	//}
+	//}
 
 	// Сохраняем результат в Batch (кэш).
 	b.UpdateGDD(acc, result.ExpectedHarvestAt)
