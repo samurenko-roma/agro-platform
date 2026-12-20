@@ -93,42 +93,15 @@ func (s *Service) GetForecast(ctx context.Context, lat, lon float64, days int) (
 			return nil, err
 		}
 
-		//now := time.Now()
-		//cached, err := wp.Records().ListForecast(ctx, loc.ID, now)
-		//if err != nil {
-		//	return nil, err
-		//}
-		//// Если есть прогноз на ближайшие сутки — считаем свежим.
-		//if len(cached) > 0 {
-		//	// «Свежесть» — по forecast_at самой свежей записи.
-		//	freshest := cached[0].ForecastAt
-		//	for _, r := range cached {
-		//		if r.ForecastAt != nil && (freshest == nil || r.ForecastAt.After(*freshest)) {
-		//			freshest = r.ForecastAt
-		//		}
-		//	}
-		//	if freshest != nil && time.Since(*freshest) < ForecastTTL {
-		//		result = cached
-		//		return nil, nil
-		//	}
-		//}
-
 		// Запрос к провайдеру.
 		points, err := s.provider.FetchForecast(ctx, lat, lon, days)
 		if err != nil {
 			return nil, fmt.Errorf("fetch forecast: %w", err)
 		}
-		records := make([]*rec.Record, 0, len(points))
 		for _, pt := range points {
-			records = append(records, rec.NewForecastDaily(loc.ID, s.provider.Name(), pt.Time, pt.DailyData))
+			result = append(result, rec.NewForecastDaily(loc.ID, s.provider.Name(), pt.Time, pt.DailyData))
 		}
-		//if err := wp.Records().SaveBatch(ctx, records); err != nil {
-		//	return nil, err
-		//}
-		for _, r := range records {
-			exec.RegisterAggregate(r)
-		}
-		result = records
+
 		return nil, nil
 	})
 	return result, err

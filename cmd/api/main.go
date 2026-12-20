@@ -52,14 +52,9 @@ func main() {
 		baseLogger.Error("failed to build app", "error", err)
 		os.Exit(1)
 	}
-	defer func() {
-		_ = app.Publisher.Close()
-	}()
+	defer func() { _ = app.Publisher.Close() }()
 	for _, b := range app.Consumers {
-		defer func() {
-			_ = b.Consumer.Close()
-		}()
-
+		defer func() { _ = b.Consumer.Close() }()
 	}
 
 	go app.GDDScheduler.Start(ctx)
