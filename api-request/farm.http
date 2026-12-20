@@ -105,7 +105,16 @@ Content-Type: application/json
   "id": "13fecc15-f78e-4cfa-8f01-cf6326d5a9ba"
 }
 ###
-POST http://{{host}}/api/commands/account.switch_organization
+POST http://{{host}}/api/commands/account.organization.create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "tesфцфцввt"
+}
+
+###
+POST http://{{host}}/api/commands/account.organization.switch
 Authorization: Bearer {{token}}
 Content-Type: application/json
 

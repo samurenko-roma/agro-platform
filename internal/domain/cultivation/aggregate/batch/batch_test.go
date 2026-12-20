@@ -4,8 +4,9 @@ import (
 	"testing"
 	"time"
 
-	pl "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
+	"github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	gp "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/growing_plan"
+	ev "github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
 
@@ -15,9 +16,93 @@ var (
 	itemID  = vo.NewID()
 )
 
-func newBatch(t *testing.T) *pl.Batch {
+// domain/cultivation/aggregate/batch/events_test.go
+
+func TestEventRegistry_AllBatchEventsRegistered(t *testing.T) {
+	cases := []struct {
+		eventType string
+		check     func(t *testing.T, e ev.DomainEvent)
+	}{
+		{
+			batch.EventPlanned,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Planned); !ok {
+					t.Errorf("expected *Planned, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventStarted,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Started); !ok {
+					t.Errorf("expected *Started, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventFruiting,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Fruiting); !ok {
+					t.Errorf("expected *Fruiting, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventHarvesting,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Harvesting); !ok {
+					t.Errorf("expected *Harvesting, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventCompleted,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Completed); !ok {
+					t.Errorf("expected *Completed, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventFailed,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Failed); !ok {
+					t.Errorf("expected *Failed, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventArchived,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Archived); !ok {
+					t.Errorf("expected *Archived, got %T", e)
+				}
+			},
+		},
+		{
+			batch.EventHarvested,
+			func(t *testing.T, e ev.DomainEvent) {
+				if _, ok := e.(*batch.Harvested); !ok {
+					t.Errorf("expected *Harvested, got %T", e)
+				}
+			},
+		},
+	}
+
+	for _, c := range cases {
+		t.Run(c.eventType, func(t *testing.T) {
+			e, ok := ev.NewFromType(c.eventType)
+			if !ok {
+				t.Fatalf("event %s not registered", c.eventType)
+			}
+			c.check(t, e)
+		})
+	}
+}
+
+func newBatch(t *testing.T) *batch.Batch {
 	t.Helper()
-	p, err := pl.New(ownerID, unitID, itemID, nil, nil, nil)
+	p, err := batch.New(ownerID, unitID, itemID, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -26,30 +111,30 @@ func newBatch(t *testing.T) *pl.Batch {
 }
 
 func TestNew_Defaults(t *testing.T) {
-	p, err := pl.New(ownerID, unitID, itemID, nil, nil, nil)
+	p, err := batch.New(ownerID, unitID, itemID, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	if p.Status != pl.BatchPlanned {
+	if p.Status != batch.BatchPlanned {
 		t.Errorf("Status: got %s, want planned", p.Status)
 	}
 	if p.StartedAt != nil {
 		t.Error("PlantedAt should be nil")
 	}
 	events := p.PullEvents()
-	if len(events) != 1 || events[0].EventType() != pl.EventPlanned {
+	if len(events) != 1 || events[0].EventType() != batch.EventPlanned {
 		t.Fatalf("expected EventPlanned, got %v", events)
 	}
 }
 
 func TestNew_Validation(t *testing.T) {
-	if _, err := pl.New("", unitID, itemID, nil, nil, nil); err != pl.ErrOwnerRequired {
+	if _, err := batch.New("", unitID, itemID, nil, nil, nil); err != batch.ErrOwnerRequired {
 		t.Errorf("owner: got %v", err)
 	}
-	if _, err := pl.New(ownerID, "", itemID, nil, nil, nil); err != pl.ErrUnitRequired {
+	if _, err := batch.New(ownerID, "", itemID, nil, nil, nil); err != batch.ErrUnitRequired {
 		t.Errorf("unit: got %v", err)
 	}
-	if _, err := pl.New(ownerID, unitID, "", nil, nil, nil); err != pl.ErrItemRequired {
+	if _, err := batch.New(ownerID, unitID, "", nil, nil, nil); err != batch.ErrItemRequired {
 		t.Errorf("item: got %v", err)
 	}
 }
@@ -94,14 +179,14 @@ func TestStart_SetsPlantedAt(t *testing.T) {
 	if err := p.Start(); err != nil {
 		t.Fatalf("Start: %v", err)
 	}
-	if p.Status != pl.BatchGrowing {
+	if p.Status != batch.BatchGrowing {
 		t.Errorf("Status: got %s", p.Status)
 	}
 	if p.StartedAt == nil {
 		t.Error("PlantedAt should be set")
 	}
 	events := p.PullEvents()
-	if len(events) != 1 || events[0].EventType() != pl.EventStarted {
+	if len(events) != 1 || events[0].EventType() != batch.EventStarted {
 		t.Fatalf("expected EventStarted, got %v", events)
 	}
 }
@@ -109,7 +194,7 @@ func TestStart_SetsPlantedAt(t *testing.T) {
 func TestStart_AlreadyGrowing_Error(t *testing.T) {
 	p := newBatch(t)
 	_ = p.Start()
-	if err := p.Start(); err != pl.ErrInvalidTransition {
+	if err := p.Start(); err != batch.ErrInvalidTransition {
 		t.Errorf("got %v, want ErrInvalidTransition", err)
 	}
 }
@@ -128,7 +213,7 @@ func TestStatusFlow_PlannedGrowingFruitingHarvestingCompleted(t *testing.T) {
 	if err := p.Complete(); err != nil {
 		t.Fatal(err)
 	}
-	if p.Status != pl.BatchCompleted {
+	if p.Status != batch.BatchCompleted {
 		t.Errorf("Status: got %s", p.Status)
 	}
 	if p.CompletedAt == nil {
@@ -150,7 +235,7 @@ func TestFail_FromAnyActive(t *testing.T) {
 	if err := p.Fail(); err != nil {
 		t.Fatal(err)
 	}
-	if p.Status != pl.BatchFailed {
+	if p.Status != batch.BatchFailed {
 		t.Errorf("Status: got %s", p.Status)
 	}
 }
@@ -158,7 +243,7 @@ func TestFail_FromAnyActive(t *testing.T) {
 func TestArchive_Twice_Error(t *testing.T) {
 	p := newBatch(t)
 	_ = p.Archive()
-	if err := p.Archive(); err != pl.ErrAlreadyArchived {
+	if err := p.Archive(); err != batch.ErrAlreadyArchived {
 		t.Errorf("got %v", err)
 	}
 }
@@ -166,7 +251,7 @@ func TestArchive_Twice_Error(t *testing.T) {
 func TestSetSpacing_Invalid(t *testing.T) {
 	p := newBatch(t)
 	neg := -1.0
-	if err := p.SetSpacing(&pl.Spacing{DepthCM: &neg}); err != pl.ErrInvalidSpacing {
+	if err := p.SetSpacing(&batch.Spacing{DepthCM: &neg}); err != batch.ErrInvalidSpacing {
 		t.Errorf("got %v", err)
 	}
 }
@@ -174,21 +259,21 @@ func TestSetSpacing_Invalid(t *testing.T) {
 func TestSetQuantity_Invalid(t *testing.T) {
 	p := newBatch(t)
 	neg := -5
-	if err := p.SetQuantity(&neg, nil, nil, nil); err != pl.ErrInvalidQuantity {
+	if err := p.SetQuantity(&neg, nil, nil, nil); err != batch.ErrInvalidQuantity {
 		t.Errorf("got %v", err)
 	}
 }
 
 func TestComplete_FromPlanned_Error(t *testing.T) {
 	p := newBatch(t)
-	if err := p.Complete(); err != pl.ErrInvalidTransition {
+	if err := p.Complete(); err != batch.ErrInvalidTransition {
 		t.Errorf("got %v", err)
 	}
 }
 
 func TestPlantedAt_PastDate_NoChangeOnStart(t *testing.T) {
 	past := time.Now().Add(-24 * time.Hour)
-	p, _ := pl.New(ownerID, unitID, itemID, nil, nil, &past)
+	p, _ := batch.New(ownerID, unitID, itemID, nil, nil, &past)
 	_ = p.Start()
 	if p.StartedAt == nil || !p.StartedAt.Equal(past) {
 		t.Error("PlantedAt should stay as past date")

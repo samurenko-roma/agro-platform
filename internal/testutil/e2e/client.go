@@ -16,6 +16,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/bootstrap"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
 	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
+	rabbitmqtest "github.com/samurenkoroma/agro-platform/internal/testutil/rabbitmq"
 	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
 
@@ -64,8 +65,9 @@ func buildApp(t *testing.T, pool *pgxpool.Pool, dsn string) http.Handler {
 			RefreshTTL: 24 * time.Hour,
 			Issuer:     "agro-platform-test",
 		},
-		Server: configs.ServerConfig{ApiPort: ":0"},
-		Logger: configs.LoggerConfig{Level: "error"},
+		Server:   configs.ServerConfig{ApiPort: ":0"},
+		Logger:   configs.LoggerConfig{Level: "error"},
+		RabbitMQ: rabbitmqtest.NewTestRabbitMQ(t),
 	}
 
 	ctx := logger.WithContext(context.Background(), logger.New(conf.Logger, nil))
@@ -97,8 +99,9 @@ func (c *Client) SetupOrg(t *testing.T, email, username, password, orgName strin
 	}
 	c.accessToken = extractToken(loginEnv.Data)
 
-	createEnv := c.Command("account.create_organization", map[string]any{"name": orgName})
+	createEnv := c.Command("account.organization.create", map[string]any{"name": orgName})
 	if !createEnv.Success {
+		t.Logf("data: %s", string(createEnv.Data))
 		t.Fatalf("create_organization: %+v", createEnv.Error)
 	}
 	// DTO отдаёт {id, name}
@@ -110,7 +113,7 @@ func (c *Client) SetupOrg(t *testing.T, email, username, password, orgName strin
 		t.Fatalf("create_organization returned empty id, data=%s", string(createEnv.Data))
 	}
 
-	switchEnv := c.Command("account.switch_organization", map[string]any{
+	switchEnv := c.Command("account.organization.switch", map[string]any{
 		"organization_id": orgData.ID,
 	})
 	if !switchEnv.Success {
@@ -133,7 +136,7 @@ func extractToken(data json.RawMessage) string {
 
 // Command бьёт POST /api/commands {"command": name, "data": data}.
 func (c *Client) Command(name string, data any) Envelope {
-	return c.postAuthed("/api/commands", map[string]any{"command": name, "data": data})
+	return c.postAuthed(fmt.Sprintf("/api/commands/%s", name), data)
 }
 
 // Query бьёт POST /api/queries {"query": name, "data": data}.

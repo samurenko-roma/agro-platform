@@ -3,8 +3,10 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
@@ -171,7 +173,7 @@ func (r *userRepository) FindByEmail(ctx context.Context, email string) (*domain
 	)
 
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, domain.ErrUserNotFound
 		}
 		return nil, fmt.Errorf("failed to find user by email: %w", err)
@@ -218,7 +220,7 @@ func (r *userRepository) FindByUsername(ctx context.Context, username string) (*
 	)
 
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, domain.ErrUserNotFound
 		}
 		return nil, fmt.Errorf("failed to find user by username: %w", err)

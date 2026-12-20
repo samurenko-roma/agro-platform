@@ -12,8 +12,8 @@ import (
 
 func newClient(t *testing.T) *e2e.Client {
 	t.Helper()
-	c := e2e.NewClient(t, "account", "operations")
-	c.SetupOrg(t, "farmer@example.com", "farmer", "secret123", "Тестовая ферма")
+	c := e2e.NewClient(t, "iam", "spatial", "catalog", "cultivation", "operations", "weather", "system")
+	c.SetupOrg(t, "farmer@example.com", "farmer", "secret123", "Тестовая фермаw")
 	return c
 }
 
@@ -32,7 +32,7 @@ type taskDTO struct {
 func TestE2E_Task_Create(t *testing.T) {
 	c := newClient(t)
 
-	env := c.Command("operations.create_task", map[string]any{
+	env := c.Command("operations.task.create", map[string]any{
 		"title": "Полить рассаду", "priority": "HIGH",
 	})
 	if !env.Success {
