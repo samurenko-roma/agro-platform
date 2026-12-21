@@ -18,4 +18,8 @@ POST http://{{host}}/api/queries/weather.historical
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
-{"latitude": 45.92, "longitude": 30.01, "from":  "2025-01-01", "to":  "2026-12-01"}
+{
+  "locationId": "d653c239-680c-48df-aa45-3c1c795a2001",
+  "from":  "2026-01-01",
+  "to":  "2026-12-01"
+}

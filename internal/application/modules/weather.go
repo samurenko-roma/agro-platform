@@ -3,10 +3,11 @@ package modules
 import (
 	weatherQ "github.com/samurenkoroma/agro-platform/internal/application/queries/weather"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
+	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 )
 
-func MakeWeatherModule(svc *weathersvc.Service) Module {
-	wProj := weatherQ.NewHandler(svc)
+func MakeWeatherModule(uow uow.UnitOfWork) Module {
+	wProj := weatherQ.NewHandler(weathersvc.NewService(uow), uow)
 	return Module{
 
 		Queries: []*QueryCNF{

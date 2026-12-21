@@ -27,6 +27,7 @@ type ProductionUnit struct {
 	Code       string
 	Area       float64
 	Geometry   vo.Geometry
+	LocationID *vo.ID
 	Properties *Properties
 	Status     ProductionUnitStatus
 	Sequence   int

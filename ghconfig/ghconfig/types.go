@@ -245,7 +245,7 @@ const (
 	// ScheduleCycle — duty cycle по uptime (RTC не нужен, в отличие от
 	// DAILY_TIME_RANGE): OnDurationMs держит action.value, затем
 	// OffDurationMs держит логическое отрицание, повторять. Стартует
-	// ВСЕГДА с ON-фазы сразу после регистрации (см. scheduler.c) —
+	// ВСЕГДА с ON-фазы сразу после регистрации (см. cron.c) —
 	// только для target типа bool (та же оговорка, что у
 	// DAILY_TIME_RANGE — "отрицание" float32-уставки не определено).
 	ScheduleCycle ScheduleType = "CYCLE"

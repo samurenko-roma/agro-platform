@@ -2,17 +2,26 @@ package weather
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
 	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
+	"github.com/samurenkoroma/agro-platform/internal/application/uow"
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	weatherrepo "github.com/samurenkoroma/agro-platform/internal/domain/weather/repository"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
+	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
 
-type Handler struct{ svc *weathersvc.Service }
+type Handler struct {
+	svc *weathersvc.Service
+	uow uow.UnitOfWork
+}
 
-func NewHandler(svc *weathersvc.Service) Handler {
-	return Handler{svc: svc}
+func NewHandler(svc *weathersvc.Service, u uow.UnitOfWork) Handler {
+	return Handler{svc: svc, uow: u}
 }
 
 type GetCurrentQuery struct {
@@ -67,10 +76,9 @@ func (h *Handler) CurrentForOrg(ctx context.Context, payload any) (any, error) {
 }
 
 type GetHistoricalQuery struct {
-	Latitude  float64    `json:"latitude" validate:"required"`
-	Longitude float64    `json:"longitude" validate:"required"`
-	From      utils.Date `json:"from" validate:"required"`
-	To        utils.Date `json:"to" validate:"required"`
+	LocationId string     `json:"locationId" validate:"required"`
+	From       utils.Date `json:"from" validate:"required"`
+	To         utils.Date `json:"to" validate:"required"`
 }
 
 // GetHistorical
@@ -82,11 +90,23 @@ func (h *Handler) GetHistorical(ctx context.Context, payload any) (any, error) {
 	if !ok {
 		return nil, queries.ErrInvalidQueryType
 	}
-	records, err := h.svc.GetHistorical(ctx, q.Latitude, q.Longitude, q.From.Time, q.To.Time)
-	if err != nil {
-		return nil, err
-	}
-	return toDetailList(records), nil
+	return h.uow.Execute(ctx, providers.NewWeatherProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		wp, ok := p.(weatherrepo.WeatherProvider)
+		if !ok {
+			return nil, fmt.Errorf("expected WeatherProvider, got %T", p)
+		}
+		locId := vo.ID(q.LocationId)
+		records, err := wp.Records().ListHistorical(ctx, weatherrepo.RecordFilter{
+			LocationID: &locId,
+			From:       &q.From.Time,
+			To:         &q.To.Time,
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		return toDetailList(records), nil
+	})
 }
 
 type GetForecastQuery struct {

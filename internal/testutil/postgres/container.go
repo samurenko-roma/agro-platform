@@ -140,6 +140,20 @@ func CreateTestOrganization(t *testing.T, db *TestDB, ctx context.Context) vo.ID
 	return ownerID
 }
 
+func CreateTestLocation(t *testing.T, db *TestDB, ctx context.Context) vo.ID {
+	t.Helper()
+
+	locId := vo.NewID()
+	_, err := db.Pool.Exec(ctx, `
+		INSERT INTO weather.locations (id, cell, created_at, updated_at)
+		VALUES ($1, ST_SetSRID(ST_MakePoint($2, $3), 4326), now(), now())
+	`, locId, 45.9, 30)
+	if err != nil {
+		t.Fatalf("create location: %v", err)
+	}
+	return locId
+}
+
 func CreateTestCultivatedItem(t *testing.T, db *TestDB, ctx context.Context) vo.ID {
 	t.Helper()
 	itemID := vo.NewID()

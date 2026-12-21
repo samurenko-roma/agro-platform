@@ -57,7 +57,7 @@ func main() {
 		defer func() { _ = b.Consumer.Close() }()
 	}
 
-	go app.GDDScheduler.Start(ctx)
+	go app.Scheduler.Start(ctx)
 	go app.Relay.Run(ctx)
 
 	for _, b := range app.Consumers {

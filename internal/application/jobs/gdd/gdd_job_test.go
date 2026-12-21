@@ -1,7 +1,6 @@
-// infrastructure/cron/gdd_cron_test.go
 //go:build integration
 
-package cron_test
+package gdd_test
 
 import (
 	"context"
@@ -9,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	gddjob "github.com/samurenkoroma/agro-platform/internal/application/jobs/gdd"
 	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/services/gdd"
 	"github.com/samurenkoroma/agro-platform/internal/application/services/weather"
@@ -17,30 +17,13 @@ import (
 	cultivation "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
 	rec "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/record"
 	weatherprovider "github.com/samurenkoroma/agro-platform/internal/domain/weather/provider"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/cron"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	sharedrepo "github.com/samurenkoroma/agro-platform/internal/shared/repository"
 	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
 )
 
-type mockWeatherProvider struct {
-	historical []weatherprovider.HistoricalPoint
-	forecast   []weatherprovider.ForecastPoint
-}
-
-func (m *mockWeatherProvider) Name() rec.Source { return rec.SourceOpenMeteo }
-func (m *mockWeatherProvider) FetchCurrent(ctx context.Context, lat, lon float64) (*rec.WeatherData, error) {
-	return &rec.WeatherData{}, nil
-}
-func (m *mockWeatherProvider) FetchForecast(ctx context.Context, lat, lon float64, days int) ([]weatherprovider.ForecastPoint, error) {
-	return m.forecast, nil
-}
-func (m *mockWeatherProvider) FetchHistorical(ctx context.Context, lat, lon float64, from, to time.Time) ([]weatherprovider.HistoricalPoint, error) {
-	return m.historical, nil
-}
-
-func TestGDDScheduler_Run(t *testing.T) {
+func TestGDDJob_Run(t *testing.T) {
 	db := dbtest.NewTestDB(t, "iam", "catalog", "spatial", "cultivation", "weather")
 	ctx := context.Background()
 
@@ -67,8 +50,8 @@ func TestGDDScheduler_Run(t *testing.T) {
 	unitID := dbtest.CreateTestProductionUnit(t, db, ctx, ownerID)
 	batchID := dbtest.CreateTestBatch(t, db, ctx, ownerID, unitID, itemID, now.AddDate(0, 0, -5))
 
-	scheduler := cron.NewGDDScheduler(u, gddSvc, slog.Default())
-	scheduler.RunOnce(ctx)
+	job := gddjob.NewJob(u, gddSvc, slog.Default())
+	job.Run(ctx)
 
 	var b *batch.Batch
 	_, err := u.Execute(ctx, providers.NewCultivationProvider, func(p sharedrepo.RepositoryProvider, _ unitOfWork.Execution) (any, error) {
@@ -97,5 +80,3 @@ func TestGDDScheduler_Run(t *testing.T) {
 		t.Error("LastGDDCalcAt not set")
 	}
 }
-
-func ptr[T any](v T) *T { return &v }
