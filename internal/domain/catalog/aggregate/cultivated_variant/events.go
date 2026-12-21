@@ -17,6 +17,8 @@ const (
 )
 
 func init() {
+	ev.Register(EventVariantCreated, func() ev.DomainEvent { return &VariantCreated{} })
+	ev.Register(EventVariantArchived, func() ev.DomainEvent { return &VariantArchived{} })
 }
 
 type VariantCreated struct {
