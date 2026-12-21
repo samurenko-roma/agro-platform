@@ -14,8 +14,6 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
-const lockKey = int64(2026121401)
-
 type Job struct {
 	uow    uow.UnitOfWork
 	wthSvc *weather.Service

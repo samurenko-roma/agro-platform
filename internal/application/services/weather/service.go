@@ -134,8 +134,6 @@ func (s *Service) GetHistorical(ctx context.Context, location *location.Location
 	return records, nil
 }
 
-func ptrKind(k rec.Kind) *rec.Kind { return &k }
-
 // GetCurrentForOrganization — текущая погода для организации.
 // Берёт location из iam.organizations (Point), snap → cell → weather.
 func (s *Service) GetCurrentForOrganization(ctx context.Context, orgID vo.ID) (*rec.Record, error) {
