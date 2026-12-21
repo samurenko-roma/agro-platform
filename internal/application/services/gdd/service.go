@@ -35,8 +35,8 @@ type Service struct {
 	weather *weathersvc.Service
 }
 
-func NewService(u uow.UnitOfWork, w *weathersvc.Service) *Service {
-	return &Service{uow: u, weather: w}
+func NewService(u uow.UnitOfWork) *Service {
+	return &Service{uow: u, weather: weathersvc.NewService(u)}
 }
 
 func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lon float64) (*Result, error) {
@@ -44,6 +44,17 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 	if err != nil {
 		return nil, err
 	}
+
+	pu, err := s.loadProductionUnit(ctx, b.ProductionUnitID, ownerID)
+	if err != nil {
+		return nil, err
+	}
+
+	loc, err := s.loadLocation(ctx, *pu.LocationID)
+	if err != nil {
+		return nil, err
+	}
+
 	if b.StartedAt == nil || b.Status == batch.BatchPlanned {
 		return &Result{AccumulatedGDD: 0, DaysElapsed: 0}, nil
 	}
@@ -68,7 +79,7 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 
 	from := *b.StartedAt
 	to := time.Now()
-	records, err := s.weather.GetHistorical(ctx, lat, lon, from, to)
+	records, err := s.loadHistory(ctx, loc.ID, from, to)
 	if err != nil {
 		return nil, fmt.Errorf("gdd: get historical weather: %w", err)
 	}

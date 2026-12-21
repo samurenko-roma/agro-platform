@@ -9,18 +9,17 @@ import (
 	_ "github.com/lib/pq"
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/eventhandlers"
+	gddjob "github.com/samurenkoroma/agro-platform/internal/application/jobs/gdd"
+	"github.com/samurenkoroma/agro-platform/internal/application/jobs/weather"
 	"github.com/samurenkoroma/agro-platform/internal/application/modules"
 	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
 	"github.com/samurenkoroma/agro-platform/internal/application/queries"
-	"github.com/samurenkoroma/agro-platform/internal/application/services/gdd"
-	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/cron"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/messaging/rabbitmq"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/weather/openmeteo"
 	http2 "github.com/samurenkoroma/agro-platform/internal/interfaces/http"
 	configs "github.com/samurenkoroma/agro-platform/internal/shared/config"
 	"github.com/samurenkoroma/agro-platform/pkg/logger"
@@ -32,6 +31,12 @@ type ConsumerBinding struct {
 	Handlers event.Handlers
 }
 
+type Job struct {
+	Name     string // для логов
+	Schedule string // cron-выражение ("15 0 * * *")
+	Run      func(ctx context.Context)
+}
+
 type App struct {
 	DB            unitOfWork.DB
 	Uow           unitOfWork.UnitOfWork
@@ -41,7 +46,7 @@ type App struct {
 	Relay         *outbox.Relay
 	Publisher     *rabbitmq.Publisher
 	Consumers     []ConsumerBinding // ← новое
-	GDDScheduler  *cron.GDDScheduler
+	Scheduler     *cron.Scheduler
 }
 
 func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App, error) {
@@ -100,18 +105,12 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	commandRouter := commands.NewRouter()
 	queryRouter := queries.NewRouter()
 
-	provider := openmeteo.NewProvider()
-	weatherSvc := weathersvc.NewService(uow, provider)
-
-	// Создаем сервисы (как раньше)
-	gddSvc := gdd.NewService(uow, weatherSvc)
-
 	appModules := []modules.Module{
 		modules.MakeAccountModule(uow, jwtService),
 		modules.MakeCatalogModule(uow, pool),
 		modules.MakeSpatialModule(uow, pool),
-		modules.MakeCultivationModule(uow, pool, weatherSvc),
-		modules.MakeWeatherModule(weatherSvc),
+		modules.MakeCultivationModule(uow, pool),
+		modules.MakeWeatherModule(uow),
 		modules.MakeInventoryModule(uow, pool),
 		modules.MakeOperationsModule(uow, pool),
 	}
@@ -130,7 +129,18 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		Logger:        apiLog,
 	})
 
-	relay := outbox.NewRelay(outboxReader, rmqPublisher, outboxLog)
+	schedulerLog := base.With("component", "scheduler")
+	scheduler := cron.NewScheduler(schedulerLog)
+	scheduler.Register(cron.Job{
+		Name:     "gdd",
+		Schedule: "15 0 * * *",
+		Worker:   gddjob.NewJob(uow),
+	})
+	scheduler.Register(cron.Job{
+		Name:     "weather sync",
+		Schedule: "2 * * * *",
+		Worker:   weather.NewJob(uow),
+	})
 
 	return &App{
 		DB:            pool,
@@ -138,9 +148,9 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		CommandRouter: commandRouter,
 		QueryRouter:   queryRouter,
 		HTTPHandler:   httpHandler,
-		Relay:         relay,
+		Relay:         outbox.NewRelay(outboxReader, rmqPublisher, outboxLog),
 		Publisher:     rmqPublisher,
 		Consumers:     consumers,
-		GDDScheduler:  cron.NewGDDScheduler(uow, gddSvc, base),
+		Scheduler:     scheduler,
 	}, nil
 }

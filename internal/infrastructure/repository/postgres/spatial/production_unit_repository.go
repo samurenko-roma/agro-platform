@@ -131,7 +131,7 @@ func (r *productionUnitRepository) Save(ctx context.Context, unit *pu.Production
 
 func (r *productionUnitRepository) GetByID(ctx context.Context, id vo.ID, orgId vo.ID) (*pu.ProductionUnit, error) {
 	query := `SELECT id, owner_id, parent_id, type, status, code, sequence, area,
-	                 ST_AsGeoJSON(geometry), properties, created_at, updated_at, archived_at
+	                 ST_AsGeoJSON(geometry), properties, created_at, updated_at, archived_at, location_id
 	          FROM spatial.production_units
 	          WHERE id = $1 AND owner_id = $2`
 
@@ -155,6 +155,7 @@ func (r *productionUnitRepository) GetByID(ctx context.Context, id vo.ID, orgId 
 		&root.CreatedAt,
 		&root.UpdatedAt,
 		&root.ArchivedAt,
+		&root.LocationID,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

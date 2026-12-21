@@ -3,17 +3,69 @@ package gdd
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	item "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_item"
 	variant "github.com/samurenkoroma/agro-platform/internal/domain/catalog/aggregate/cultivated_variant"
 	catalog "github.com/samurenkoroma/agro-platform/internal/domain/catalog/repository"
-	batch "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
+	"github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	cultivation "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	productionunit "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
+	"github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
+	"github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/location"
+	"github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/record"
+	weather "github.com/samurenkoroma/agro-platform/internal/domain/weather/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	sharedrepo "github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
+
+func (s *Service) loadProductionUnit(ctx context.Context, productionUnitId, ownerID vo.ID) (*productionunit.ProductionUnit, error) {
+	var pu *productionunit.ProductionUnit
+	_, err := s.uow.Execute(ctx, providers.NewSpatialProvider, func(p sharedrepo.RepositoryProvider, _ uow.Execution) (any, error) {
+		sp, ok := p.(repository.SpatialProvider)
+		if !ok {
+			return nil, fmt.Errorf("expected SpatialProvider")
+		}
+		var err error
+		pu, err = sp.Units().GetByID(ctx, productionUnitId, ownerID)
+		return nil, err
+	})
+	return pu, err
+}
+
+func (s *Service) loadLocation(ctx context.Context, locationId vo.ID) (*location.Location, error) {
+	var loc *location.Location
+	_, err := s.uow.Execute(ctx, providers.NewWeatherProvider, func(p sharedrepo.RepositoryProvider, _ uow.Execution) (any, error) {
+		w, ok := p.(weather.WeatherProvider)
+		if !ok {
+			return nil, fmt.Errorf("expected SpatialProvider")
+		}
+		var err error
+		loc, err = w.Locations().GetByID(ctx, locationId)
+		return nil, err
+	})
+	return loc, err
+}
+
+func (s *Service) loadHistory(ctx context.Context, locationId vo.ID, from, to time.Time) ([]*record.Record, error) {
+	var records []*record.Record
+	_, err := s.uow.Execute(ctx, providers.NewWeatherProvider, func(p sharedrepo.RepositoryProvider, _ uow.Execution) (any, error) {
+		wp, ok := p.(weather.WeatherProvider)
+		if !ok {
+			return nil, fmt.Errorf("expected SpatialProvider")
+		}
+		var err error
+		records, err = wp.Records().ListHistorical(ctx, weather.RecordFilter{
+			LocationID: &locationId,
+			From:       &from,
+			To:         &to,
+		})
+		return nil, err
+	})
+	return records, err
+}
 
 func (s *Service) loadBatch(ctx context.Context, id, ownerID vo.ID) (*batch.Batch, error) {
 	var b *batch.Batch

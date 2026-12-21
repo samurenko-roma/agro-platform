@@ -9,10 +9,12 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	iamrepo "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/location"
 	rec "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/record"
 	"github.com/samurenkoroma/agro-platform/internal/domain/weather/provider"
 	weatherrepo "github.com/samurenkoroma/agro-platform/internal/domain/weather/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/weather/openmeteo"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 	"github.com/samurenkoroma/agro-platform/pkg/logger"
 )
@@ -28,8 +30,8 @@ type Service struct {
 	provider provider.WeatherProvider
 }
 
-func NewService(u uow.UnitOfWork, p provider.WeatherProvider) *Service {
-	return &Service{uow: u, provider: p}
+func NewService(u uow.UnitOfWork) *Service {
+	return &Service{uow: u, provider: openmeteo.NewProvider()}
 }
 
 // GetCurrent — текущая погода в точке (lat, lon).
@@ -107,52 +109,29 @@ func (s *Service) GetForecast(ctx context.Context, lat, lon float64, days int) (
 	return result, err
 }
 
-// GetHistorical — исторические данные за период. Кэш — не кэшируем (запрос по требованию).
-func (s *Service) GetHistorical(ctx context.Context, lat, lon float64, from, to time.Time) ([]*rec.Record, error) {
-	var result []*rec.Record
-	_, err := s.uow.Execute(ctx, providers.NewWeatherProvider, func(p repository.RepositoryProvider, exec uow.Execution) (any, error) {
-		wp, ok := p.(weatherrepo.WeatherProvider)
-		if !ok {
-			return nil, fmt.Errorf("expected WeatherProvider, got %T", p)
-		}
-		loc, err := wp.Locations().FindOrCreateCell(ctx, lat, lon)
-		if err != nil {
-			return nil, err
-		}
+// GetHistorical — запрашивает исторические данные у провайдера (без сохранения).
+// Принимает доменную локацию (уже с ID и координатами).
+// Сохранение — ответственность вызывающего (крон).
+func (s *Service) GetHistorical(ctx context.Context, location *location.Location, from, to time.Time) ([]*rec.Record, error) {
+	if location == nil {
+		return nil, fmt.Errorf("location is nil")
+	}
 
-		// Кэш: HISTORICAL за период.
-		cached, err := wp.Records().ListHistorical(ctx, weatherrepo.RecordFilter{
-			LocationID: &loc.ID,
-			Kind:       ptrKind(rec.KindHistorical),
-			From:       &from,
-			To:         &to,
-		})
-		if err != nil {
-			return nil, err
-		}
-		if len(cached) > 0 {
-			result = cached
-			return nil, nil
-		}
+	lat, lon, err := location.CellCoords()
+	if err != nil {
+		return nil, fmt.Errorf("location cell coords: %w", err)
+	}
 
-		points, err := s.provider.FetchHistorical(ctx, lat, lon, from, to)
-		if err != nil {
-			return nil, fmt.Errorf("fetch historical: %w", err)
-		}
-		records := make([]*rec.Record, 0, len(points))
-		for _, pt := range points {
-			records = append(records, rec.NewHistoricalDaily(loc.ID, s.provider.Name(), pt.Time, pt.Data))
-		}
-		if err := wp.Records().SaveBatch(ctx, records); err != nil {
-			return nil, err
-		}
-		for _, r := range records {
-			exec.RegisterAggregate(r)
-		}
-		result = records
-		return nil, nil
-	})
-	return result, err
+	points, err := s.provider.FetchHistorical(ctx, lat, lon, from, to)
+	if err != nil {
+		return nil, fmt.Errorf("fetch historical: %w", err)
+	}
+
+	records := make([]*rec.Record, 0, len(points))
+	for _, pt := range points {
+		records = append(records, rec.NewHistoricalDaily(location.ID, s.provider.Name(), pt.Time, pt.Data))
+	}
+	return records, nil
 }
 
 func ptrKind(k rec.Kind) *rec.Kind { return &k }

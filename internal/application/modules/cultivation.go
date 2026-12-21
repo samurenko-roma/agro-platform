@@ -6,16 +6,15 @@ import (
 	bQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/batch"
 	gpQuery "github.com/samurenkoroma/agro-platform/internal/application/queries/cultivation/growing_plan"
 	"github.com/samurenkoroma/agro-platform/internal/application/services/gdd"
-	weathersvc "github.com/samurenkoroma/agro-platform/internal/application/services/weather"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	cultivation2 "github.com/samurenkoroma/agro-platform/internal/infrastructure/projection/cultivation"
 )
 
-func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB, svc *weathersvc.Service) Module {
+func MakeCultivationModule(uow uow.UnitOfWork, db uow.DB) Module {
 	gpH := gpCmd.NewHandler(uow)
 	plH := bCmd.NewHandler(uow)
 
-	batchProj := bQuery.NewHandler(cultivation2.NewBatchProjection(db), gdd.NewService(uow, svc))
+	batchProj := bQuery.NewHandler(cultivation2.NewBatchProjection(db), gdd.NewService(uow))
 	gpProj := gpQuery.NewHandler(cultivation2.NewGrowingPlanProjection(db))
 	return Module{
 		Commands: []*CommandCNF{

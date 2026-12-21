@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -173,26 +174,64 @@ type response struct {
 }
 
 func (c *client) fetch(ctx context.Context, baseURL string, params url.Values) (*response, error) {
-	reqURL := fmt.Sprintf("%s?%s", baseURL, params.Encode())
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
-	if err != nil {
-		return nil, fmt.Errorf("open-meteo: build request: %w", err)
-	}
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("open-meteo: do request: %w", err)
-	}
-	defer func() { _ = resp.Body.Close() }()
+	const maxRetries = 3
 
-	if resp.StatusCode != http.StatusOK {
+	reqURL := fmt.Sprintf("%s?%s", baseURL, params.Encode())
+
+	for attempt := 0; attempt <= maxRetries; attempt++ {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+		if err != nil {
+			return nil, fmt.Errorf("open-meteo: build request: %w", err)
+		}
+
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("open-meteo: do request: %w", err)
+		}
+
+		// Успех — декодируем и возвращаем.
+		if resp.StatusCode == http.StatusOK {
+			var out response
+			err := json.NewDecoder(resp.Body).Decode(&out)
+			_ = resp.Body.Close()
+			if err != nil {
+				return nil, fmt.Errorf("open-meteo: decode: %w", err)
+			}
+			return &out, nil
+		}
+
+		// 429 / 5xx — retry.
+		if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+			body, _ := io.ReadAll(resp.Body)
+			_ = resp.Body.Close()
+
+			if attempt == maxRetries {
+				return nil, fmt.Errorf("open-meteo: status %d after %d retries: %s",
+					resp.StatusCode, maxRetries, string(body))
+			}
+
+			wait := 60 * time.Second
+			if ra := resp.Header.Get("Retry-After"); ra != "" {
+				if secs, err := strconv.Atoi(ra); err == nil && secs > 0 {
+					wait = time.Duration(secs) * time.Second
+				}
+			}
+
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(wait):
+			}
+			continue
+		}
+
+		// Остальные ошибки — сразу.
 		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
 		return nil, fmt.Errorf("open-meteo: status %d: %s", resp.StatusCode, string(body))
 	}
-	var out response
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, fmt.Errorf("open-meteo: decode: %w", err)
-	}
-	return &out, nil
+
+	return nil, fmt.Errorf("open-meteo: max retries reached")
 }
 
 func (c *client) fetchCurrent(ctx context.Context, lat, lon float64) (*response, error) {

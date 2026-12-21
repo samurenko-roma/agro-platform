@@ -22,4 +22,5 @@ type RecordRepository interface {
 	GetLatestCurrent(ctx context.Context, locationID vo.ID) (*rec.Record, error)
 	ListForecast(ctx context.Context, locationID vo.ID, from time.Time) ([]*rec.Record, error)
 	ListHistorical(ctx context.Context, filter RecordFilter) ([]*rec.Record, error)
+	NeedUpdate(ctx context.Context, id vo.ID, date time.Time) (bool, time.Time, error)
 }

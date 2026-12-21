@@ -84,6 +84,32 @@ func (r *recordRepository) SaveBatch(ctx context.Context, records []*rec.Record)
 	return nil
 }
 
+// NeedUpdate — проверяет, нужно ли обновить историю для локации.
+// Возвращает:
+//   - need=true, если записей нет или последняя запись раньше date;
+//   - last — время последней записи (zero, если записей нет);
+//   - err — ошибка БД.
+func (r *recordRepository) NeedUpdate(ctx context.Context, locationID vo.ID, date time.Time) (bool, time.Time, error) {
+	const q = `
+		SELECT recorded_at
+		FROM weather.records
+		WHERE location_id = $1
+		  AND kind = 'HISTORICAL'
+		ORDER BY recorded_at DESC
+		LIMIT 1
+	`
+
+	var last time.Time
+	err := r.db.QueryRow(ctx, q, locationID).Scan(&last)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return true, time.Time{}, nil // записей нет — нужно обновить
+	}
+	if err != nil {
+		return false, time.Time{}, err
+	}
+	return last.Before(date), last, nil
+}
+
 func (r *recordRepository) GetLatestCurrent(ctx context.Context, locationID vo.ID) (*rec.Record, error) {
 	const q = `
 		SELECT id, location_id, source, kind, recorded_at, forecast_at, data, created_at, updated_at
