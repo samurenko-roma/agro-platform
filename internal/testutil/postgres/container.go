@@ -81,6 +81,10 @@ func NewTestDB(t *testing.T, modules ...string) *TestDB {
 		t.Fatalf("ping: %v", err)
 	}
 
+	if modules[0] == "all" {
+		modules = []string{"iam", "catalog", "spatial", "agronomy", "production", "cultivation", "operations", "inventory", "weather", "system"}
+	}
+
 	for _, module := range modules {
 		if err := applyMigrations(ctx, pool, module); err != nil {
 			t.Fatalf("migrations %q: %v", module, err)

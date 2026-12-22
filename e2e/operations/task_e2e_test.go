@@ -12,7 +12,7 @@ import (
 
 func newClient(t *testing.T) *e2e.Client {
 	t.Helper()
-	c := e2e.NewClient(t, "iam", "spatial", "catalog", "cultivation", "operations", "weather", "system")
+	c := e2e.NewClient(t, "all")
 	c.SetupOrg(t, "farmer@example.com", "farmer", "secret123", "Тестовая фермаw")
 	return c
 }

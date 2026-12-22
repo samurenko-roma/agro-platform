@@ -1,6 +1,8 @@
 package growingplan
 
 import (
+	"time"
+
 	gp "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/growing_plan"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 )
@@ -86,6 +88,7 @@ func (s StageDTO) toDomain() gp.Stage {
 		ops = append(ops, o.toDomain(vo.NewSimpleId("o", i)))
 	}
 	return gp.Stage{
+		ID:           time.Now().String(),
 		Order:        s.Order,
 		Type:         s.Type,
 		Name:         s.Name,
