@@ -33,6 +33,9 @@ type RabbitMQConfig struct {
 	URL          string
 	ExchangeName string
 	Prefix       string
+	MaxRetries   int
+	RetryDelay   time.Duration
+	Prefetch     int
 }
 
 type AuthConfig struct {
@@ -132,6 +135,9 @@ func LoadConfig() *Config {
 			URL:          getString("RABBITMQ_URL", "amqp://agro:agro123@localhost:5672/"),
 			ExchangeName: fmt.Sprintf("%sagro.events", prefix),
 			Prefix:       prefix,
+			MaxRetries:   getInt("RABBITMQ_MAX_RETRIES", 5),
+			RetryDelay:   time.Duration(getInt("RABBITMQ_RETRY_DELAY", 5)),
+			Prefetch:     getInt("RABBITMQ_PREFETCH", 1),
 		},
 	}
 }
