@@ -39,9 +39,24 @@ type Client struct {
 }
 
 func NewClient(t *testing.T, modules ...string) *Client {
+	return newClient(t, false, modules...)
+}
+
+func NewInMemoryClient(t *testing.T, modules ...string) *Client {
+	return newClient(t, true, modules...)
+}
+
+func newClient(t *testing.T, inMemory bool, modules ...string) *Client {
 	t.Helper()
 
-	db := dbtest.NewTestDB(t, modules...)
+	var pool *pgxpool.Pool
+	var dsn string
+
+	if !inMemory {
+		db := dbtest.NewTestDB(t, modules...)
+		pool, dsn = db.Pool, db.DSN
+	}
+	handler := buildApp(t, pool, dsn, inMemory)
 	handler := buildApp(t, db.Pool, db.DSN)
 
 	srv := httptest.NewServer(handler)
@@ -54,11 +69,12 @@ func NewClient(t *testing.T, modules ...string) *Client {
 	}
 }
 
-func buildApp(t *testing.T, pool *pgxpool.Pool, dsn string) http.Handler {
+func buildApp(t *testing.T, pool *pgxpool.Pool, dsn string, inMemory bool) http.Handler {
 	t.Helper()
 
 	conf := &configs.Config{
-		Db: configs.DbConfig{Dsn: dsn},
+		UseInMemory: inMemory,
+		Db:          configs.DbConfig{Dsn: dsn},
 		Auth: configs.AuthConfig{
 			Secret:     "test-secret-key-for-e2e-at-least-32-bytes!!", // ≥32
 			AccessTTL:  time.Hour,
@@ -84,14 +100,14 @@ func buildApp(t *testing.T, pool *pgxpool.Pool, dsn string) http.Handler {
 func (c *Client) SetupOrg(t *testing.T, email, username, password, orgName string) string {
 	t.Helper()
 
-	if env := c.postPublic("/auth/register", map[string]any{
+	if env := c.PostPublic("/auth/register", map[string]any{
 		"email": email, "username": username, "password": password,
 		"first_name": "Test", "last_name": "User",
 	}); !env.Success {
 		t.Fatalf("register: %+v", env.Error)
 	}
 
-	loginEnv := c.postPublic("/auth/login", map[string]any{
+	loginEnv := c.PostPublic("/auth/login", map[string]any{
 		"email": email, "password": password,
 	})
 	if !loginEnv.Success {
@@ -150,10 +166,14 @@ func (c *Client) PostWithoutAuth(path string, body any) (int, Envelope) {
 	return c.doRequest(path, body, "")
 }
 
-func (c *Client) postPublic(path string, body any) Envelope {
+func (c *Client) PostPublic(path string, body any) Envelope {
 	_, env := c.doRequest(path, body, "")
 	return env
 }
+func (c *Client) PostPublicRaw(path string, body any) (int, Envelope) {
+	return c.doRequest(path, body, "")
+}
+func (c *Client) SetAccessToken(token string) { c.accessToken = token }
 
 func (c *Client) postAuthed(path string, body any) Envelope {
 	if c.accessToken == "" {

@@ -103,7 +103,7 @@ func (r *OrganizationRepository) Update(ctx context.Context, org *organization.O
 		return fmt.Errorf("failed to update organization: %w", err)
 	}
 	if result.RowsAffected() == 0 {
-		return organization.ErrOrganizationNotFound
+		return repository.ErrOrganizationNotFound
 	}
 	return nil
 }
@@ -137,7 +137,7 @@ func (r *OrganizationRepository) FindByName(ctx context.Context, name string) (*
 // FindByTaxID находит организацию по ИНН.
 func (r *OrganizationRepository) FindByTaxID(ctx context.Context, taxID string) (*organization.Organization, error) {
 	if taxID == "" {
-		return nil, organization.ErrOrganizationNotFound
+		return nil, repository.ErrOrganizationNotFound
 	}
 	query := `
         SELECT id, name, tax_id, address, phone, email, is_active,
@@ -158,7 +158,7 @@ func (r *OrganizationRepository) Delete(ctx context.Context, id string) error {
 		return fmt.Errorf("failed to delete organization: %w", err)
 	}
 	if result.RowsAffected() == 0 {
-		return organization.ErrOrganizationNotFound
+		return repository.ErrOrganizationNotFound
 	}
 	return nil
 }
@@ -270,7 +270,7 @@ func scanOrganization(row interface{ Scan(...any) error }) (*organization.Organi
 		&org.CreatedAt, &org.UpdatedAt,
 	); err != nil {
 		if err == sql.ErrNoRows {
-			return nil, organization.ErrOrganizationNotFound
+			return nil, repository.ErrOrganizationNotFound
 		}
 		return nil, fmt.Errorf("failed to scan organization: %w", err)
 	}

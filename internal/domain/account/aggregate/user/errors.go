@@ -3,7 +3,6 @@ package user
 import "errors"
 
 var (
-	ErrUserNotFound      = errors.New("user not found")
 	ErrInvalidPassword   = errors.New("invalid password")
 	ErrPasswordTooShort  = errors.New("password too short (min 6 characters)")
 	ErrEmailRequired     = errors.New("email is required")

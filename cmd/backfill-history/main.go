@@ -75,7 +75,7 @@ func newUoW(pool *pgxpool.Pool, log *slog.Logger) uow.UnitOfWork {
 	outboxFactory := func(db uow.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	return postgres.NewUnitOfWork(pool, outboxFactory, log)
+	return postgres.NewUnitOfWork(pool, outboxFactory, false, log)
 }
 
 func run(

@@ -66,7 +66,7 @@ func (r *MembershipRepository) Update(ctx context.Context, m *organization.Membe
 
 	rows := result.RowsAffected()
 	if rows == 0 {
-		return organization.ErrMembershipNotFound
+		return repository.ErrMembershipNotFound
 	}
 
 	return nil
@@ -93,7 +93,7 @@ func (r *MembershipRepository) FindByID(ctx context.Context, id string) (*organi
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, organization.ErrMembershipNotFound
+			return nil, repository.ErrMembershipNotFound
 		}
 		return nil, fmt.Errorf("failed to find membership: %w", err)
 	}
@@ -194,7 +194,7 @@ func (r *MembershipRepository) FindByUserAndOrganization(ctx context.Context, us
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, organization.ErrMembershipNotFound
+			return nil, repository.ErrMembershipNotFound
 		}
 		return nil, fmt.Errorf("failed to find membership: %w", err)
 	}
@@ -303,7 +303,7 @@ func (r *MembershipRepository) Delete(ctx context.Context, id string) error {
 
 	rows := result.RowsAffected()
 	if rows == 0 {
-		return organization.ErrMembershipNotFound
+		return repository.ErrMembershipNotFound
 	}
 
 	return nil

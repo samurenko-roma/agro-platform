@@ -31,7 +31,7 @@ func TestGDDJob_Run(t *testing.T) {
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	u := postgres.NewUnitOfWork(db.Pool, outboxFactory, slog.Default())
+	u := postgres.NewUnitOfWork(db.Pool, outboxFactory, true, slog.Default())
 
 	now := time.Now()
 	historical := []weatherprovider.HistoricalPoint{

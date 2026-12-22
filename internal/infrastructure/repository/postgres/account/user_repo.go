@@ -90,7 +90,7 @@ func (r *userRepository) Update(ctx context.Context, user *domain.User) error {
 
 	rows := result.RowsAffected()
 	if rows == 0 {
-		return domain.ErrUserNotFound
+		return repository.ErrUserNotFound
 	}
 
 	return nil
@@ -128,7 +128,7 @@ func (r *userRepository) FindByID(ctx context.Context, id string) (*domain.User,
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, domain.ErrUserNotFound
+			return nil, repository.ErrUserNotFound
 		}
 		return nil, fmt.Errorf("failed to find user: %w", err)
 	}
@@ -174,7 +174,7 @@ func (r *userRepository) FindByEmail(ctx context.Context, email string) (*domain
 
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, domain.ErrUserNotFound
+			return nil, repository.ErrUserNotFound
 		}
 		return nil, fmt.Errorf("failed to find user by email: %w", err)
 	}
@@ -221,7 +221,7 @@ func (r *userRepository) FindByUsername(ctx context.Context, username string) (*
 
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, domain.ErrUserNotFound
+			return nil, repository.ErrUserNotFound
 		}
 		return nil, fmt.Errorf("failed to find user by username: %w", err)
 	}
@@ -247,7 +247,7 @@ func (r *userRepository) Delete(ctx context.Context, id string) error {
 
 	rows := result.RowsAffected()
 	if rows == 0 {
-		return domain.ErrUserNotFound
+		return repository.ErrUserNotFound
 	}
 
 	return nil

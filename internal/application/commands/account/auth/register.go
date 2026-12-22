@@ -42,12 +42,12 @@ func (h *Handler) Register(ctx context.Context, payload any) (any, error) {
 		orgRepo := authProvider.Organizations()
 		membershipRepo := authProvider.Memberships()
 
-		if existing, err := userRepo.FindByEmail(ctx, cmd.Email); err != nil && !errors.Is(err, account.ErrUserNotFound) {
+		if existing, err := userRepo.FindByEmail(ctx, cmd.Email); err != nil && !errors.Is(err, domain.ErrUserNotFound) {
 			return nil, err
 		} else if existing != nil {
 			return nil, account.ErrUserAlreadyExists
 		}
-		if existing, err := userRepo.FindByUsername(ctx, cmd.Username); err != nil && !errors.Is(err, account.ErrUserNotFound) {
+		if existing, err := userRepo.FindByUsername(ctx, cmd.Username); err != nil && !errors.Is(err, domain.ErrUserNotFound) {
 			return nil, err
 		} else if existing != nil {
 			return nil, account.ErrUserAlreadyExists

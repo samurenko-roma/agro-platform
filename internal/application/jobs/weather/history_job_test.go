@@ -21,7 +21,7 @@ func TestWeatherHistorySyncJob_Run(t *testing.T) {
 	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
 		return postgres.NewOutboxRepo(db)
 	}
-	u := postgres.NewUnitOfWork(db.Pool, outboxFactory, slog.Default())
+	u := postgres.NewUnitOfWork(db.Pool, outboxFactory, false, slog.Default())
 
 	dbtest.CreateTestLocation(t, db, ctx)
 	//itemID := dbtest.CreateTestCultivatedItem(t, db, ctx)

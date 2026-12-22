@@ -58,15 +58,28 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	dbLog := base.With("component", "db")
 
 	log.Info("bootstrap: initializing application")
-	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
-		return postgres.NewOutboxRepo(db)
-	}
-	uow := postgres.NewUnitOfWork(pool, outboxFactory, dbLog)
 
 	rmqPublisher, err := rabbitmq.NewPublisher(conf.RabbitMQ.URL, conf.RabbitMQ.ExchangeName, base.With("component", "rabbitmq-publisher"))
 	if err != nil {
 		return nil, fmt.Errorf("rabbitmq publisher: %w", err)
 	}
+
+	var outboxFactory func(db unitOfWork.DB) outbox.Writer
+	var relay *outbox.Relay
+	var outboxReader outbox.Reader
+
+	if conf.UseInMemory {
+		outboxFactory = func(db unitOfWork.DB) outbox.Writer {
+			return outbox.NewDirectWriter(rmqPublisher)
+		}
+	} else {
+		outboxFactory = func(db unitOfWork.DB) outbox.Writer {
+			return postgres.NewOutboxRepo(db)
+		}
+		outboxReader = postgres.NewOutboxRepo(pool)
+		relay = outbox.NewRelay(outboxReader, rmqPublisher, outboxLog)
+	}
+	uow := postgres.NewUnitOfWork(pool, outboxFactory, conf.UseInMemory, dbLog)
 
 	consumerCfgs := []struct {
 		queue    string
@@ -98,8 +111,6 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		}
 		consumers = append(consumers, ConsumerBinding{Consumer: c, Handlers: cfg.handlers})
 	}
-
-	outboxReader := postgres.NewOutboxRepo(pool)
 
 	jwtService := jwt.NewService(conf.Auth)
 	commandRouter := commands.NewRouter()
@@ -148,7 +159,7 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 		CommandRouter: commandRouter,
 		QueryRouter:   queryRouter,
 		HTTPHandler:   httpHandler,
-		Relay:         outbox.NewRelay(outboxReader, rmqPublisher, outboxLog),
+		Relay:         relay,
 		Publisher:     rmqPublisher,
 		Consumers:     consumers,
 		Scheduler:     scheduler,

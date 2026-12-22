@@ -4,8 +4,6 @@ import "errors"
 
 var (
 	// User errors
-	ErrMembershipNotFound     = errors.New("membership not found")
-	ErrOrganizationNotFound   = errors.New("organization not found")
 	ErrInvalidEmail           = errors.New("invalid email")
 	ErrInvalidPassword        = errors.New("invalid password")
 	ErrPasswordTooShort       = errors.New("password too short (min 6 characters)")

@@ -13,13 +13,14 @@ import (
 )
 
 type Config struct {
-	AppEnv   string
-	Db       DbConfig
-	Auth     AuthConfig
-	Server   ServerConfig
-	Logger   LoggerConfig
-	Redis    RedisConfig
-	RabbitMQ RabbitMQConfig
+	AppEnv      string
+	UseInMemory bool
+	Db          DbConfig
+	Auth        AuthConfig
+	Server      ServerConfig
+	Logger      LoggerConfig
+	Redis       RedisConfig
+	RabbitMQ    RabbitMQConfig
 }
 
 type RedisConfig struct {
