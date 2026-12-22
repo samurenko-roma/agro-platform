@@ -14,6 +14,7 @@ VALUES ('f271762a-8322-4269-9351-14039e1f8d5c',
             }
           }
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Сорт томата
@@ -33,7 +34,10 @@ VALUES ('851c3783-3623-4b88-ba45-446a0cb239b8',
               "Temperature": {"Min": 18,"Max": 28}
             }
           }
-        }'::jsonb);
+        }'::jsonb)
+ON CONFLICT (id) DO NOTHING
+RETURNING id;
+
 INSERT INTO catalog.cultivated_items (id, name, latin_name, kind, category, family, description, growing_profile,
                                       metadata)
 VALUES ('9447268e-e5a0-44c9-8334-7f91e24a0d18',
@@ -55,6 +59,7 @@ VALUES ('9447268e-e5a0-44c9-8334-7f91e24a0d18',
           "imageUrl": "/images/crops/cucumber.png",
           "source": "manual"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_items (id, name, latin_name, kind, category, family, description, growing_profile,
@@ -78,6 +83,7 @@ VALUES ('b54ffbf5-82c5-4e69-8a42-54dcbfb6e4ee',
           "imageUrl": "/images/crops/wheat.png",
           "source": "manual"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_items (id, name, latin_name, kind, category, family, description, growing_profile,
@@ -118,6 +124,7 @@ VALUES ('23bb3aed-fda0-4314-918f-6af8579d8506',
           "imageUrl": "/images/crops/champignon.png",
           "source": "manual"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_items (id, name, latin_name, kind, category, family, description, growing_profile,
@@ -157,6 +164,7 @@ VALUES ('fca87a86-dc61-4479-98e4-4db9214dbd83',
           "imageUrl": "/images/crops/pleurotus.png",
           "source": "manual"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_items (id, name, latin_name, kind, category, family, description, growing_profile,
@@ -187,6 +195,7 @@ VALUES ('b1160580-d11f-473d-a75d-ad070c39d5f8',
           "imageUrl": "/images/crops/cow.png",
           "source": "manual"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_items (id, name, latin_name, kind, category, family, description, growing_profile,
@@ -217,6 +226,7 @@ VALUES ('1420a686-f120-4d0a-9e1f-4cf7c08b39f1',
           "imageUrl": "/images/crops/chicken.png",
           "source": "manual"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -244,6 +254,7 @@ VALUES ('3e46378e-b249-40c9-88fb-35b8a85d02a9',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -271,6 +282,7 @@ VALUES ('ae9b5b9c-a980-4a43-a2a6-80f74ef35665',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -299,6 +311,7 @@ VALUES ('7ebdfc38-4fcc-4baa-a573-e8b4d297c06b',
             "бурая ржавчина"
           ]
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -326,6 +339,7 @@ VALUES ('1618a1d6-4b03-40df-aa0e-33b0be74a2dd',
             "засухоустойчивость"
           ]
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -351,6 +365,7 @@ VALUES ('2e935e3c-38dc-434c-816c-51025fb19415',
         '{
           "color": "white"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -377,6 +392,7 @@ VALUES ('b0caaf33-8f0b-4b7b-871e-32e6897864a8',
           "color": "brown",
           "note": "кремовый оттенок"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -396,6 +412,7 @@ VALUES ('2922e6cc-2db9-44c2-beab-379b1aab3684',
         '{
           "direction": "milk"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -415,6 +432,7 @@ VALUES ('fb64f56e-362d-4e85-aa9b-221fccca2b0e',
         '{
           "direction": "milk-meat"
         }'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 ------------------------
@@ -441,6 +459,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e01',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/eggplant.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Перец
@@ -461,6 +480,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e02',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/pepper.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Тыква
@@ -481,6 +501,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e03',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/pumpkin.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Кабачок / Цуккини
@@ -501,6 +522,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e04',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/zucchini.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Картофель
@@ -521,6 +543,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e05',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/potato.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Морковь
@@ -541,6 +564,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e06',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/carrot.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Свёкла столовая
@@ -561,6 +585,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e07',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/beetroot.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Лук репчатый
@@ -581,6 +606,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e08',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/onion.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Салат
@@ -601,6 +627,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e09',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/lettuce.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Горох
@@ -621,6 +648,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e10',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/pea.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Фасоль
@@ -641,6 +669,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e11',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/bean.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Кукуруза
@@ -661,6 +690,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e12',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/corn.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Чеснок
@@ -681,6 +711,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e13',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/garlic.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Капуста белокочанная
@@ -701,6 +732,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e14',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/cabbage.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Капуста краснокочанная
@@ -721,6 +753,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e15',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/red-cabbage.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Капуста цветная
@@ -741,6 +774,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e16',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/cauliflower.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Капуста брокколи
@@ -761,6 +795,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e17',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/broccoli.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Капуста пекинская
@@ -781,6 +816,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e18',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/napa-cabbage.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Подсолнечник
@@ -801,6 +837,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e19',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/sunflower.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Соя
@@ -821,6 +858,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e20',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/soybean.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 
@@ -841,6 +879,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f01',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -856,6 +895,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f02',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -871,6 +911,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f03',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -886,6 +927,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f04',
           }
         }'::jsonb,
         '{"type": "winter"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -901,6 +943,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f05',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- ============================================================
@@ -926,6 +969,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e21',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/radish.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Шпинат
@@ -946,6 +990,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e22',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/spinach.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Сельдерей
@@ -966,6 +1011,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e23',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/celery.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Петрушка
@@ -986,6 +1032,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e24',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/parsley.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Арбуз
@@ -1006,6 +1053,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e25',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/watermelon.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Дыня
@@ -1026,6 +1074,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e26',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/melon.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Ячмень
@@ -1046,6 +1095,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e27',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/barley.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Свёкла кормовая
@@ -1066,6 +1116,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e28',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/fodder-beet.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Люцерна
@@ -1086,6 +1137,7 @@ VALUES ('6f1c2a10-3b7e-4d5a-9c01-1a2b3c4d5e29',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/alfalfa.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- ============================================================
@@ -1105,6 +1157,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f06',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1120,6 +1173,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f07',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1135,6 +1189,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f08',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1150,6 +1205,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f09',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1165,6 +1221,7 @@ VALUES ('7a2d3e40-4c5f-4a6b-8d01-1a2b3c4d5f10',
           }
         }'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- ============================================================
@@ -1181,6 +1238,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e01',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 110, "GDDToHarvest": 1400}, "Tolerance": {"Temperature": {"Min": 12, "Max": 32}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1191,6 +1249,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e02',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 45, "GDDToHarvest": 500}, "Tolerance": {"Temperature": {"Min": 12, "Max": 30}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1201,6 +1260,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e03',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 100, "GDDToHarvest": 1200}, "Tolerance": {"Temperature": {"Min": 5, "Max": 25}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1211,6 +1271,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e04',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 95, "GDDToHarvest": 1100}, "Tolerance": {"Temperature": {"Min": 5, "Max": 28}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1221,6 +1282,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e05',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 110, "GDDToHarvest": 1300}, "Tolerance": {"Temperature": {"Min": 2, "Max": 28}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1231,6 +1293,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e06',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 40, "GDDToHarvest": 450}, "Tolerance": {"Temperature": {"Min": 2, "Max": 22}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1241,6 +1304,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e07',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 55, "GDDToHarvest": 600}, "Tolerance": {"Temperature": {"Min": 2, "Max": 22}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1251,6 +1315,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e08',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 65, "GDDToHarvest": 750}, "Tolerance": {"Temperature": {"Min": 8, "Max": 28}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1261,6 +1326,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e09',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 85, "GDDToHarvest": 1000}, "Tolerance": {"Temperature": {"Min": 10, "Max": 35}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1271,6 +1337,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e10',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 85, "GDDToHarvest": 1000}, "Tolerance": {"Temperature": {"Min": 6, "Max": 22}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1281,6 +1348,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e11',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 75, "GDDToHarvest": 900}, "Tolerance": {"Temperature": {"Min": 6, "Max": 22}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1291,6 +1359,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e12',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 60, "GDDToHarvest": 700}, "Tolerance": {"Temperature": {"Min": 5, "Max": 22}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1301,6 +1370,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e13',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 110, "GDDToHarvest": 1400}, "Tolerance": {"Temperature": {"Min": 6, "Max": 38}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1311,6 +1381,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e14',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 105, "GDDToHarvest": 1300}, "Tolerance": {"Temperature": {"Min": 8, "Max": 32}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1321,6 +1392,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e15',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 60, "GDDToHarvest": 700}, "Tolerance": {"Temperature": {"Min": 3, "Max": 38}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1331,6 +1403,7 @@ VALUES ('8b3e4f50-5d6a-4b7c-9e01-1a2b3c4d5e16',
         'Селекция РФ',
         '{"variety": {"Maturity": {"DaysToHarvest": 85, "GDDToHarvest": 1000}, "Tolerance": {"Temperature": {"Min": 2, "Max": 30}}}}'::jsonb,
         '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- ============================================================
@@ -1358,6 +1431,7 @@ VALUES ('9c4f5a60-6e7b-4c8d-9f01-1a2b3c4d5e01',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/shiitake.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Королевская вешенка (эрінги)
@@ -1381,6 +1455,7 @@ VALUES ('9c4f5a60-6e7b-4c8d-9f01-1a2b3c4d5e02',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/king-oyster.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Зимний опёнок
@@ -1404,6 +1479,7 @@ VALUES ('9c4f5a60-6e7b-4c8d-9f01-1a2b3c4d5e03',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/enoki.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Розовая вешенка
@@ -1427,6 +1503,7 @@ VALUES ('9c4f5a60-6e7b-4c8d-9f01-1a2b3c4d5e04',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/pink-oyster.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Лимонная вешенка
@@ -1450,6 +1527,7 @@ VALUES ('9c4f5a60-6e7b-4c8d-9f01-1a2b3c4d5e05',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/golden-oyster.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- ============================================================
@@ -1477,6 +1555,7 @@ VALUES ('ad506b70-7f8c-4d9e-8a01-1a2b3c4d5e01',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/pig.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 -- Овца
@@ -1500,6 +1579,7 @@ VALUES ('ad506b70-7f8c-4d9e-8a01-1a2b3c4d5e02',
           }
         }'::jsonb,
         '{"imageUrl": "/images/crops/sheep.png", "source": "manual"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1510,6 +1590,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e01',
         'Селекция РФ',
         '{"breed": {"AverageWeightKg": 250, "MaturityAgeDays": 300, "Origin": "Россия"}}'::jsonb,
         '{"direction": "meat"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1520,6 +1601,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e02',
         'Дания',
         '{"breed": {"AverageWeightKg": 230, "MaturityAgeDays": 290, "Origin": "Дания"}}'::jsonb,
         '{"direction": "meat"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1530,6 +1612,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e03',
         'США',
         '{"breed": {"AverageWeightKg": 240, "MaturityAgeDays": 310, "Origin": "США"}}'::jsonb,
         '{"direction": "meat"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1540,6 +1623,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e04',
         'Бельгия',
         '{"breed": {"AverageWeightKg": 210, "MaturityAgeDays": 295, "Origin": "Бельгия"}}'::jsonb,
         '{"direction": "meat"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1550,6 +1634,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e05',
         'Селекция РФ',
         '{"breed": {"AverageWeightKg": 55, "MaturityAgeDays": 350, "Origin": "Россия"}}'::jsonb,
         '{"direction": "meat-wool"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1560,6 +1645,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e06',
         'Молдова / Украина',
         '{"breed": {"AverageWeightKg": 65, "MaturityAgeDays": 370, "Origin": "Молдова"}}'::jsonb,
         '{"direction": "meat-wool"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1570,6 +1656,7 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e07',
         'Великобритания',
         '{"breed": {"AverageWeightKg": 80, "MaturityAgeDays": 340, "Origin": "Великобритания"}}'::jsonb,
         '{"direction": "meat"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
 
 INSERT INTO catalog.cultivated_variants (id, cultivated_item_id, name, variant_type, breeder, variant_profile, metadata)
@@ -1580,4 +1667,5 @@ VALUES ('be617c80-809d-4eaf-9b01-1a2b3c4d5e08',
         'ЮАР',
         '{"breed": {"AverageWeightKg": 85, "MaturityAgeDays": 330, "Origin": "ЮАР"}}'::jsonb,
         '{"direction": "meat"}'::jsonb)
+ON CONFLICT (id) DO NOTHING
 RETURNING id;
