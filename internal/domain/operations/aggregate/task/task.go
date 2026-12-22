@@ -15,7 +15,7 @@ type Task struct {
 	Title            string
 	Description      *string
 	OperationType    *oe.OperationType
-	FarmID           vo.ID
+	OwnerID          vo.ID
 	BatchID          *vo.ID
 	ProductionUnitID *vo.ID
 	Assignment       *Assignment
@@ -47,7 +47,7 @@ func New(
 
 	root := &Task{
 		ID:               vo.NewID(),
-		FarmID:           farmID,
+		OwnerID:          farmID,
 		Title:            title,
 		BatchID:          batchID,
 		ProductionUnitID: unitID,
@@ -128,6 +128,7 @@ func (a *Task) Complete(actual map[string]any) error {
 		a.ID,
 		a.BatchID,
 		a.ProductionUnitID,
+		a.OwnerID,
 		opTypeStr,
 		actual,
 		now,

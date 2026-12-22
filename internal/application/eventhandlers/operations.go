@@ -14,7 +14,6 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/shared/event"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	opsProviders "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
-	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
 
@@ -37,12 +36,7 @@ func onBatchStarted(u uow.UnitOfWork) event.Handler {
 			return nil // план не применялся — задач нет
 		}
 
-		orgID, err := ctxkeys.OrgIDFromCtx(ctx)
-		if err != nil {
-			return err
-		}
-
-		_, err = u.Execute(ctx, opsProviders.NewOperationsProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		_, err := u.Execute(ctx, opsProviders.NewOperationsProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 			op, ok := provider.(opsrepo.OperationsProvider)
 			if !ok {
 				return nil, repository.ErrInvalidProviderType
@@ -51,7 +45,7 @@ func onBatchStarted(u uow.UnitOfWork) event.Handler {
 			created := 0
 			for _, stage := range evt.Stages {
 				for _, o := range stage.Operations {
-					for _, task := range buildTasks(orgID, evt.AggregateID(), evt.ProductionUnitID, stage, o) {
+					for _, task := range buildTasks(evt.OwnerId, evt.AggregateID(), evt.ProductionUnitID, stage, o) {
 						if err := op.Tasks().Save(ctx, task); err != nil {
 							return nil, fmt.Errorf("save task: %w", err)
 						}
@@ -74,12 +68,7 @@ func onTaskCompleted(u uow.UnitOfWork) event.Handler {
 			return fmt.Errorf("unexpected event type: %T", e)
 		}
 
-		orgID, err := ctxkeys.OrgIDFromCtx(ctx)
-		if err != nil {
-			return err
-		}
-
-		_, err = u.Execute(ctx, opsProviders.NewOperationsProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		_, err := u.Execute(ctx, opsProviders.NewOperationsProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 			op, ok := provider.(opsrepo.OperationsProvider)
 			if !ok {
 				return nil, repository.ErrInvalidProviderType
@@ -88,7 +77,7 @@ func onTaskCompleted(u uow.UnitOfWork) event.Handler {
 			// 1. OperationEvent (журнал факта)
 			taskID := evt.AggregateID()
 			opType := oe.OperationType(evt.OperationType)
-			opEvent := oe.New(orgID, opType, &taskID)
+			opEvent := oe.New(evt.OwnerId, opType, &taskID)
 			opEvent.BatchID = evt.BatchID
 			opEvent.ProductionUnitID = evt.ProductionUnitID
 			opEvent.Payload = evt.Payload
@@ -108,7 +97,7 @@ func onTaskCompleted(u uow.UnitOfWork) event.Handler {
 				Timestamp:   evt.CompletedAt,
 				Metadata:    vo.NewMetadata(),
 			}
-			if err := op.Timelines().Insert(ctx, item, orgID, evt.BatchID, evt.ProductionUnitID); err != nil {
+			if err := op.Timelines().Insert(ctx, item, evt.OwnerId, evt.BatchID, evt.ProductionUnitID); err != nil {
 				return nil, fmt.Errorf("insert timeline: %w", err)
 			}
 

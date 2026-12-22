@@ -44,7 +44,7 @@ func (r *operationRepository) Save(ctx context.Context, e *oe.OperationEvent) er
 		ON CONFLICT (id) DO NOTHING
 	`
 	_, err = r.db.Exec(ctx, q,
-		e.ID, e.FarmID, e.TaskID, e.BatchID, e.ProductionUnitID,
+		e.ID, e.OwnerID, e.TaskID, e.BatchID, e.ProductionUnitID,
 		e.HarvestBatchID, e.YieldBatchID,
 		e.Type, e.PerformedBy, e.Timestamp,
 		payloadJSON, metadataJSON, time.Now(),
@@ -125,7 +125,7 @@ func scanOperation(row interface{ Scan(...any) error }) (*oe.OperationEvent, err
 		metadataJSON []byte
 	)
 	if err := row.Scan(
-		&ev.ID, &ev.FarmID, &ev.TaskID, &ev.BatchID, &ev.ProductionUnitID,
+		&ev.ID, &ev.OwnerID, &ev.TaskID, &ev.BatchID, &ev.ProductionUnitID,
 		&ev.HarvestBatchID, &ev.YieldBatchID,
 		&ev.Type, &ev.PerformedBy, &ev.Timestamp,
 		&payloadJSON, &metadataJSON,

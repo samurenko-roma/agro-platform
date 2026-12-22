@@ -83,7 +83,7 @@ func (r *taskRepository) Save(ctx context.Context, task *t.Task) error {
 	`
 
 	tag, err := r.db.Exec(ctx, q,
-		task.ID, task.FarmID, task.BatchID, task.ProductionUnitID,
+		task.ID, task.OwnerID, task.BatchID, task.ProductionUnitID,
 		task.Title, task.Description, operationType,
 		task.Status, task.Priority, assigneeID,
 		task.DueDate, task.StartedAt, task.CompletedAt,
@@ -186,7 +186,7 @@ func scanTask(row interface{ Scan(...any) error }) (*t.Task, error) {
 	)
 
 	if err := row.Scan(
-		&task.ID, &task.FarmID, &task.BatchID, &task.ProductionUnitID,
+		&task.ID, &task.OwnerID, &task.BatchID, &task.ProductionUnitID,
 		&task.Title, &description, &operationType,
 		&task.Status, &task.Priority, &assigneeID,
 		&task.DueDate, &task.StartedAt, &task.CompletedAt,

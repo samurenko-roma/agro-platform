@@ -1739,45 +1739,6 @@
                 }
             }
         },
-        "/api/queries/weather.current_for_org": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "weather"
-                ],
-                "summary": "Текущая погода для организации",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/response.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/weather.Detail"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        },
         "/api/queries/weather.forecast": {
             "post": {
                 "tags": [
@@ -3301,6 +3262,69 @@
                 }
             }
         },
+        "record.DailyWeatherData": {
+            "type": "object",
+            "properties": {
+                "daylightDuration": {
+                    "type": "number"
+                },
+                "et0FaoEvapotranspiration": {
+                    "type": "number"
+                },
+                "precipitationHours": {
+                    "type": "number"
+                },
+                "precipitationSum": {
+                    "type": "number"
+                },
+                "rainSum": {
+                    "type": "number"
+                },
+                "shortwaveRadiationSum": {
+                    "type": "number"
+                },
+                "snowfallSum": {
+                    "type": "number"
+                },
+                "soilTemperatureTo28Mean": {
+                    "type": "number"
+                },
+                "soilTemperatureTo7Mean": {
+                    "type": "number"
+                },
+                "sunrise": {
+                    "type": "string"
+                },
+                "sunset": {
+                    "type": "string"
+                },
+                "sunshineDuration": {
+                    "type": "number"
+                },
+                "temperatureMax": {
+                    "type": "number"
+                },
+                "temperatureMean": {
+                    "type": "number"
+                },
+                "temperatureMin": {
+                    "type": "number"
+                },
+                "weatherCode": {
+                    "description": "WMO code",
+                    "type": "integer"
+                },
+                "windDirection10mDominant": {
+                    "type": "number"
+                },
+                "windGusts10mMax": {
+                    "type": "number"
+                },
+                "windSpeed10mMax": {
+                    "type": "number"
+                }
+            }
+        },
         "record.WeatherData": {
             "type": "object",
             "properties": {
@@ -3671,6 +3695,9 @@
         "weather.Detail": {
             "type": "object",
             "properties": {
+                "daily": {
+                    "$ref": "#/definitions/record.DailyWeatherData"
+                },
                 "data": {
                     "$ref": "#/definitions/record.WeatherData"
                 },

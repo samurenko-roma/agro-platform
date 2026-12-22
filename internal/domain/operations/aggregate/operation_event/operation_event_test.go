@@ -18,8 +18,8 @@ func TestNew_DefaultsAreCorrect(t *testing.T) {
 	if e.ID.IsZero() {
 		t.Error("expected non-zero ID")
 	}
-	if e.FarmID != farmID {
-		t.Errorf("farmID: got %s, want %s", e.FarmID, farmID)
+	if e.OwnerID != farmID {
+		t.Errorf("OwnerID: got %s, want %s", e.OwnerID, farmID)
 	}
 	if e.Type != operationevent.Irrigated {
 		t.Errorf("type: got %s, want IRRIGATED", e.Type)

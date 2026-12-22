@@ -11,7 +11,7 @@ type OperationEvent struct {
 	ev.BaseAggregate
 	ID               vo.ID
 	Type             OperationType
-	FarmID           vo.ID
+	OwnerID          vo.ID
 	TaskID           *vo.ID
 	ProductionUnitID *vo.ID
 	BatchID          *vo.ID // ← было GrowingCycleID (нейтрально: batch — растение/животное/гриб)
@@ -26,7 +26,7 @@ type OperationEvent struct {
 func New(farmID vo.ID, opType OperationType, taskID *vo.ID) *OperationEvent {
 	root := &OperationEvent{
 		ID:        vo.NewID(),
-		FarmID:    farmID,
+		OwnerID:   farmID,
 		Type:      opType,
 		TaskID:    taskID,
 		Timestamp: time.Now(),

@@ -72,6 +72,7 @@ func NewTaskStarted(id vo.ID, at time.Time) *TaskStarted {
 type TaskCompleted struct {
 	ev.BaseEvent
 	BatchID          *vo.ID
+	OwnerId          vo.ID
 	ProductionUnitID *vo.ID
 	OperationType    string
 	Payload          map[string]any // факт: сколько удобрения, воды и т.д.
@@ -81,6 +82,7 @@ type TaskCompleted struct {
 func NewTaskCompleted(
 	id vo.ID,
 	batchID, unitID *vo.ID,
+	ownerId vo.ID,
 	operationType string,
 	payload map[string]any,
 	at time.Time,
@@ -89,6 +91,7 @@ func NewTaskCompleted(
 		BaseEvent:        ev.NewBaseEvent(id, EventTaskCompleted),
 		BatchID:          batchID,
 		ProductionUnitID: unitID,
+		OwnerId:          ownerId,
 		OperationType:    operationType,
 		Payload:          payload,
 		CompletedAt:      at,

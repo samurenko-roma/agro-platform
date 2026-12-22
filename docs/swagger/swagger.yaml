@@ -903,6 +903,48 @@ definitions:
           type: integer
         type: array
     type: object
+  record.DailyWeatherData:
+    properties:
+      daylightDuration:
+        type: number
+      et0FaoEvapotranspiration:
+        type: number
+      precipitationHours:
+        type: number
+      precipitationSum:
+        type: number
+      rainSum:
+        type: number
+      shortwaveRadiationSum:
+        type: number
+      snowfallSum:
+        type: number
+      soilTemperatureTo7Mean:
+        type: number
+      soilTemperatureTo28Mean:
+        type: number
+      sunrise:
+        type: string
+      sunset:
+        type: string
+      sunshineDuration:
+        type: number
+      temperatureMax:
+        type: number
+      temperatureMean:
+        type: number
+      temperatureMin:
+        type: number
+      weatherCode:
+        description: WMO code
+        type: integer
+      windDirection10mDominant:
+        type: number
+      windGusts10mMax:
+        type: number
+      windSpeed10mMax:
+        type: number
+    type: object
   record.WeatherData:
     properties:
       cloudCover:
@@ -1158,6 +1200,8 @@ definitions:
     type: object
   weather.Detail:
     properties:
+      daily:
+        $ref: '#/definitions/record.DailyWeatherData'
       data:
         $ref: '#/definitions/record.WeatherData'
       forecastAt:
@@ -2197,27 +2241,6 @@ paths:
       security:
       - BearerAuth: []
       summary: Текущая погода в точке
-      tags:
-      - weather
-  /api/queries/weather.current_for_org:
-    post:
-      consumes:
-      - application/json
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/weather.Detail'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Текущая погода для организации
       tags:
       - weather
   /api/queries/weather.forecast:
