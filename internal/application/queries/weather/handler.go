@@ -10,7 +10,6 @@ import (
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	weatherrepo "github.com/samurenkoroma/agro-platform/internal/domain/weather/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
-	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 	"github.com/samurenkoroma/agro-platform/pkg/utils"
 )
@@ -44,31 +43,6 @@ func (h *Handler) GetCurrent(ctx context.Context, payload any) (any, error) {
 		return nil, queries.ErrInvalidQueryType
 	}
 	record, err := h.svc.GetCurrent(ctx, q.Latitude, q.Longitude)
-	if err != nil {
-		return nil, err
-	}
-	return toDetail(record), nil
-}
-
-type GetCurrentForOrgQuery struct{}
-
-// CurrentForOrg
-// @Summary Текущая погода для организации
-// @Tags weather
-// @Accept json
-// @Produce json
-// @Security BearerAuth
-// @Success 200 {object} response.SuccessResponse{data=Detail}
-// @Router /api/queries/weather.current_for_org [post]
-func (h *Handler) CurrentForOrg(ctx context.Context, payload any) (any, error) {
-	if _, ok := payload.(*GetCurrentForOrgQuery); !ok {
-		return nil, queries.ErrInvalidQueryType
-	}
-	orgID, err := ctxkeys.OrgIDFromCtx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	record, err := h.svc.GetCurrentForOrganization(ctx, orgID)
 	if err != nil {
 		return nil, err
 	}

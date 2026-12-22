@@ -22,13 +22,10 @@ func (b *Batch) ApplyPlan(plan *gp.GrowingPlan) {
 
 // UpdateGDD — обновляет кэш GDD и прогноз сбора.
 // Вызывается из GDDService (роут или крон).
-func (b *Batch) UpdateGDD(accumulated float64, expectedHarvestAt *time.Time) {
+func (b *Batch) UpdateGDD(accumulated float64) {
 	now := time.Now()
 	b.AccumulatedGDD = &accumulated
 	b.LastGDDCalcAt = &now
-	if expectedHarvestAt != nil {
-		b.ExpectedHarvestAt = expectedHarvestAt
-	}
 	b.UpdatedAt = now
 }
 func stageFromPlan(s gp.Stage) Stage {
@@ -208,4 +205,12 @@ func (b *Batch) Harvest(weightKG float64, count *int, quality *string) error {
 	b.UpdatedAt = now
 	b.AddEvent(NewHarvested(b.ID, b.ProductionUnitID, b.OwnerID, weightKG, count, quality, now))
 	return nil
+}
+
+func (b *Batch) IsPlanned() bool {
+	return !b.HasStarted()
+}
+
+func (b *Batch) HasStarted() bool {
+	return b.StartedAt != nil && b.Status != BatchPlanned
 }

@@ -6,9 +6,6 @@ import (
 	"time"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
-	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
-	iamrepo "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/location"
 	rec "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/record"
 	"github.com/samurenkoroma/agro-platform/internal/domain/weather/provider"
@@ -49,16 +46,6 @@ func (s *Service) GetCurrent(ctx context.Context, lat, lon float64) (*rec.Record
 		loc, err := wp.Locations().FindOrCreateCell(ctx, lat, lon)
 		if err != nil {
 			return nil, fmt.Errorf("find or create cell: %w", err)
-		}
-
-		// Кэш: CURRENT за последний час.
-		latest, err := wp.Records().GetLatestCurrent(ctx, loc.ID)
-		if err != nil {
-			return nil, err
-		}
-		if latest != nil && time.Since(latest.Timestamp) < CurrentTTL {
-			result = latest
-			return nil, nil
 		}
 
 		// Запрос к провайдеру.
@@ -132,52 +119,4 @@ func (s *Service) GetHistorical(ctx context.Context, location *location.Location
 		records = append(records, rec.NewHistoricalDaily(location.ID, s.provider.Name(), pt.Time, pt.Data))
 	}
 	return records, nil
-}
-
-// GetCurrentForOrganization — текущая погода для организации.
-// Берёт location из iam.organizations (Point), snap → cell → weather.
-func (s *Service) GetCurrentForOrganization(ctx context.Context, orgID vo.ID) (*rec.Record, error) {
-	// 1. Загрузить Organization (location).
-	org, err := s.loadOrganization(ctx, orgID)
-	if err != nil {
-		return nil, err
-	}
-	if org.Location == nil {
-		return nil, fmt.Errorf("organization %s has no location", orgID)
-	}
-	lat, lon, err := org.Location.PointCoords()
-	if err != nil {
-		return nil, err
-	}
-	// 2. GetCurrent (snap → cell → кэш/провайдер).
-	return s.GetCurrent(ctx, lat, lon)
-}
-
-func (s *Service) GetForecastForOrganization(ctx context.Context, orgID vo.ID, days int) ([]*rec.Record, error) {
-	org, err := s.loadOrganization(ctx, orgID)
-	if err != nil {
-		return nil, err
-	}
-	if org.Location == nil {
-		return nil, fmt.Errorf("organization %s has no location", orgID)
-	}
-	lat, lon, err := org.Location.PointCoords()
-	if err != nil {
-		return nil, err
-	}
-	return s.GetForecast(ctx, lat, lon, days)
-}
-
-func (s *Service) loadOrganization(ctx context.Context, orgID vo.ID) (*organization.Organization, error) {
-	var org *organization.Organization
-	_, err := s.uow.Execute(ctx, providers.NewAccountProvider, func(p repository.RepositoryProvider, _ uow.Execution) (any, error) {
-		ap, ok := p.(iamrepo.AccountProvider)
-		if !ok {
-			return nil, fmt.Errorf("expected AccountProvider")
-		}
-		var err error
-		org, err = ap.Organizations().FindByID(ctx, string(orgID))
-		return nil, err
-	})
-	return org, err
 }

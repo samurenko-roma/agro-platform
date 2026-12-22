@@ -64,7 +64,7 @@ func (p *batchProjection) List(ctx context.Context, ownerID vo.ID, filter batchQ
 		SELECT
 			b.id,
 			b.production_unit_id,
-			COALESCE(pu.properties->'metadata'->>'name', '') AS unit_name,
+    COALESCE(NULLIF(parent_pu.properties->'metadata'->>'name', '') || ' / ', '') || COALESCE(pu.properties->'metadata'->>'name', '') AS unit_name,
 			pu.code AS unit_code,
 			b.cultivated_item_id,
 			ci.name AS item_name,
@@ -77,7 +77,8 @@ func (p *batchProjection) List(ctx context.Context, ownerID vo.ID, filter batchQ
 			b.expected_harvest_at,
 			b.area_m2
 		FROM cultivation.batches b
-		JOIN spatial.production_units pu ON pu.id = b.production_unit_id
+        JOIN spatial.production_units pu ON pu.id = b.production_unit_id
+        LEFT JOIN spatial.production_units parent_pu ON parent_pu.id = pu.parent_id
 		JOIN catalog.cultivated_items ci ON ci.id = b.cultivated_item_id
 		LEFT JOIN catalog.cultivated_variants cv ON cv.id = b.cultivated_variant_id
 		LEFT JOIN cultivation.growing_plans gp ON gp.id = b.plan_id

@@ -110,34 +110,6 @@ func (r *recordRepository) NeedUpdate(ctx context.Context, locationID vo.ID, dat
 	return last.Before(date), last, nil
 }
 
-func (r *recordRepository) GetLatestCurrent(ctx context.Context, locationID vo.ID) (*rec.Record, error) {
-	const q = `
-		SELECT id, location_id, source, kind, recorded_at, forecast_at, data, created_at, updated_at
-		FROM weather.records
-		WHERE location_id = $1 AND kind = 'CURRENT'
-		ORDER BY recorded_at DESC
-		LIMIT 1
-	`
-	record, err := scanRecord(r.db.QueryRow(ctx, q, locationID))
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, nil
-		}
-		return nil, err
-	}
-	return record, nil
-}
-
-func (r *recordRepository) ListForecast(ctx context.Context, locationID vo.ID, from time.Time) ([]*rec.Record, error) {
-	const q = `
-		SELECT id, location_id, source, kind, recorded_at, forecast_at, data, created_at, updated_at
-		FROM weather.records
-		WHERE location_id = $1 AND kind = 'FORECAST' AND recorded_at >= $2
-		ORDER BY recorded_at
-	`
-	return r.scanMany(ctx, q, locationID, from.Format(time.DateOnly))
-}
-
 func (r *recordRepository) ListHistorical(ctx context.Context, filter repository.RecordFilter) ([]*rec.Record, error) {
 	q := `
 		SELECT id, location_id, source, kind, recorded_at, forecast_at, data, created_at, updated_at

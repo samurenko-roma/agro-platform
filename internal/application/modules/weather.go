@@ -12,7 +12,6 @@ func MakeWeatherModule(uow uow.UnitOfWork) Module {
 
 		Queries: []*QueryCNF{
 			q[weatherQ.GetCurrentQuery]("weather.current", wProj.GetCurrent),
-			q[weatherQ.GetCurrentForOrgQuery]("weather.current_for_org", wProj.CurrentForOrg),
 			q[weatherQ.GetHistoricalQuery]("weather.historical", wProj.GetHistorical),
 			q[weatherQ.GetForecastQuery]("weather.forecast", wProj.GetForecast),
 		},

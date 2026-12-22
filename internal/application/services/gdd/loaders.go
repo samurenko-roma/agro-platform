@@ -108,3 +108,27 @@ func (s *Service) loadVariant(ctx context.Context, id vo.ID) (*variant.Cultivate
 	})
 	return v, err
 }
+
+func (s *Service) load(ctx context.Context, batchID, ownerID vo.ID) (*batch.Batch, *location.Location, *item.CultivatedItem, error) {
+	b, err := s.loadBatch(ctx, batchID, ownerID)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	pu, err := s.loadProductionUnit(ctx, b.ProductionUnitID, ownerID)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	loc, err := s.loadLocation(ctx, *pu.LocationID)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	it, err := s.loadItem(ctx, b.CultivatedItemID)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	return b, loc, it, nil
+}

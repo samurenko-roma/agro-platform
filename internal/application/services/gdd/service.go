@@ -40,29 +40,11 @@ func NewService(u uow.UnitOfWork) *Service {
 }
 
 func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lon float64) (*Result, error) {
-	b, err := s.loadBatch(ctx, batchID, ownerID)
+	b, loc, it, err := s.load(ctx, batchID, ownerID)
 	if err != nil {
 		return nil, err
 	}
 
-	pu, err := s.loadProductionUnit(ctx, b.ProductionUnitID, ownerID)
-	if err != nil {
-		return nil, err
-	}
-
-	loc, err := s.loadLocation(ctx, *pu.LocationID)
-	if err != nil {
-		return nil, err
-	}
-
-	if b.StartedAt == nil || b.Status == batch.BatchPlanned {
-		return &Result{AccumulatedGDD: 0, DaysElapsed: 0}, nil
-	}
-
-	it, err := s.loadItem(ctx, b.CultivatedItemID)
-	if err != nil {
-		return nil, err
-	}
 	baseTemp, err := baseTemperatureFromItem(it)
 	if err != nil {
 		return nil, err
@@ -77,43 +59,49 @@ func (s *Service) Calculate(ctx context.Context, batchID, ownerID vo.ID, lat, lo
 		targetGDD = targetGDDFromVariant(v)
 	}
 
-	from := *b.StartedAt
 	to := time.Now()
-	records, err := s.loadHistory(ctx, loc.ID, from, to)
+	var (
+		from       time.Time
+		acc        float64
+		days       int
+		hasHistory bool
+	)
+
+	if b.HasStarted() {
+		from = *b.StartedAt
+		hasHistory = true
+	} else {
+		from = to.AddDate(0, 0, -16)
+	}
+
+	history, err := s.loadHistory(ctx, loc.ID, from, to)
 	if err != nil {
 		return nil, fmt.Errorf("gdd: get historical weather: %w", err)
 	}
-
-	acc, days := accumulateGDD(records, baseTemp)
 
 	forecast, err := s.weather.GetForecast(ctx, lat, lon, 16)
 	if err != nil {
 		return nil, fmt.Errorf("gdd: get forecast weather: %w", err)
 	}
-	dailyTemps := buildDailyTemperatures(append(records, forecast...))
 
-	result := &Result{
+	dailyTemps := buildDailyTemperatures(append(history, forecast...))
+
+	if hasHistory {
+		acc, days = accumulateGDD(history, baseTemp)
+		// Сохраняем результат в Batch (кэш).
+		b.UpdateGDD(acc)
+		if err := s.saveBatch(ctx, b); err != nil {
+			return nil, fmt.Errorf("gdd: save batch: %w", err)
+		}
+	}
+
+	return &Result{
 		AccumulatedGDD:    acc,
 		TargetGDD:         targetGDD,
 		BaseTemperature:   baseTemp,
 		DaysElapsed:       days,
 		DailyTemperatures: dailyTemps,
-	}
-
-	//if targetGDD != nil && acc < *targetGDD {
-	//expected, err := s.predictHarvest(ctx, lat, lon, acc, *targetGDD, baseTemp)
-	//if err == nil && expected != nil {
-	//	result.ExpectedHarvestAt = expected
-	//}
-	//}
-
-	// Сохраняем результат в Batch (кэш).
-	b.UpdateGDD(acc, result.ExpectedHarvestAt)
-	if err := s.saveBatch(ctx, b); err != nil {
-		return nil, fmt.Errorf("gdd: save batch: %w", err)
-	}
-
-	return result, nil
+	}, nil
 }
 
 func (s *Service) saveBatch(ctx context.Context, b *batch.Batch) error {

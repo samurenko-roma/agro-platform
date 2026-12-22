@@ -41,7 +41,7 @@ CREATE TABLE catalog.cultivated_items (
                                               CHECK (category IN (
                                                                   'VEGETABLE', 'FRUIT', 'BERRY', 'LEAFY', 'ROOT',
                                                                   'CEREAL', 'LEGUME', 'HERB', 'MICROGREEN', 'FLOWER', 'TREE',
-                                                                  'MUSHROOM', 'LIVESTOCK'
+                                                                  'MUSHROOM', 'LIVESTOCK', 'INDUSTRIAL', 'FODDER'
                                                   )),
 
                                           CONSTRAINT chk_cultivated_items_name_not_empty
