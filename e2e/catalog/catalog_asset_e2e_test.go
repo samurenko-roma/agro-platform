@@ -68,7 +68,7 @@ func TestE2E_Asset_Create_Machinery(t *testing.T) {
 	env := c.Command("catalog.asset.create", map[string]any{
 		"type":    "MACHINERY",
 		"name":    "Комбайн",
-		"profile": map[string]any{"equipmentType": "HARVESTER"},
+		"profile": map[string]any{"machineryType": "HARVESTER"},
 	})
 	if !env.Success {
 		t.Fatalf("create machinery: %+v", env.Error)

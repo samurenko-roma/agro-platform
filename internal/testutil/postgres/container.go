@@ -82,7 +82,7 @@ func NewTestDB(t *testing.T, modules ...string) *TestDB {
 	}
 
 	if modules[0] == "all" {
-		modules = []string{"iam", "catalog", "spatial", "agronomy", "production", "cultivation", "operations", "inventory", "weather", "system"}
+		modules = []string{"iam", "catalog", "spatial", "cultivation", "operations", "inventory", "weather", "system"}
 	}
 
 	for _, module := range modules {

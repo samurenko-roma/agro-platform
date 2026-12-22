@@ -9,13 +9,14 @@ import (
 
 type operationsProvider struct {
 	db         uow.DB
+	inMemory   bool
 	tasks      domain.TaskRepository
 	operations domain.OperationRepository
 	timelines  domain.TimelineRepository
 }
 
-func NewOperationsProvider(db uow.DB) repository.RepositoryProvider {
-	return &operationsProvider{db: db}
+func NewOperationsProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
+	return &operationsProvider{db: db, inMemory: inMemory}
 }
 
 func (p *operationsProvider) ProviderName() string { return "operations" }

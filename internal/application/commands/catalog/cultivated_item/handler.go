@@ -40,13 +40,12 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 
 	kind := cultivateditem.Kind(cmd.Kind)
 	if !kind.IsValid() {
-		return nil, ErrInvalidKind
+		return nil, cultivateditem.ErrInvalidKind
 	}
 	category := cultivateditem.Category(cmd.Category)
 
 	var profile cultivateditem.GrowingProfile
-	if len(cmd.GrowingProfile) > 0 && string(cmd.GrowingProfile) != "null" {
-
+	if len(cmd.GrowingProfile) != 0 && string(cmd.GrowingProfile) != "null" {
 		p, err := decodeGrowingProfile(kind, cmd.GrowingProfile)
 		if err != nil {
 			return nil, err

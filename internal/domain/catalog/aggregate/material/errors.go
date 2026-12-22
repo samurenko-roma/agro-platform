@@ -17,4 +17,5 @@ var (
 	ErrPackagingTypeRequired    = errors.New("material: packaging type is required")
 	ErrActiveOrganismRequired   = errors.New("material: active organism is required")
 	ErrAlreadyArchived          = errors.New("material: already archived")
+	ErrNotFound                 = errors.New("material: not found")
 )

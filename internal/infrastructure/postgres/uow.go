@@ -30,7 +30,7 @@ func (u *unitOfWork) Ping(ctx context.Context) error {
 
 func (u *unitOfWork) Execute(
 	ctx context.Context,
-	build func(db uow.DB) repository.RepositoryProvider,
+	build func(db uow.DB, inMemory bool) repository.RepositoryProvider,
 	fn func(provider repository.RepositoryProvider, exec uow.Execution) (any, error),
 ) (data any, err error) {
 	log := u.log
@@ -57,7 +57,7 @@ func (u *unitOfWork) Execute(
 		ctx:        ctx,
 		aggregates: make([]aggregate.Aggregate, 0),
 	}
-	provider := build(tx)
+	provider := build(tx, false)
 	log.Debug("uow: transaction started", "provider", provider.ProviderName())
 
 	defer func() {

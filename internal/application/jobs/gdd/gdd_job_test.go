@@ -23,6 +23,7 @@ import (
 	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
 )
 
+func ptr[T any](v T) *T { return &v }
 func TestGDDJob_Run(t *testing.T) {
 	db := dbtest.NewTestDB(t, "iam", "catalog", "spatial", "cultivation", "weather")
 	ctx := context.Background()

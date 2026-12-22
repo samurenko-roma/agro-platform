@@ -92,19 +92,6 @@ func (r *assetRepository) List(ctx context.Context, filter repository.AssetFilte
 	return out, rows.Err()
 }
 
-func (r *assetRepository) Archive(ctx context.Context, id vo.ID) error {
-	const q = `UPDATE catalog.assets SET archived_at = now(), updated_at = now()
-	           WHERE id = $1 AND archived_at IS NULL`
-	tag, err := r.db.Exec(ctx, q, id)
-	if err != nil {
-		return err
-	}
-	if tag.RowsAffected() == 0 {
-		return pgx.ErrNoRows
-	}
-	return nil
-}
-
 func scanAsset(row interface{ Scan(...any) error }) (*asset.CatalogAsset, error) {
 	var (
 		a        asset.CatalogAsset

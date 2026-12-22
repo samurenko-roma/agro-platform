@@ -82,7 +82,7 @@ func createPlantItem(t *testing.T, c *e2e.Client, name string) string {
 
 func TestE2E_Cultivated_CreateItem_Plant(t *testing.T) {
 	c := newCatalogClient(t)
-	id := createPlantItem(t, c, "Чеснок")
+	id := createPlantItem(t, c, "Чичевица")
 	if id == "" {
 		t.Fatal("empty id")
 	}

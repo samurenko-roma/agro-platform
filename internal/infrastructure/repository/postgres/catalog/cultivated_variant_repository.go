@@ -127,22 +127,6 @@ func (r *cultivatedVariantRepository) Exists(ctx context.Context, name string, i
 	return exists, err
 }
 
-func (r *cultivatedVariantRepository) Archive(ctx context.Context, id vo.ID) error {
-	const q = `
-        UPDATE catalog.cultivated_variants
-        SET archived_at = now(), updated_at = now()
-        WHERE id = $1 AND archived_at IS NULL
-    `
-	tag, err := r.db.Exec(ctx, q, id)
-	if err != nil {
-		return err
-	}
-	if tag.RowsAffected() == 0 {
-		return pgx.ErrNoRows
-	}
-	return nil
-}
-
 // ---------- helpers ----------
 
 func scanVariant(row pgx.Row) (*entity.CultivatedVariant, error) {

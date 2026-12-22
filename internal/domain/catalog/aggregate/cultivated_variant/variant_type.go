@@ -25,6 +25,13 @@ func (v VariantType) String() string {
 }
 
 func (v VariantType) DecodeProfile(raw json.RawMessage) (VariantProfile, error) {
+	var probe map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &probe); err != nil {
+		return nil, err
+	}
+	if len(probe) == 0 {
+		return nil, ErrProfileRequired
+	}
 	switch v {
 	case VariantTypeVariety:
 		var p VarietyProfile

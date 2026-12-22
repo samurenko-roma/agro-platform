@@ -47,25 +47,6 @@ func (r *productionUnitRepository) GetChildren(ctx context.Context, parentID vo.
 	return result, nil
 }
 
-func (r *productionUnitRepository) ListByOwner(ctx context.Context, ownerID vo.ID) ([]*pu.ProductionUnit, error) {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	result := make([]*pu.ProductionUnit, 0)
-	for _, unit := range r.items {
-		if unit.OwnerID == ownerID {
-			result = append(result, unit)
-		}
-	}
-	return result, nil
-}
-
-func (r *productionUnitRepository) Exists(ctx context.Context, id vo.ID) (bool, error) {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	_, ok := r.items[id]
-	return ok, nil
-}
-
 func (r *productionUnitRepository) GetNextSequence(ctx context.Context, orgID vo.ID, parentID *vo.ID, unitType pu.ProductionUnitType) (int, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()

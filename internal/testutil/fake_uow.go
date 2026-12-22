@@ -19,17 +19,20 @@ func (e *fakeExecution) RegisterAggregate(agg aggregate.Aggregate) {
 }
 
 type FakeUoW struct {
-	Provider repository.RepositoryProvider
 	Outbox   outbox.Writer
+	provider repository.RepositoryProvider // кэш in-memory провайдера
 }
 
 func (f *FakeUoW) Execute(
 	ctx context.Context,
-	_ func(db uow.DB) repository.RepositoryProvider,
+	build func(db uow.DB, inMemory bool) repository.RepositoryProvider,
 	fn func(provider repository.RepositoryProvider, exec uow.Execution) (any, error),
 ) (any, error) {
+	if f.provider == nil {
+		f.provider = build(nil, true)
+	}
 	exec := &fakeExecution{}
-	data, err := fn(f.Provider, exec)
+	data, err := fn(f.provider, exec)
 	if err != nil {
 		return nil, err
 	}

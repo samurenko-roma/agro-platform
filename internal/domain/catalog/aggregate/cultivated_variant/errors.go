@@ -20,4 +20,5 @@ var (
 	ErrProfileRequired             = errors.New("growing profile is required for this operation")
 	ErrAlreadyArchived             = errors.New("cultivated variant already archived")
 	ErrInvalidVariantType          = errors.New("invalid variant type")
+	ErrIncompatibleVariant         = errors.New("variant type is not compatible with item kind")
 )

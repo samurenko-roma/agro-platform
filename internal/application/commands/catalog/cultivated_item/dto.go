@@ -27,8 +27,29 @@ type ArchiveCommand struct {
 
 // decodeGrowingProfile — type switch по kind, распаковка JSON в нужный профиль.
 func decodeGrowingProfile(kind cultivateditem.Kind, raw json.RawMessage) (cultivateditem.GrowingProfile, error) {
+	var probe map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &probe); err != nil {
+		return nil, err
+	}
+
+	// Чужой ключ — ошибка.
+	for k := range probe {
+		if k == "agronomy" && kind != cultivateditem.KindPlant {
+			return nil, cultivateditem.ErrProfileKindMismatch
+		}
+		if k == "mycology" && kind != cultivateditem.KindMushroom {
+			return nil, cultivateditem.ErrProfileKindMismatch
+		}
+		if k == "husbandry" && kind != cultivateditem.KindAnimal {
+			return nil, cultivateditem.ErrProfileKindMismatch
+		}
+	}
+
 	switch kind {
 	case cultivateditem.KindPlant:
+		if _, ok := probe["agronomy"]; !ok {
+			return nil, cultivateditem.ErrProfileKindMismatch
+		}
 		var wrapper struct {
 			Agronomy cultivateditem.AgronomyProfile `json:"agronomy"`
 		}
@@ -40,6 +61,9 @@ func decodeGrowingProfile(kind cultivateditem.Kind, raw json.RawMessage) (cultiv
 		}
 		return wrapper.Agronomy, nil
 	case cultivateditem.KindMushroom:
+		if _, ok := probe["mycology"]; !ok {
+			return nil, cultivateditem.ErrProfileKindMismatch
+		}
 		var wrapper struct {
 			Mycology cultivateditem.MycologyProfile `json:"mycology"`
 		}
@@ -51,6 +75,9 @@ func decodeGrowingProfile(kind cultivateditem.Kind, raw json.RawMessage) (cultiv
 		}
 		return wrapper.Mycology, nil
 	case cultivateditem.KindAnimal:
+		if _, ok := probe["husbandry"]; !ok {
+			return nil, cultivateditem.ErrProfileKindMismatch
+		}
 		var wrapper struct {
 			Husbandry cultivateditem.HusbandryProfile `json:"husbandry"`
 		}
@@ -62,5 +89,5 @@ func decodeGrowingProfile(kind cultivateditem.Kind, raw json.RawMessage) (cultiv
 		}
 		return wrapper.Husbandry, nil
 	}
-	return nil, ErrInvalidKind
+	return nil, cultivateditem.ErrInvalidKind
 }

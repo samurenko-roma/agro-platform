@@ -8,8 +8,8 @@ import (
 )
 
 type accountProvider struct {
-	db uow.DB
-
+	db          uow.DB
+	inMemory    bool
 	users       domain.UserRepository
 	orgs        domain.OrganizationRepository
 	memberships domain.MembershipRepository
@@ -40,8 +40,9 @@ func (p *accountProvider) ProviderName() string {
 	return "account"
 }
 
-func NewAccountProvider(db uow.DB) repository.RepositoryProvider {
+func NewAccountProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
 	return &accountProvider{
-		db: db,
+		db:       db,
+		inMemory: inMemory,
 	}
 }

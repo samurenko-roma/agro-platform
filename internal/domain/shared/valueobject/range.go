@@ -2,8 +2,8 @@ package valueobject
 
 // Range — диапазон [Min, Max]. Nil-поля = «не задано».
 type Range struct {
-	Min *float64 `json:"Min,omitempty"`
-	Max *float64 `json:"Max,omitempty"`
+	Min *float64 `json:"min,omitempty"`
+	Max *float64 `json:"max,omitempty"`
 }
 
 // IsZero — true, если ни Min, ни Max не заданы.

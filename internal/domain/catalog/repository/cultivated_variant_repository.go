@@ -13,5 +13,4 @@ type CultivatedVariantRepository interface {
 	GetByItem(ctx context.Context, itemID vo.ID) ([]*cultivatedvariant.CultivatedVariant, error)
 	GetByType(ctx context.Context, variantType cultivatedvariant.VariantType) ([]*cultivatedvariant.CultivatedVariant, error)
 	Exists(ctx context.Context, name string, itemID vo.ID) (bool, error)
-	Archive(ctx context.Context, id vo.ID) error
 }

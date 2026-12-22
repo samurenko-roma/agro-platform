@@ -1,4 +1,4 @@
-POST http://{{host}}/api/queries/catalog.list_items
+POST http://{{host}}/api/queries/catalog.assets.list
 Content-Type: application/json
 Authorization: Bearer {{token}}
 

@@ -9,12 +9,13 @@ import (
 
 type weatherProvider struct {
 	db        uow.DB
+	inMemory  bool
 	locations domain.LocationRepository
 	records   domain.RecordRepository
 }
 
-func NewWeatherProvider(db uow.DB) repository.RepositoryProvider {
-	return &weatherProvider{db: db}
+func NewWeatherProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
+	return &weatherProvider{db: db, inMemory: inMemory}
 }
 
 func (p *weatherProvider) ProviderName() string { return "weather" }

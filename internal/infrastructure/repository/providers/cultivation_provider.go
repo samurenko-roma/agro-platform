@@ -11,10 +11,11 @@ type cultivationProvider struct {
 	db           uow.DB
 	growingPlans domain.GrowingPlanRepository
 	batches      domain.BatchRepository
+	inMemory     bool
 }
 
-func NewCultivationProvider(db uow.DB) repository.RepositoryProvider {
-	return &cultivationProvider{db: db}
+func NewCultivationProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
+	return &cultivationProvider{db: db, inMemory: inMemory}
 }
 
 func (p *cultivationProvider) ProviderName() string { return "cultivation" }

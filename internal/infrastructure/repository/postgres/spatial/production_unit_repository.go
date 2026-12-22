@@ -34,49 +34,6 @@ func (r *productionUnitRepository) GetNextSequence(ctx context.Context, orgID vo
 	return next, err
 }
 
-func (r *productionUnitRepository) ListByOwner(ctx context.Context, ownerID vo.ID) ([]*pu.ProductionUnit, error) {
-	query := `SELECT id, owner_id, parent_id, type, status, code, sequence, area,
-	                 ST_AsGeoJSON(geometry), properties, created_at, updated_at, archived_at
-	          FROM spatial.production_units
-	          WHERE owner_id = $1
-	          ORDER BY code`
-
-	rows, err := r.db.Query(ctx, query, ownerID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	result := make([]*pu.ProductionUnit, 0)
-	for rows.Next() {
-		var item pu.ProductionUnit
-		var propertiesRaw []byte
-		var geometryRaw *string
-
-		if err := rows.Scan(
-			&item.ID, &item.OwnerID, &item.ParentID, &item.Type, &item.Status,
-			&item.Code, &item.Sequence, &item.Area, &geometryRaw, &propertiesRaw,
-			&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt,
-		); err != nil {
-			return nil, err
-		}
-		if propertiesRaw != nil {
-			if err := json.Unmarshal(propertiesRaw, &item.Properties); err != nil {
-				return nil, err
-			}
-		}
-		if geometryRaw != nil {
-			geom, err := vo.GeometryFromJSON([]byte(*geometryRaw))
-			if err != nil {
-				return nil, err
-			}
-			item.Geometry = geom
-		}
-		result = append(result, &item)
-	}
-
-	return result, rows.Err()
-}
 func (r *productionUnitRepository) Save(ctx context.Context, unit *pu.ProductionUnit) error {
 	propsJSON, err := json.Marshal(unit.Properties)
 	if err != nil {
@@ -236,14 +193,4 @@ func (r *productionUnitRepository) GetChildren(ctx context.Context, parentID vo.
 	}
 
 	return result, rows.Err()
-}
-
-func (r *productionUnitRepository) Exists(ctx context.Context, id vo.ID) (bool, error) {
-	query := `SELECT EXISTS(SELECT 1 FROM spatial.production_units WHERE id = $1)`
-
-	var exists bool
-	if err := r.db.QueryRow(ctx, query, id).Scan(&exists); err != nil {
-		return false, err
-	}
-	return exists, nil
 }

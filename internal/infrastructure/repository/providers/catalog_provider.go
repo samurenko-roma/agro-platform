@@ -18,14 +18,24 @@ type catalogProvider struct {
 }
 
 func (p *catalogProvider) Materials() domain.MaterialRepository {
-	if p.material == nil {
+	if p.material != nil {
+		return p.material
+	}
+	if p.inMemory {
+		p.material = inmemory.NewMaterialRepository()
+	} else {
 		p.material = postgres.NewMaterialRepository(p.db)
 	}
 	return p.material
 }
 
 func (p *catalogProvider) Assets() domain.AssetRepository {
-	if p.asset == nil {
+	if p.asset != nil {
+		return p.asset
+	}
+	if p.inMemory {
+		p.asset = inmemory.NewAssetRepository()
+	} else {
 		p.asset = postgres.NewAssetRepository(p.db)
 	}
 	return p.asset
@@ -35,8 +45,8 @@ func (p *catalogProvider) ProviderName() string {
 	return "catalog"
 }
 
-func NewCatalogProvider(db uow.DB) repository.RepositoryProvider {
-	return &catalogProvider{db: db, inMemory: false}
+func NewCatalogProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
+	return &catalogProvider{db: db, inMemory: inMemory}
 }
 
 func (p *catalogProvider) CultivatedItems() domain.CultivatedItemRepository {
@@ -48,7 +58,6 @@ func (p *catalogProvider) CultivatedItems() domain.CultivatedItemRepository {
 	} else {
 		p.cultivatedItem = postgres.NewCultivatedItemRepository(p.db)
 	}
-
 	return p.cultivatedItem
 }
 
@@ -61,7 +70,6 @@ func (p *catalogProvider) CultivatedVariants() domain.CultivatedVariantRepositor
 	} else {
 		p.cultivatedVariant = postgres.NewCultivatedVariantRepository(p.db)
 	}
-
 	return p.cultivatedVariant
 }
 

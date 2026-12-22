@@ -9,11 +9,12 @@ import (
 
 type inventoryProvider struct {
 	db         uow.DB
+	inMemory   bool
 	stockItems domain.StockItemRepository
 }
 
-func NewInventoryProvider(db uow.DB) repository.RepositoryProvider {
-	return &inventoryProvider{db: db}
+func NewInventoryProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
+	return &inventoryProvider{db: db, inMemory: inMemory}
 }
 
 func (p *inventoryProvider) ProviderName() string { return "inventory" }

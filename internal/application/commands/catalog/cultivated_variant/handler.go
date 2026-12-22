@@ -66,7 +66,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 
 		// Кросс-агрегатная проверка: variantType совместим с kind родителя
 		if !isVariantTypeCompatible(item.Kind, variantType) {
-			return nil, ErrIncompatibleVariant
+			return nil, cultivatedvariant.ErrIncompatibleVariant
 		}
 
 		exist, err := catalogProvider.CultivatedVariants().Exists(ctx, cmd.Name, cmd.CultivatedItemID)

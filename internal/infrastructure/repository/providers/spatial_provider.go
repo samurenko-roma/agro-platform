@@ -19,8 +19,8 @@ func (p *spatialProvider) ProviderName() string {
 	return "spatial"
 }
 
-func NewSpatialProvider(db uow.DB) repository.RepositoryProvider {
-	return &spatialProvider{db: db, inMemory: false}
+func NewSpatialProvider(db uow.DB, inMemory bool) repository.RepositoryProvider {
+	return &spatialProvider{db: db, inMemory: inMemory}
 }
 
 func (p *spatialProvider) Units() domain.ProductionUnitRepository {

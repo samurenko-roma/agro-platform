@@ -1,5 +1,7 @@
 package service
 
+import "slices"
+
 import pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 
 type DefaultTopology struct{}
@@ -34,13 +36,7 @@ func (DefaultTopology) CanAttach(parent pu.ProductionUnitType, child pu.Producti
 		pu.Paddock: {pu.Cage},
 	}
 
-	for _, v := range allowed[parent] {
-		if v == child {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(allowed[parent], child)
 }
 
 func (DefaultTopology) CanBeRoot(t pu.ProductionUnitType) bool {
