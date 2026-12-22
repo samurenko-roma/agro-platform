@@ -4,19 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 )
-
-// RefreshRequest запрос на обновление токена
-type RefreshRequest struct {
-	RefreshToken string `json:"refreshToken"`
-}
-
-// RefreshResponse ответ с новой парой токенов
-type RefreshResponse struct {
-	TokenPair *jwt.TokenPair `json:"tokenPair"`
-}
 
 // Refresh godoc
 // @Summary Перевыпуск токена

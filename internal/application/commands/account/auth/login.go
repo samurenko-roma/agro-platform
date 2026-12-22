@@ -7,26 +7,9 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	account "github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
-
-type LoginRequest struct {
-	Email    string `json:"email" validate:"required"`
-	Password string `json:"password" validate:"required"`
-}
-type User struct {
-	Id    string `json:"id"`
-	Name  string `json:"name"`
-	Email string `json:"email"`
-	Role  string `json:"role"`
-}
-type LoginResult struct {
-	TokenPair    *jwt.TokenPair `json:"tokenPair"`
-	User         User           `json:"user"`
-	CurrentOrgId string         `json:"currentOrgId,omitempty"`
-}
 
 // Login
 // @Summary Вход

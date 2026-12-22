@@ -853,6 +853,35 @@
                         "in": "body",
                         "required": true,
                         "schema": {
+                            "$ref": "#/definitions/task.AssignCommand"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/commands/operations.task.cancel": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "operations"
+                ],
+                "summary": "Назначить исполнителя",
+                "parameters": [
+                    {
+                        "description": "Назначение",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
                             "$ref": "#/definitions/task.CancelCommand"
                         }
                     }
@@ -1186,7 +1215,26 @@
                     "catalog"
                 ],
                 "summary": "Получить материал каталога",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/asset.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/api/queries/catalog.assets.list": {
@@ -1195,7 +1243,29 @@
                     "catalog"
                 ],
                 "summary": "Список материалов каталога",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/asset.ListItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/api/queries/catalog.cultivated.list_items": {
@@ -1409,7 +1479,26 @@
                     "catalog"
                 ],
                 "summary": "Получить материал каталога",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/material.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/api/queries/catalog.materials.list": {
@@ -1418,7 +1507,29 @@
                     "catalog"
                 ],
                 "summary": "Список материалов каталога",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/material.ListItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/api/queries/cultivation.batch.gdd": {
@@ -1436,7 +1547,29 @@
                     "cultivation"
                 ],
                 "summary": "Список посевов",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/batch.ListItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/api/queries/cultivation.batch.one": {
@@ -1445,7 +1578,26 @@
                     "cultivation"
                 ],
                 "summary": "Получить посев",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/batch.Detail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/api/queries/cultivation.growing_plan.list": {
@@ -1988,6 +2140,64 @@
                 }
             }
         },
+        "asset.Detail": {
+            "type": "object",
+            "properties": {
+                "archivedAt": {
+                    "type": "string"
+                },
+                "brand": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/valueobject.Metadata"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "type": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "asset.ListItem": {
+            "type": "object",
+            "properties": {
+                "brand": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "auth.LoginRequest": {
             "type": "object",
             "required": [
@@ -2128,6 +2338,197 @@
                 }
             }
         },
+        "batch.CultivatedItemShort": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "batch.CultivatedVariantShort": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "batch.Detail": {
+            "type": "object",
+            "properties": {
+                "actualHarvestAt": {
+                    "type": "string"
+                },
+                "archivedAt": {
+                    "type": "string"
+                },
+                "areaM2": {
+                    "type": "number"
+                },
+                "completedAt": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "cultivatedItemId": {
+                    "type": "string"
+                },
+                "cultivatedVariantId": {
+                    "type": "string"
+                },
+                "expectedHarvestAt": {
+                    "type": "string"
+                },
+                "fertilizerKg": {
+                    "type": "number"
+                },
+                "harvestedCount": {
+                    "type": "integer"
+                },
+                "harvestedWeightKg": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/valueobject.Metadata"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "planId": {
+                    "type": "string"
+                },
+                "plantCount": {
+                    "type": "integer"
+                },
+                "productionUnitId": {
+                    "type": "string"
+                },
+                "seedsCount": {
+                    "type": "integer"
+                },
+                "seedsWeightG": {
+                    "type": "number"
+                },
+                "spacing": {
+                    "$ref": "#/definitions/batch.Spacing"
+                },
+                "stages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/batch.Stage"
+                    }
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "totalCost": {
+                    "type": "number"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "waterLiters": {
+                    "type": "number"
+                }
+            }
+        },
+        "batch.ListItem": {
+            "type": "object",
+            "properties": {
+                "areaM2": {
+                    "type": "number"
+                },
+                "cultivatedItem": {
+                    "$ref": "#/definitions/batch.CultivatedItemShort"
+                },
+                "cultivatedVariant": {
+                    "$ref": "#/definitions/batch.CultivatedVariantShort"
+                },
+                "expectedHarvestAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "plan": {
+                    "$ref": "#/definitions/batch.PlanShort"
+                },
+                "productionUnit": {
+                    "$ref": "#/definitions/batch.ProductionUnitShort"
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "batch.Operation": {
+            "type": "object",
+            "properties": {
+                "conditions": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "recurrence": {
+                    "$ref": "#/definitions/batch.Recurrence"
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/batch.Resource"
+                    }
+                }
+            }
+        },
+        "batch.PlanShort": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "batch.ProductionUnitShort": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "batch.QuantityDTO": {
             "type": "object",
             "properties": {
@@ -2141,6 +2542,58 @@
                     "type": "integer"
                 },
                 "seedsWeightG": {
+                    "type": "number"
+                }
+            }
+        },
+        "batch.Recurrence": {
+            "type": "object",
+            "properties": {
+                "everyDays": {
+                    "type": "integer"
+                },
+                "maxTimes": {
+                    "type": "integer"
+                },
+                "timesPerDay": {
+                    "type": "integer"
+                }
+            }
+        },
+        "batch.Resource": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "perArea": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "description": "WATER/FERTILIZER/.../OTHER",
+                    "type": "string"
+                },
+                "unit": {
+                    "type": "string"
+                }
+            }
+        },
+        "batch.Spacing": {
+            "type": "object",
+            "properties": {
+                "depthCm": {
+                    "type": "number"
+                },
+                "plantDistanceCm": {
+                    "type": "number"
+                },
+                "plantsPerSquareMeter": {
+                    "type": "number"
+                },
+                "rowDistanceCm": {
                     "type": "number"
                 }
             }
@@ -2159,6 +2612,39 @@
                 },
                 "rowDistanceCm": {
                     "type": "number"
+                }
+            }
+        },
+        "batch.Stage": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "durationDays": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "offsetDays": {
+                    "type": "integer"
+                },
+                "operations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/batch.Operation"
+                    }
+                },
+                "order": {
+                    "type": "integer"
+                },
+                "type": {
+                    "description": "PREPARATION/PLANTING/CARE/HARVEST/OTHER",
+                    "type": "string"
                 }
             }
         },
@@ -2888,6 +3374,64 @@
                     "type": "integer"
                 },
                 "refreshToken": {
+                    "type": "string"
+                }
+            }
+        },
+        "material.Detail": {
+            "type": "object",
+            "properties": {
+                "archivedAt": {
+                    "type": "string"
+                },
+                "brand": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/valueobject.Metadata"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "type": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "material.ListItem": {
+            "type": "object",
+            "properties": {
+                "brand": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "type": {
                     "type": "string"
                 }
             }

@@ -9,28 +9,9 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	account "github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
-
-// RegisterRequest запрос на регистрацию
-type RegisterRequest struct {
-	Email            string  `json:"email"`
-	Username         string  `json:"username"`
-	Password         string  `json:"password"`
-	FirstName        string  `json:"first_name"`
-	LastName         string  `json:"last_name"`
-	Phone            string  `json:"phone"`
-	OrganizationName *string `json:"company,omitempty"`
-}
-
-// RegisterResponse ответ на регистрацию
-type RegisterResponse struct {
-	TokenPair    *jwt.TokenPair `json:"tokenPair"`
-	User         User           `json:"user"`
-	CurrentOrgId string         `json:"currentOrgId,omitempty"`
-}
 
 // Register godoc
 // @Summary Регистрация

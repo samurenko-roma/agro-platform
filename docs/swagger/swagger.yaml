@@ -25,6 +25,44 @@ definitions:
       roleName:
         type: string
     type: object
+  asset.Detail:
+    properties:
+      archivedAt:
+        type: string
+      brand:
+        type: string
+      category:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      metadata:
+        $ref: '#/definitions/valueobject.Metadata'
+      name:
+        type: string
+      profile:
+        items:
+          type: integer
+        type: array
+      type:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  asset.ListItem:
+    properties:
+      brand:
+        type: string
+      category:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      type:
+        type: string
+    type: object
   auth.LoginRequest:
     properties:
       email:
@@ -116,6 +154,131 @@ definitions:
     - cultivatedItemId
     - productionUnitId
     type: object
+  batch.CultivatedItemShort:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  batch.CultivatedVariantShort:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  batch.Detail:
+    properties:
+      actualHarvestAt:
+        type: string
+      archivedAt:
+        type: string
+      areaM2:
+        type: number
+      completedAt:
+        type: string
+      createdAt:
+        type: string
+      cultivatedItemId:
+        type: string
+      cultivatedVariantId:
+        type: string
+      expectedHarvestAt:
+        type: string
+      fertilizerKg:
+        type: number
+      harvestedCount:
+        type: integer
+      harvestedWeightKg:
+        type: number
+      id:
+        type: string
+      metadata:
+        $ref: '#/definitions/valueobject.Metadata'
+      notes:
+        type: string
+      planId:
+        type: string
+      plantCount:
+        type: integer
+      productionUnitId:
+        type: string
+      seedsCount:
+        type: integer
+      seedsWeightG:
+        type: number
+      spacing:
+        $ref: '#/definitions/batch.Spacing'
+      stages:
+        items:
+          $ref: '#/definitions/batch.Stage'
+        type: array
+      startedAt:
+        type: string
+      status:
+        type: string
+      totalCost:
+        type: number
+      updatedAt:
+        type: string
+      waterLiters:
+        type: number
+    type: object
+  batch.ListItem:
+    properties:
+      areaM2:
+        type: number
+      cultivatedItem:
+        $ref: '#/definitions/batch.CultivatedItemShort'
+      cultivatedVariant:
+        $ref: '#/definitions/batch.CultivatedVariantShort'
+      expectedHarvestAt:
+        type: string
+      id:
+        type: string
+      plan:
+        $ref: '#/definitions/batch.PlanShort'
+      productionUnit:
+        $ref: '#/definitions/batch.ProductionUnitShort'
+      startedAt:
+        type: string
+      status:
+        type: string
+    type: object
+  batch.Operation:
+    properties:
+      conditions:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      recurrence:
+        $ref: '#/definitions/batch.Recurrence'
+      resources:
+        items:
+          $ref: '#/definitions/batch.Resource'
+        type: array
+    type: object
+  batch.PlanShort:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  batch.ProductionUnitShort:
+    properties:
+      code:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   batch.QuantityDTO:
     properties:
       areaM2:
@@ -125,6 +288,40 @@ definitions:
       seedsCount:
         type: integer
       seedsWeightG:
+        type: number
+    type: object
+  batch.Recurrence:
+    properties:
+      everyDays:
+        type: integer
+      maxTimes:
+        type: integer
+      timesPerDay:
+        type: integer
+    type: object
+  batch.Resource:
+    properties:
+      amount:
+        type: number
+      name:
+        type: string
+      perArea:
+        type: boolean
+      type:
+        description: WATER/FERTILIZER/.../OTHER
+        type: string
+      unit:
+        type: string
+    type: object
+  batch.Spacing:
+    properties:
+      depthCm:
+        type: number
+      plantDistanceCm:
+        type: number
+      plantsPerSquareMeter:
+        type: number
+      rowDistanceCm:
         type: number
     type: object
   batch.SpacingDTO:
@@ -137,6 +334,28 @@ definitions:
         type: number
       rowDistanceCm:
         type: number
+    type: object
+  batch.Stage:
+    properties:
+      description:
+        type: string
+      durationDays:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      offsetDays:
+        type: integer
+      operations:
+        items:
+          $ref: '#/definitions/batch.Operation'
+        type: array
+      order:
+        type: integer
+      type:
+        description: PREPARATION/PLANTING/CARE/HARVEST/OTHER
+        type: string
     type: object
   cultivateditem.CreateItemCommand:
     properties:
@@ -632,6 +851,44 @@ definitions:
       expiresIn:
         type: integer
       refreshToken:
+        type: string
+    type: object
+  material.Detail:
+    properties:
+      archivedAt:
+        type: string
+      brand:
+        type: string
+      category:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      metadata:
+        $ref: '#/definitions/valueobject.Metadata'
+      name:
+        type: string
+      profile:
+        items:
+          type: integer
+        type: array
+      type:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  material.ListItem:
+    properties:
+      brand:
+        type: string
+      category:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      type:
         type: string
     type: object
   organization.CreateCommand:
@@ -1735,6 +1992,23 @@ paths:
         name: request
         required: true
         schema:
+          $ref: '#/definitions/task.AssignCommand'
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      summary: Назначить исполнителя
+      tags:
+      - operations
+  /api/commands/operations.task.cancel:
+    post:
+      parameters:
+      - description: Назначение
+        in: body
+        name: request
+        required: true
+        schema:
           $ref: '#/definitions/task.CancelCommand'
       responses:
         "200":
@@ -1926,13 +2200,33 @@ paths:
       - account
   /api/queries/catalog.asset.one:
     post:
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/asset.Detail'
+              type: object
       summary: Получить материал каталога
       tags:
       - catalog
   /api/queries/catalog.assets.list:
     post:
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/asset.ListItem'
+                  type: array
+              type: object
       summary: Список материалов каталога
       tags:
       - catalog
@@ -2053,13 +2347,33 @@ paths:
       - catalog
   /api/queries/catalog.material.one:
     post:
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/material.Detail'
+              type: object
       summary: Получить материал каталога
       tags:
       - catalog
   /api/queries/catalog.materials.list:
     post:
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/material.ListItem'
+                  type: array
+              type: object
       summary: Список материалов каталога
       tags:
       - catalog
@@ -2071,13 +2385,33 @@ paths:
       - cultivation
   /api/queries/cultivation.batch.list:
     post:
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/batch.ListItem'
+                  type: array
+              type: object
       summary: Список посевов
       tags:
       - cultivation
   /api/queries/cultivation.batch.one:
     post:
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/batch.Detail'
+              type: object
       summary: Получить посев
       tags:
       - cultivation

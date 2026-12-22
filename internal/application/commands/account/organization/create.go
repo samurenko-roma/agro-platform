@@ -9,23 +9,10 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
-	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
-
-type CreateCommand struct {
-	Name     string       `json:"name" validate:"required"`
-	Location *vo.Geometry `json:"location,omitempty"` // Point(4326)
-}
-type UserOrganizationInfo struct {
-	OrganizationID   string       `json:"id"`
-	OrganizationName string       `json:"name"`
-	Role             string       `json:"role"`
-	RoleName         string       `json:"roleName"`
-	Location         *vo.Geometry `json:"location,omitempty"` // Point(4326)
-}
 
 // Create
 // @Summary Создать организацию

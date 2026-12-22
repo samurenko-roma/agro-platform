@@ -6,10 +6,6 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 )
 
-type LogoutRequest struct {
-	RefreshToken string `json:"refresh_token"`
-}
-
 // Logout
 // @Summary Выход (текущая реализация — заглушка, blacklist токенов не ведётся)
 // @Tags auth

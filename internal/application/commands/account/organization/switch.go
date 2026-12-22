@@ -10,20 +10,10 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
-	"github.com/samurenkoroma/agro-platform/internal/infrastructure/jwt"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
-
-type SwitchCommand struct {
-	OrganizationID string `json:"organization_id"`
-}
-
-type SwitchOrganizationResult struct {
-	TokenPair  *jwt.TokenPair               `json:"tokenPair"`
-	CurrentOrg account.UserOrganizationInfo `json:"currentOrg"`
-}
 
 // Switch
 // @Summary Переключиться на другую организацию
