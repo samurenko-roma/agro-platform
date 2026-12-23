@@ -94,7 +94,7 @@ func (h *Handler) Update(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if plan == nil {
-			return nil, ErrGrowingPlanNotFound
+			return nil, cultivation.ErrGrowingPlanNotFound
 		}
 		if plan.ArchivedAt != nil {
 			return nil, ErrGrowingPlanArchived
@@ -151,7 +151,7 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if plan == nil {
-			return nil, ErrGrowingPlanNotFound
+			return nil, cultivation.ErrGrowingPlanNotFound
 		}
 		if err := plan.Archive(); err != nil {
 			return nil, err
@@ -196,7 +196,7 @@ func (h *Handler) AddStage(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if plan == nil {
-			return nil, ErrGrowingPlanNotFound
+			return nil, cultivation.ErrGrowingPlanNotFound
 		}
 		if plan.ArchivedAt != nil {
 			return nil, ErrGrowingPlanArchived
@@ -245,7 +245,7 @@ func (h *Handler) UpdateStage(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if plan == nil {
-			return nil, ErrGrowingPlanNotFound
+			return nil, cultivation.ErrGrowingPlanNotFound
 		}
 		if plan.ArchivedAt != nil {
 			return nil, ErrGrowingPlanArchived
@@ -295,7 +295,7 @@ func (h *Handler) RemoveStage(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if plan == nil {
-			return nil, ErrGrowingPlanNotFound
+			return nil, cultivation.ErrGrowingPlanNotFound
 		}
 		if plan.ArchivedAt != nil {
 			return nil, ErrGrowingPlanArchived

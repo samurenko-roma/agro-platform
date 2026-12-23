@@ -26,9 +26,14 @@ type assetDetail struct {
 	Category string `json:"category"`
 }
 
-func newAssetClient(t *testing.T) *e2e.Client {
+func newAssetClient(t *testing.T, inMemory bool) *e2e.Client {
 	t.Helper()
-	c := e2e.NewClient(t, "all")
+	var c *e2e.Client
+	if inMemory {
+		c = e2e.NewInMemoryClient(t)
+	} else {
+		c = e2e.NewClient(t, "all")
+	}
 	c.SetupOrg(t, "asset@example.com", "asset", "secret123", "Asset-ферма")
 	return c
 }
@@ -56,7 +61,7 @@ func createEquipmentAsset(t *testing.T, c *e2e.Client, name string) string {
 // --- create ---
 
 func TestE2E_Asset_Create_Equipment(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	id := createEquipmentAsset(t, c, "Трактор")
 	if id == "" {
 		t.Fatal("empty id")
@@ -64,7 +69,7 @@ func TestE2E_Asset_Create_Equipment(t *testing.T) {
 }
 
 func TestE2E_Asset_Create_Machinery(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.create", map[string]any{
 		"type":    "MACHINERY",
 		"name":    "Комбайн",
@@ -76,7 +81,7 @@ func TestE2E_Asset_Create_Machinery(t *testing.T) {
 }
 
 func TestE2E_Asset_Create_MissingType(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.create", map[string]any{
 		"name": "X", "profile": map[string]any{"equipmentType": "TRACTOR"},
 	})
@@ -86,7 +91,7 @@ func TestE2E_Asset_Create_MissingType(t *testing.T) {
 }
 
 func TestE2E_Asset_Create_MissingName(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.create", map[string]any{
 		"type": "EQUIPMENT", "profile": map[string]any{"equipmentType": "TRACTOR"},
 	})
@@ -96,7 +101,7 @@ func TestE2E_Asset_Create_MissingName(t *testing.T) {
 }
 
 func TestE2E_Asset_Create_MissingProfile(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.create", map[string]any{
 		"type": "EQUIPMENT", "name": "Трактор",
 	})
@@ -106,7 +111,7 @@ func TestE2E_Asset_Create_MissingProfile(t *testing.T) {
 }
 
 func TestE2E_Asset_Create_InvalidProfile_MissingEquipmentType(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.create", map[string]any{
 		"type": "EQUIPMENT", "name": "Трактор",
 		"profile": map[string]any{},
@@ -117,7 +122,7 @@ func TestE2E_Asset_Create_InvalidProfile_MissingEquipmentType(t *testing.T) {
 }
 
 func TestE2E_Asset_Create_InvalidType(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.create", map[string]any{
 		"type": "BOGUS", "name": "X",
 		"profile": map[string]any{"equipmentType": "TRACTOR"},
@@ -130,7 +135,7 @@ func TestE2E_Asset_Create_InvalidType(t *testing.T) {
 // --- list / one ---
 
 func TestE2E_Asset_List_Empty(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, false)
 	env := c.Query("catalog.assets.list", map[string]any{})
 	if !env.Success {
 		t.Fatalf("list: %+v", env.Error)
@@ -143,7 +148,7 @@ func TestE2E_Asset_List_Empty(t *testing.T) {
 }
 
 func TestE2E_Asset_List_AfterCreate(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, false)
 	createEquipmentAsset(t, c, "Трактор")
 
 	env := c.Query("catalog.assets.list", map[string]any{})
@@ -158,7 +163,7 @@ func TestE2E_Asset_List_AfterCreate(t *testing.T) {
 }
 
 func TestE2E_Asset_One(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, false)
 	id := createEquipmentAsset(t, c, "Трактор")
 
 	env := c.Query("catalog.asset.one", map[string]any{"id": id})
@@ -173,7 +178,7 @@ func TestE2E_Asset_One(t *testing.T) {
 }
 
 func TestE2E_Asset_One_NotFound(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, false)
 	env := c.Query("catalog.asset.one", map[string]any{
 		"id": "11111111-1111-1111-1111-111111111111",
 	})
@@ -185,7 +190,7 @@ func TestE2E_Asset_One_NotFound(t *testing.T) {
 // --- update ---
 
 func TestE2E_Asset_Update_NameAndBrand(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, false)
 	id := createEquipmentAsset(t, c, "Трактор")
 
 	env := c.Command("catalog.asset.update", map[string]any{
@@ -208,7 +213,7 @@ func TestE2E_Asset_Update_NameAndBrand(t *testing.T) {
 }
 
 func TestE2E_Asset_Update_MissingID(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.update", map[string]any{"name": "X"})
 	if env.Success {
 		t.Fatal("expected validation error for missing id")
@@ -218,7 +223,7 @@ func TestE2E_Asset_Update_MissingID(t *testing.T) {
 // --- archive ---
 
 func TestE2E_Asset_Archive(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	id := createEquipmentAsset(t, c, "Трактор")
 
 	env := c.Command("catalog.asset.archive", map[string]any{"id": id})
@@ -228,7 +233,7 @@ func TestE2E_Asset_Archive(t *testing.T) {
 }
 
 func TestE2E_Asset_Archive_MissingID(t *testing.T) {
-	c := newAssetClient(t)
+	c := newAssetClient(t, true)
 	env := c.Command("catalog.asset.archive", map[string]any{})
 	if env.Success {
 		t.Fatal("expected validation error for missing id")
@@ -238,7 +243,7 @@ func TestE2E_Asset_Archive_MissingID(t *testing.T) {
 // --- security ---
 
 func TestE2E_Asset_Unauthorized(t *testing.T) {
-	c := e2e.NewClient(t, "catalog", "iam")
+	c := e2e.NewClient(t, "all")
 	status, env := c.PostWithoutAuth("/api/commands/catalog.asset.create", map[string]any{
 		"type": "EQUIPMENT", "name": "X",
 		"profile": map[string]any{"equipmentType": "TRACTOR"},

@@ -5,6 +5,8 @@ import (
 
 	command "github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
+	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
+	iam "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	spatial "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
@@ -49,6 +51,23 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	unitType := pu.ProductionUnitType(cmd.Type).ToUpper()
+	if !unitType.IsValid() {
+		return nil, pu.ErrInvalidType
+	}
+	var org *organization.Organization
+	_, err = h.uow.Execute(ctx, providers.NewAccountProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		acc, ok := provider.(iam.AccountProvider)
+		if !ok {
+			return nil, repository.ErrInvalidProviderType
+		}
+		org, err = acc.Organizations().FindByID(ctx, string(orgID))
+		if err != nil {
+			return nil, err
+		}
+
+		return nil, nil
+	})
 
 	return h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 		spatialProvider, ok := provider.(spatial.SpatialProvider)
@@ -69,17 +88,17 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			if parent.ArchivedAt != nil {
 				return nil, pu.ErrParentArchived
 			}
-			if !h.topology.CanAttach(parent.Type, cmd.Type) {
+			if !h.topology.CanAttach(parent.Type, unitType) {
 				return nil, pu.ErrInvalidHierarchy
 			}
 		}
 
-		seq, err := spatialProvider.Units().GetNextSequence(ctx, orgID, cmd.ParentID, cmd.Type)
+		seq, err := spatialProvider.Units().GetNextSequence(ctx, orgID, cmd.ParentID, unitType)
 		if err != nil {
 			return nil, err
 		}
 
-		unit := pu.New(orgID, parent, cmd.Type, cmd.Name, seq)
+		unit := pu.New(orgID, parent, unitType, cmd.Name, seq)
 		unit.Properties.AddCapabilities(cmd.Capabilities)
 
 		if cmd.Position != nil {
@@ -92,6 +111,9 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			if err := unit.SetGeometry(*cmd.Geometry); err != nil {
 				return nil, err
 			}
+		}
+		if org != nil && org.LocationID != nil {
+			unit.SetLocationId(org.LocationID)
 		}
 
 		// Площадь: приоритет — ручной override, иначе — AreaCalculator.
@@ -117,23 +139,24 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 			for i := range cmd.Children {
 				child := &cmd.Children[i]
 
-				if child.Type == "" {
-					return nil, pu.ErrInvalidHierarchy
+				childType := pu.ProductionUnitType(child.Type).ToUpper()
+				if !childType.IsValid() {
+					return nil, pu.ErrInvalidType
 				}
-				if !h.topology.CanAttach(unit.Type, child.Type) {
+				if !h.topology.CanAttach(unit.Type, childType) {
 					return nil, pu.ErrInvalidHierarchy
 				}
 
-				seq, ok := nextSeq[child.Type]
+				seq, ok := nextSeq[childType]
 				if !ok {
-					s, err := spatialProvider.Units().GetNextSequence(ctx, orgID, &unit.ID, child.Type)
+					s, err := spatialProvider.Units().GetNextSequence(ctx, orgID, &unit.ID, childType)
 					if err != nil {
 						return nil, err
 					}
 					seq = s
 				}
 
-				ch := pu.New(orgID, unit, child.Type, &child.Name, seq)
+				ch := pu.New(orgID, unit, childType, &child.Name, seq)
 
 				if child.Position != nil {
 					ch.Properties.Position = child.Position
@@ -162,7 +185,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 				if err := spatialProvider.Units().Save(ctx, ch); err != nil {
 					return nil, err
 				}
-				nextSeq[child.Type] = seq + 1
+				nextSeq[childType] = seq + 1
 			}
 		}
 

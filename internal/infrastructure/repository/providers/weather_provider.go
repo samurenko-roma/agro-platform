@@ -3,6 +3,7 @@ package providers
 import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/weather/repository"
+	inmemory "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/inmemory/weather"
 	postgres "github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/postgres/weather"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
 )
@@ -22,14 +23,22 @@ func (p *weatherProvider) ProviderName() string { return "weather" }
 
 func (p *weatherProvider) Locations() domain.LocationRepository {
 	if p.locations == nil {
-		p.locations = postgres.NewLocationRepository(p.db)
+		if p.inMemory {
+			p.locations = inmemory.NewLocationRepository()
+		} else {
+			p.locations = postgres.NewLocationRepository(p.db)
+		}
 	}
 	return p.locations
 }
 
 func (p *weatherProvider) Records() domain.RecordRepository {
 	if p.records == nil {
-		p.records = postgres.NewRecordRepository(p.db)
+		if p.inMemory {
+			p.records = inmemory.NewRecordRepository()
+		} else {
+			p.records = postgres.NewRecordRepository(p.db)
+		}
 	}
 	return p.records
 }

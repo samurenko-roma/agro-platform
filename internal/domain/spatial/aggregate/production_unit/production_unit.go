@@ -219,3 +219,7 @@ func (obj *ProductionUnit) SetPreparation() error {
 	obj.AddEvent(NewProductionUnitInPreparation(obj.ID))
 	return nil
 }
+
+func (obj *ProductionUnit) SetLocationId(id *vo.ID) {
+	obj.LocationID = id
+}

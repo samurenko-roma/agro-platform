@@ -1,6 +1,6 @@
 //go:build integration
 
-package spatial_test
+package e2e_test
 
 import (
 	"encoding/json"
@@ -23,9 +23,14 @@ type idResp struct {
 	ID string `json:"id"`
 }
 
-func newSpatialClient(t *testing.T) *e2e.Client {
+func newSpatialClient(t *testing.T, inMemory bool) *e2e.Client {
 	t.Helper()
-	c := e2e.NewClient(t, "all")
+	var c *e2e.Client
+	if inMemory {
+		c = e2e.NewInMemoryClient(t)
+	} else {
+		c = e2e.NewClient(t, "all")
+	}
 	c.SetupOrg(t, "spatial@example.com", "spatial", "secret123", "Пространство-ферма")
 	return c
 }
@@ -47,7 +52,7 @@ func createPU(t *testing.T, c *e2e.Client, body map[string]any) string {
 // --- create ---
 
 func TestE2E_PU_Create_Field(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	id := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле 1"})
 	if id == "" {
 		t.Fatal("empty id")
@@ -55,8 +60,8 @@ func TestE2E_PU_Create_Field(t *testing.T) {
 }
 
 func TestE2E_PU_Create_BedWithParent(t *testing.T) {
-	c := newSpatialClient(t)
-	fieldID := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле 1"})
+	c := newSpatialClient(t, true)
+	fieldID := createPU(t, c, map[string]any{"type": "PLOT", "name": "Поле 1"})
 	bedID := createPU(t, c, map[string]any{
 		"type": "BED", "name": "Грядка 1", "parentId": fieldID,
 	})
@@ -66,7 +71,7 @@ func TestE2E_PU_Create_BedWithParent(t *testing.T) {
 }
 
 func TestE2E_PU_Create_WithArea_Hectare(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	createPU(t, c, map[string]any{
 		"type": "FIELD", "name": "Га",
 		"area": map[string]any{"value": 1.5, "unit": "HECTARE"},
@@ -74,7 +79,7 @@ func TestE2E_PU_Create_WithArea_Hectare(t *testing.T) {
 }
 
 func TestE2E_PU_Create_WithCapabilities(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	createPU(t, c, map[string]any{
 		"type": "GREENHOUSE", "name": "Теплица",
 		"capabilities": []string{"soil", "irrigation", "automation"},
@@ -82,7 +87,7 @@ func TestE2E_PU_Create_WithCapabilities(t *testing.T) {
 }
 
 func TestE2E_PU_Create_InvalidType(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	env := c.Command("spatial.pu.create", map[string]any{"type": "CASTLE", "name": "X"})
 	if env.Success {
 		t.Fatal("expected validation error for invalid type")
@@ -90,7 +95,7 @@ func TestE2E_PU_Create_InvalidType(t *testing.T) {
 }
 
 func TestE2E_PU_Create_MissingType(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	env := c.Command("spatial.pu.create", map[string]any{"name": "X"})
 	if env.Success {
 		t.Fatal("expected validation error for missing type")
@@ -98,7 +103,7 @@ func TestE2E_PU_Create_MissingType(t *testing.T) {
 }
 
 func TestE2E_PU_Create_WithChildren(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	createPU(t, c, map[string]any{
 		"type": "GREENHOUSE", "name": "Теплица",
 		"children": []map[string]any{
@@ -111,7 +116,7 @@ func TestE2E_PU_Create_WithChildren(t *testing.T) {
 // --- list / one ---
 
 func TestE2E_PU_List_Empty(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, false)
 	env := c.Query("spatial.pu.list", nil)
 	if !env.Success {
 		t.Fatalf("pu.list: %+v", env.Error)
@@ -124,8 +129,8 @@ func TestE2E_PU_List_Empty(t *testing.T) {
 }
 
 func TestE2E_PU_List_Tree(t *testing.T) {
-	c := newSpatialClient(t)
-	fieldID := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле"})
+	c := newSpatialClient(t, false)
+	fieldID := createPU(t, c, map[string]any{"type": "PLOT", "name": "Поле"})
 	createPU(t, c, map[string]any{"type": "BED", "name": "Грядка", "parentId": fieldID})
 
 	env := c.Query("spatial.pu.list", nil)
@@ -140,8 +145,8 @@ func TestE2E_PU_List_Tree(t *testing.T) {
 }
 
 func TestE2E_PU_One_ReturnsSubtree(t *testing.T) {
-	c := newSpatialClient(t)
-	fieldID := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле"})
+	c := newSpatialClient(t, false)
+	fieldID := createPU(t, c, map[string]any{"type": "PLOT", "name": "Поле"})
 	createPU(t, c, map[string]any{"type": "BED", "name": "Грядка", "parentId": fieldID})
 
 	env := c.Query("spatial.pu.one", map[string]any{"id": fieldID})
@@ -156,7 +161,7 @@ func TestE2E_PU_One_ReturnsSubtree(t *testing.T) {
 }
 
 func TestE2E_PU_One_NotFound(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, false)
 	env := c.Query("spatial.pu.one", map[string]any{
 		"id": "11111111-1111-1111-1111-111111111111",
 	})
@@ -168,7 +173,7 @@ func TestE2E_PU_One_NotFound(t *testing.T) {
 // --- update / archive ---
 
 func TestE2E_PU_Update_Schema(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	id := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле"})
 
 	env := c.Command("spatial.pu.update", map[string]any{
@@ -181,7 +186,7 @@ func TestE2E_PU_Update_Schema(t *testing.T) {
 }
 
 func TestE2E_PU_Archive_Success(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	id := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле"})
 
 	env := c.Command("spatial.pu.archive", map[string]any{"id": id})
@@ -191,7 +196,7 @@ func TestE2E_PU_Archive_Success(t *testing.T) {
 }
 
 func TestE2E_PU_Archive_NotFound(t *testing.T) {
-	c := newSpatialClient(t)
+	c := newSpatialClient(t, true)
 	env := c.Command("spatial.pu.archive", map[string]any{
 		"id": "11111111-1111-1111-1111-111111111111",
 	})
@@ -201,8 +206,8 @@ func TestE2E_PU_Archive_NotFound(t *testing.T) {
 }
 
 func TestE2E_PU_Archive_WithActiveChildren(t *testing.T) {
-	c := newSpatialClient(t)
-	fieldID := createPU(t, c, map[string]any{"type": "FIELD", "name": "Поле"})
+	c := newSpatialClient(t, true)
+	fieldID := createPU(t, c, map[string]any{"type": "PLOT", "name": "Поле"})
 	createPU(t, c, map[string]any{"type": "BED", "name": "Грядка", "parentId": fieldID})
 
 	env := c.Command("spatial.pu.archive", map[string]any{"id": fieldID})

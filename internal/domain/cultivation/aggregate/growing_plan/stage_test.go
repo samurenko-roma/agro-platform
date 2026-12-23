@@ -10,7 +10,7 @@ func ptr[T any](v T) *T { return &v }
 
 func TestStage_Validate_OK(t *testing.T) {
 	s := gp.Stage{
-		ID: "s1", Order: 1, Type: gp.StagePreparation, Name: "Подготовка",
+		ID: 1, Order: 1, Type: gp.StagePreparation, Name: "Подготовка",
 		OffsetDays: ptr(0), DurationDays: ptr(5),
 		Operations: []gp.Operation{
 			{
@@ -27,14 +27,14 @@ func TestStage_Validate_OK(t *testing.T) {
 }
 
 func TestStage_Validate_InvalidType(t *testing.T) {
-	s := gp.Stage{ID: "s1", Order: 1, Type: "UNKNOWN", Name: "X"}
+	s := gp.Stage{ID: 1, Order: 1, Type: "UNKNOWN", Name: "X"}
 	if err := s.Validate(); err != gp.ErrInvalidStageType {
 		t.Errorf("got %v, want %v", err, gp.ErrInvalidStageType)
 	}
 }
 
 func TestStage_Validate_NegativeOffset(t *testing.T) {
-	s := gp.Stage{ID: "s1", Order: 1, Type: gp.StageCare, Name: "X", OffsetDays: ptr(-1)}
+	s := gp.Stage{ID: 1, Order: 1, Type: gp.StageCare, Name: "X", OffsetDays: ptr(-1)}
 	if err := s.Validate(); err != gp.ErrInvalidStageOffset {
 		t.Errorf("got %v, want %v", err, gp.ErrInvalidStageOffset)
 	}

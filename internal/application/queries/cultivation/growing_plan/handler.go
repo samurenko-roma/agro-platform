@@ -26,7 +26,7 @@ type OneQuery struct {
 // @Security BearerAuth
 // @Param request body OneQuery true "ID"
 // @Success 200 {object} response.SuccessResponse{data=Detail}
-// @Router /api/queries/cultivation.growing_plan.one [post]
+// @Router /api/queries/cultivation.gp.one [post]
 func (h *Handler) GetOne(ctx context.Context, payload any) (any, error) {
 	q, ok := payload.(*OneQuery)
 	if !ok {
@@ -53,7 +53,7 @@ type ListQuery struct {
 // @Security BearerAuth
 // @Param request body ListQuery false "Фильтр"
 // @Success 200 {object} response.SuccessResponse{data=[]ListItem}
-// @Router /api/queries/cultivation.growing_plan.list [post]
+// @Router /api/queries/cultivation.gp.list [post]
 func (h *Handler) GetList(ctx context.Context, payload any) (any, error) {
 	q, ok := payload.(*ListQuery)
 	if !ok {

@@ -1,56 +1,11 @@
-POST http://{{host}}/api/commands/spatial.create_production_unit
+POST http://{{host}}/api/commands/spatial.pu.create
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
   "name": "ыуа",
-  "type": "PLOT",
-  "area": {
-    "value": 200,
-    "unit": "M2"
-  },
-  "dimensions": {
-    "width": 10,
-    "length": 20
-  },
-  "children": [
-    {
-      "type": "BED",
-      "name": "Грядка №1",
-      "dimensions": {
-        "width": 1.2,
-        "length": 10
-      },
-      "area": {
-        "value": 12,
-        "unit": "M2"
-      }
-    },
-    {
-      "type": "BED",
-      "name": "Грядка №2",
-      "dimensions": {
-        "width": 1.2,
-        "length": 10
-      },
-      "area": {
-        "value": 12,
-        "unit": "M2"
-      }
-    },
-    {
-      "type": "BED",
-      "name": "Грядка №3",
-      "dimensions": {
-        "width": 1.2,
-        "length": 10
-      },
-      "area": {
-        "value": 12,
-        "unit": "M2"
-      }
-    }
-  ]
+  "type": "CASTLE"
+
 }
 
 ###

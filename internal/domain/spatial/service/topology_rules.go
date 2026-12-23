@@ -15,7 +15,7 @@ func (DefaultTopology) CanAttach(parent pu.ProductionUnitType, child pu.Producti
 		pu.Bed:   {pu.Row},
 
 		// Теплица
-		pu.Greenhouse: {pu.GreenhouseZone},
+		pu.Greenhouse: {pu.GreenhouseZone, pu.Bed},
 		pu.GreenhouseZone: {
 			pu.Bed, pu.Rack, pu.NFTChannel, pu.DWCTank, pu.AeroChamber,
 			pu.Slot, pu.SubstrateBag,

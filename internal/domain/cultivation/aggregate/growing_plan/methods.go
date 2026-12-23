@@ -40,7 +40,7 @@ func (p *GrowingPlan) UpdateStage(stage Stage) error {
 }
 
 // RemoveStage удаляет этап по ID.
-func (p *GrowingPlan) RemoveStage(stageID string) error {
+func (p *GrowingPlan) RemoveStage(stageID int64) error {
 	for i, s := range p.Stages {
 		if s.ID == stageID {
 			p.Stages = append(p.Stages[:i], p.Stages[i+1:]...)

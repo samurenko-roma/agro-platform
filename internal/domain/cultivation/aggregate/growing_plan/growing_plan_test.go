@@ -74,7 +74,7 @@ func TestNew_Validation(t *testing.T) {
 
 // --- AddStage ---
 
-func validStage(id string, order int) gp.Stage {
+func validStage(id int64, order int) gp.Stage {
 	return gp.Stage{
 		ID:    id,
 		Order: order,
@@ -85,7 +85,7 @@ func validStage(id string, order int) gp.Stage {
 
 func TestAddStage_OK(t *testing.T) {
 	p := newPlan(t)
-	if err := p.AddStage(validStage("s1", 1)); err != nil {
+	if err := p.AddStage(validStage(1, 1)); err != nil {
 		t.Fatalf("AddStage: %v", err)
 	}
 	if len(p.Stages) != 1 {
@@ -95,8 +95,8 @@ func TestAddStage_OK(t *testing.T) {
 
 func TestAddStage_OrderConflict(t *testing.T) {
 	p := newPlan(t)
-	_ = p.AddStage(validStage("s1", 1))
-	err := p.AddStage(validStage("s2", 1))
+	_ = p.AddStage(validStage(1, 1))
+	err := p.AddStage(validStage(2, 1))
 	if err != gp.ErrStageOrderConflict {
 		t.Errorf("got %v, want %v", err, gp.ErrStageOrderConflict)
 	}
@@ -104,8 +104,8 @@ func TestAddStage_OrderConflict(t *testing.T) {
 
 func TestAddStage_IDConflict(t *testing.T) {
 	p := newPlan(t)
-	_ = p.AddStage(validStage("s1", 1))
-	err := p.AddStage(validStage("s1", 2))
+	_ = p.AddStage(validStage(1, 1))
+	err := p.AddStage(validStage(1, 2))
 	if err != gp.ErrStageIDConflict {
 		t.Errorf("got %v, want %v", err, gp.ErrStageIDConflict)
 	}
@@ -113,7 +113,7 @@ func TestAddStage_IDConflict(t *testing.T) {
 
 func TestAddStage_InvalidStage(t *testing.T) {
 	p := newPlan(t)
-	err := p.AddStage(gp.Stage{ID: "", Order: 1, Type: gp.StagePreparation, Name: "X"})
+	err := p.AddStage(gp.Stage{ID: 0, Order: 1, Type: gp.StagePreparation, Name: "X"})
 	if err != gp.ErrStageIDRequired {
 		t.Errorf("got %v, want %v", err, gp.ErrStageIDRequired)
 	}
@@ -123,10 +123,10 @@ func TestAddStage_InvalidStage(t *testing.T) {
 
 func TestUpdateStage_OK(t *testing.T) {
 	p := newPlan(t)
-	_ = p.AddStage(validStage("s1", 1))
+	_ = p.AddStage(validStage(1, 1))
 	p.PullEvents()
 
-	st := validStage("s1", 1)
+	st := validStage(1, 1)
 	st.Name = "Обновлён"
 	if err := p.UpdateStage(st); err != nil {
 		t.Fatalf("UpdateStage: %v", err)
@@ -142,7 +142,7 @@ func TestUpdateStage_OK(t *testing.T) {
 
 func TestUpdateStage_NotFound(t *testing.T) {
 	p := newPlan(t)
-	err := p.UpdateStage(validStage("missing", 1))
+	err := p.UpdateStage(validStage(1, 1))
 	if err != gp.ErrStageNotFound {
 		t.Errorf("got %v, want %v", err, gp.ErrStageNotFound)
 	}
@@ -152,14 +152,14 @@ func TestUpdateStage_NotFound(t *testing.T) {
 
 func TestRemoveStage_OK(t *testing.T) {
 	p := newPlan(t)
-	_ = p.AddStage(validStage("s1", 1))
-	_ = p.AddStage(validStage("s2", 2))
+	_ = p.AddStage(validStage(1, 1))
+	_ = p.AddStage(validStage(2, 2))
 	p.PullEvents()
 
-	if err := p.RemoveStage("s1"); err != nil {
+	if err := p.RemoveStage(1); err != nil {
 		t.Fatalf("RemoveStage: %v", err)
 	}
-	if len(p.Stages) != 1 || p.Stages[0].ID != "s2" {
+	if len(p.Stages) != 1 || p.Stages[0].ID != 2 {
 		t.Errorf("Stages: got %+v", p.Stages)
 	}
 	events := p.PullEvents()
@@ -170,7 +170,7 @@ func TestRemoveStage_OK(t *testing.T) {
 
 func TestRemoveStage_NotFound(t *testing.T) {
 	p := newPlan(t)
-	if err := p.RemoveStage("missing"); err != gp.ErrStageNotFound {
+	if err := p.RemoveStage(1); err != gp.ErrStageNotFound {
 		t.Errorf("got %v, want %v", err, gp.ErrStageNotFound)
 	}
 }
@@ -182,8 +182,8 @@ func TestRecalculate_DurationFromStages(t *testing.T) {
 
 	offset0, dur5 := 0, 5
 	offset10, dur20 := 10, 20
-	_ = p.AddStage(gp.Stage{ID: "s1", Order: 1, Type: gp.StagePreparation, Name: "A", OffsetDays: &offset0, DurationDays: &dur5})
-	_ = p.AddStage(gp.Stage{ID: "s2", Order: 2, Type: gp.StageCare, Name: "B", OffsetDays: &offset10, DurationDays: &dur20})
+	_ = p.AddStage(gp.Stage{ID: 1, Order: 1, Type: gp.StagePreparation, Name: "A", OffsetDays: &offset0, DurationDays: &dur5})
+	_ = p.AddStage(gp.Stage{ID: 2, Order: 2, Type: gp.StageCare, Name: "B", OffsetDays: &offset10, DurationDays: &dur20})
 
 	// AddStage вызывает Recalculate автоматически
 	if p.EstimatedDurationDays == nil || *p.EstimatedDurationDays != 30 {
@@ -193,7 +193,7 @@ func TestRecalculate_DurationFromStages(t *testing.T) {
 
 func TestRecalculate_NoDuration(t *testing.T) {
 	p := newPlan(t)
-	_ = p.AddStage(validStage("s1", 1)) // без Offset/Duration
+	_ = p.AddStage(validStage(1, 1)) // без Offset/Duration
 	if p.EstimatedDurationDays != nil {
 		t.Errorf("EstimatedDurationDays: got %v, want nil", *p.EstimatedDurationDays)
 	}
@@ -202,10 +202,10 @@ func TestRecalculate_NoDuration(t *testing.T) {
 func TestRecalculate_UpdateStage(t *testing.T) {
 	p := newPlan(t)
 	offset0, dur5 := 0, 5
-	_ = p.AddStage(gp.Stage{ID: "s1", Order: 1, Type: gp.StagePreparation, Name: "A", OffsetDays: &offset0, DurationDays: &dur5})
+	_ = p.AddStage(gp.Stage{ID: 1, Order: 1, Type: gp.StagePreparation, Name: "A", OffsetDays: &offset0, DurationDays: &dur5})
 
 	newDur := 15
-	_ = p.UpdateStage(gp.Stage{ID: "s1", Order: 1, Type: gp.StagePreparation, Name: "A", OffsetDays: &offset0, DurationDays: &newDur})
+	_ = p.UpdateStage(gp.Stage{ID: 1, Order: 1, Type: gp.StagePreparation, Name: "A", OffsetDays: &offset0, DurationDays: &newDur})
 
 	if p.EstimatedDurationDays == nil || *p.EstimatedDurationDays != 15 {
 		t.Errorf("EstimatedDurationDays: got %v, want 15", p.EstimatedDurationDays)

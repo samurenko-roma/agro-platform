@@ -3,23 +3,31 @@ package productionunit_test
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"testing"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands/spatial/production_unit"
+	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
+	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
 	"github.com/samurenkoroma/agro-platform/internal/domain/spatial/service"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 	"github.com/samurenkoroma/agro-platform/internal/testutil"
 )
 
-func newUoW() *testutil.FakeUoW {
-	return &testutil.FakeUoW{Outbox: testutil.NoopOutbox{}}
+func newUoW() unitOfWork.UnitOfWork {
+	outboxFactory := func(db unitOfWork.DB) outbox.Writer {
+		return testutil.NoopOutbox{}
+	}
+	u := postgres.NewUnitOfWork(nil, outboxFactory, true, slog.Default())
+	return u
 }
 
 // newHandler — собирает хендлер с реальным DefaultTopology и DefaultAreaCalculator
 // без geometry provider (площадь считается по Dimensions или вручную).
-func newHandler(uow *testutil.FakeUoW) *productionunit.Handler {
+func newHandler(uow unitOfWork.UnitOfWork) *productionunit.Handler {
 	areaCalc := service.NewDefaultAreaCalculator(nil)
 	topology := service.DefaultTopology{}
 	return productionunit.NewProductionUnitHandler(uow, areaCalc, topology)
@@ -244,8 +252,8 @@ func TestHandler_Create_ChildInvalidType(t *testing.T) {
 			{Type: "", Name: "X"},
 		},
 	})
-	if !errors.Is(err, domain.ErrInvalidHierarchy) {
-		t.Fatalf("expected ErrInvalidHierarchy, got %v", err)
+	if !errors.Is(err, domain.ErrInvalidType) {
+		t.Fatalf("expected , ErrInvalidType, got %v", err)
 	}
 }
 
@@ -253,7 +261,7 @@ func TestHandler_Create_ChildInvalidHierarchy(t *testing.T) {
 	h := newHandler(newUoW())
 	// GREENHOUSE → BED несовместимо (Greenhouse разрешает только GreenhouseZone).
 	_, err := h.Create(testutil.UserCtx(), &productionunit.CreateCommand{
-		Type: "GREENHOUSE",
+		Type: "FIELD",
 		Name: strPtr("Теплица"),
 		Children: []productionunit.Children{
 			{Type: "BED", Name: "Грядка"},

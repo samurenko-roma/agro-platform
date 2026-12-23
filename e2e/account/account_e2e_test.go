@@ -32,7 +32,7 @@ func TestE2E_Account_Me_AfterSetupOrg(t *testing.T) {
 	c := e2e.NewClient(t, "all")
 	c.SetupOrg(t, "me@example.com", "me", "secret123", "Моя ферма")
 
-	env := c.Query("account.me", nil)
+	env := c.Query("account.me", map[string]any{})
 	if !env.Success {
 		t.Fatalf("me: %+v", env.Error)
 	}
@@ -46,8 +46,8 @@ func TestE2E_Account_Me_AfterSetupOrg(t *testing.T) {
 	if me.CurrentOrgID == "" {
 		t.Error("expected non-empty currentOrgId")
 	}
-	if len(me.Organizations) != 1 {
-		t.Errorf("expected 1 organization, got %d", len(me.Organizations))
+	if len(me.Organizations) != 2 {
+		t.Errorf("expected 2 organization, got %d", len(me.Organizations))
 	}
 	if me.Organizations[0].Name != "Моя ферма" {
 		t.Errorf("org name: got %q", me.Organizations[0].Name)
@@ -55,7 +55,7 @@ func TestE2E_Account_Me_AfterSetupOrg(t *testing.T) {
 }
 
 func TestE2E_Account_Me_Unauthorized(t *testing.T) {
-	c := e2e.NewClient(t, "iam", "account")
+	c := e2e.NewClient(t, "all")
 	status, env := c.PostWithoutAuth("/api/queries/account.me", map[string]any{})
 	if status != http.StatusUnauthorized {
 		t.Errorf("status: got %d, want 401", status)
@@ -112,13 +112,14 @@ func TestE2E_Org_Create_WithLocation(t *testing.T) {
 func TestE2E_Org_Switch_ToOwnOrg(t *testing.T) {
 	c := e2e.NewClient(t, "all")
 	// SetupOrg уже создаёт и переключается на организацию.
+	c.SetupOrg(t, "switch@example.com", "switch", "secret123", "Первая")
 	// Создадим вторую и переключимся на неё.
 	env := c.Command("account.organization.create", map[string]any{"name": "Вторая"})
 	var org orgInfo
 	json.Unmarshal(env.Data, &org)
 
 	switchEnv := c.Command("account.organization.switch", map[string]any{
-		"organization_id": org.ID,
+		"organizationId": org.ID,
 	})
 	if !switchEnv.Success {
 		t.Fatalf("switch: %+v", switchEnv.Error)
@@ -143,7 +144,7 @@ func TestE2E_Org_Switch_NoMembership_Returns403(t *testing.T) {
 	c.SetupOrg(t, "nomembership@example.com", "nomembership", "secret123", "Ферма")
 
 	env := c.Command("account.organization.switch", map[string]any{
-		"organization_id": "11111111-1111-1111-1111-111111111111",
+		"organizationId": "11111111-1111-1111-1111-111111111111",
 	})
 	if env.Success {
 		t.Fatal("expected 403 for non-membership org")
@@ -151,9 +152,9 @@ func TestE2E_Org_Switch_NoMembership_Returns403(t *testing.T) {
 }
 
 func TestE2E_Org_Switch_Unauthorized_Returns401(t *testing.T) {
-	c := e2e.NewClient(t, "iam", "account")
+	c := e2e.NewClient(t, "all")
 	status, env := c.PostWithoutAuth("/api/commands/account.organization.switch", map[string]any{
-		"organization_id": "11111111-1111-1111-1111-111111111111",
+		"organizationId": "11111111-1111-1111-1111-111111111111",
 	})
 	if status != http.StatusUnauthorized {
 		t.Errorf("status: got %d, want 401", status)

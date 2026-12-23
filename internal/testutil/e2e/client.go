@@ -57,7 +57,6 @@ func newClient(t *testing.T, inMemory bool, modules ...string) *Client {
 		pool, dsn = db.Pool, db.DSN
 	}
 	handler := buildApp(t, pool, dsn, inMemory)
-	handler := buildApp(t, db.Pool, db.DSN)
 
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
@@ -115,7 +114,10 @@ func (c *Client) SetupOrg(t *testing.T, email, username, password, orgName strin
 	}
 	c.accessToken = extractToken(loginEnv.Data)
 
-	createEnv := c.Command("account.organization.create", map[string]any{"name": orgName})
+	createEnv := c.Command("account.organization.create", map[string]any{"name": orgName, "location": map[string]any{
+		"type":        "Point",
+		"coordinates": []float64{30.0, 45.9},
+	}})
 	if !createEnv.Success {
 		t.Logf("data: %s", string(createEnv.Data))
 		t.Fatalf("create_organization: %+v", createEnv.Error)
@@ -130,7 +132,7 @@ func (c *Client) SetupOrg(t *testing.T, email, username, password, orgName strin
 	}
 
 	switchEnv := c.Command("account.organization.switch", map[string]any{
-		"organization_id": orgData.ID,
+		"organizationId": orgData.ID,
 	})
 	if !switchEnv.Success {
 		t.Fatalf("switch_organization: %+v", switchEnv.Error)
@@ -155,9 +157,8 @@ func (c *Client) Command(name string, data any) Envelope {
 	return c.postAuthed(fmt.Sprintf("/api/commands/%s", name), data)
 }
 
-// Query бьёт POST /api/queries {"query": name, "data": data}.
 func (c *Client) Query(name string, data any) Envelope {
-	return c.postAuthed("/api/queries", map[string]any{"query": name, "data": data})
+	return c.postAuthed(fmt.Sprintf("/api/queries/%s", name), data)
 }
 
 // PostWithoutAuth отправляет запрос без токена авторизации.

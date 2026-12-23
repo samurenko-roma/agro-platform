@@ -21,7 +21,7 @@ func NewHandler(uow uow.UnitOfWork) *Handler { return &Handler{uow: uow} }
 // Create
 // @Summary Создать позицию на складе
 // @Tags inventory
-// @Router /api/commands/inventory.create_stock_item [post]
+// @Router /api/commands/inventory.stock.create [post]
 func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*CreateCommand)
 	if !ok {
@@ -72,7 +72,7 @@ func (h *Handler) transition(ctx context.Context, payload any, action func(*si.S
 			return nil, err
 		}
 		if item == nil {
-			return nil, ErrStockItemNotFound
+			return nil, inventory.ErrStockItemNotFound
 		}
 		if err := action(item); err != nil {
 			return nil, err
@@ -88,7 +88,7 @@ func (h *Handler) transition(ctx context.Context, payload any, action func(*si.S
 // Add
 // @Summary Приход на склад
 // @Tags inventory
-// @Router /api/commands/inventory.add_stock [post]
+// @Router /api/commands/inventory.stock.add [post]
 func (h *Handler) Add(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*AddCommand)
 	if !ok {
@@ -100,7 +100,7 @@ func (h *Handler) Add(ctx context.Context, payload any) (any, error) {
 // WriteOff
 // @Summary Расход со склада
 // @Tags inventory
-// @Router /api/commands/inventory.write_off_stock [post]
+// @Router /api/commands/inventory.stock.write_off [post]
 func (h *Handler) WriteOff(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*WriteOffCommand)
 	if !ok {
@@ -112,7 +112,7 @@ func (h *Handler) WriteOff(ctx context.Context, payload any) (any, error) {
 // Adjust
 // @Summary Инвентаризация
 // @Tags inventory
-// @Router /api/commands/inventory.adjust_stock [post]
+// @Router /api/commands/inventory.stock.adjust [post]
 func (h *Handler) Adjust(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*AdjustCommand)
 	if !ok {
@@ -124,7 +124,7 @@ func (h *Handler) Adjust(ctx context.Context, payload any) (any, error) {
 // Archive
 // @Summary Архивировать позицию
 // @Tags inventory
-// @Router /api/commands/inventory.archive_stock_item [post]
+// @Router /api/commands/inventory.stock.archive [post]
 func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 	cmd, ok := payload.(*ArchiveCommand)
 	if !ok {

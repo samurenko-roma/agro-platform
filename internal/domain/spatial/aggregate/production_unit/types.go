@@ -8,6 +8,30 @@ func (p ProductionUnitType) ToUpper() ProductionUnitType {
 	return ProductionUnitType(strings.ToUpper(string(p)))
 }
 
+// IsValid — проверяет, что тип входит в список допустимых.
+func (p ProductionUnitType) IsValid() bool {
+	switch p {
+	// Полевые
+	case Field, Plot, Block, Bed, Row,
+		// Теплица
+		Greenhouse, GreenhouseZone,
+		// Контейнерные
+		Container, Rack, Shelf, VerticalTower,
+		// Посадочные места
+		Slot, Pot, Tray,
+		// Гидропоника
+		NFTChannel, DWCTank, AeroChamber,
+		// Животноводство
+		Paddock, Cage,
+		// Грибы
+		SubstrateBag,
+		// Служебные
+		Reservoir, Storage:
+		return true
+	}
+	return false
+}
+
 const (
 	// ========== ПОЛЕВЫЕ ТИПЫ (Open Field) ==========
 	Field ProductionUnitType = "FIELD"

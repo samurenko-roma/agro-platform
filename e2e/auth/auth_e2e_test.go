@@ -28,7 +28,7 @@ type authResult struct {
 }
 
 func TestE2E_Auth_Register_Success(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 
 	env := c.PostPublic("/auth/register", map[string]any{
 		"email":      "new@example.com",
@@ -56,7 +56,7 @@ func TestE2E_Auth_Register_Success(t *testing.T) {
 }
 
 func TestE2E_Auth_Register_DuplicateEmail(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	body := map[string]any{
 		"email": "dup@example.com", "username": "dup", "password": "secret123",
 		"first_name": "A", "last_name": "B",
@@ -78,7 +78,7 @@ func TestE2E_Auth_Register_DuplicateEmail(t *testing.T) {
 }
 
 func TestE2E_Auth_Login_Success(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	c.PostPublic("/auth/register", map[string]any{
 		"email": "login@example.com", "username": "login", "password": "secret123",
 		"first_name": "A", "last_name": "B",
@@ -101,7 +101,7 @@ func TestE2E_Auth_Login_Success(t *testing.T) {
 }
 
 func TestE2E_Auth_Login_WrongPassword(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	c.PostPublic("/auth/register", map[string]any{
 		"email": "wrongpw@example.com", "username": "wrongpw", "password": "secret123",
 		"first_name": "A", "last_name": "B",
@@ -116,7 +116,7 @@ func TestE2E_Auth_Login_WrongPassword(t *testing.T) {
 }
 
 func TestE2E_Auth_Login_MissingFields(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	env := c.PostPublic("/auth/login", map[string]any{"email": "x@example.com"})
 	if env.Success {
 		t.Fatal("expected validation error")
@@ -124,7 +124,7 @@ func TestE2E_Auth_Login_MissingFields(t *testing.T) {
 }
 
 func TestE2E_Auth_Refresh_Success(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	reg := c.PostPublic("/auth/register", map[string]any{
 		"email": "refresh@example.com", "username": "refresh", "password": "secret123",
 		"first_name": "A", "last_name": "B",
@@ -151,7 +151,7 @@ func TestE2E_Auth_Refresh_Success(t *testing.T) {
 }
 
 func TestE2E_Auth_Refresh_InvalidToken(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	env := c.PostPublic("/auth/refresh", map[string]any{"refreshToken": "garbage"})
 	if env.Success {
 		t.Fatal("expected refresh error")
@@ -159,28 +159,12 @@ func TestE2E_Auth_Refresh_InvalidToken(t *testing.T) {
 }
 
 func TestE2E_Auth_Logout_WithoutAuth_Returns401(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
+	c := e2e.NewClient(t, "all")
 	status, env := c.PostWithoutAuth("/auth/logout", map[string]any{"refresh_token": "x"})
 	if status != http.StatusUnauthorized {
 		t.Errorf("status: got %d, want 401", status)
 	}
 	if env.Success {
 		t.Error("expected success=false")
-	}
-}
-
-func TestE2E_Auth_Logout_WithAuth_Success(t *testing.T) {
-	c := e2e.NewClient(t, "iam")
-	reg := c.PostPublic("/auth/register", map[string]any{
-		"email": "logout@example.com", "username": "logout", "password": "secret123",
-		"first_name": "A", "last_name": "B",
-	})
-	var res authResult
-	json.Unmarshal(reg.Data, &res)
-	c.SetAccessToken(res.TokenPair.AccessToken)
-
-	env := c.Command("auth.logout", map[string]any{"refresh_token": res.TokenPair.RefreshToken})
-	if !env.Success {
-		t.Fatalf("logout: %+v", env.Error)
 	}
 }

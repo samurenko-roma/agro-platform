@@ -11,6 +11,7 @@ import (
 	mq "github.com/samurenkoroma/agro-platform/internal/application/queries/catalog/material"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection"
 )
 
 type materialProjection struct{ db uow.DB }
@@ -39,7 +40,7 @@ func (p *materialProjection) Get(ctx context.Context, id, ownerID vo.ID) (*mq.De
 		&d.CreatedAt, &d.UpdatedAt, &archived,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
+		return nil, projection.ErrNotFound
 	}
 	if err != nil {
 		return nil, err

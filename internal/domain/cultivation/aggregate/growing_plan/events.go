@@ -35,27 +35,27 @@ func NewPlanArchived(id vo.ID) *PlanArchived {
 
 type StageAdded struct {
 	ev.BaseEvent
-	StageID string
+	StageID int64
 }
 
-func NewStageAdded(planID vo.ID, stageID string) *StageAdded {
+func NewStageAdded(planID vo.ID, stageID int64) *StageAdded {
 	return &StageAdded{BaseEvent: ev.NewBaseEvent(planID, EventStageAdded), StageID: stageID}
 }
 
 type StageUpdated struct {
 	ev.BaseEvent
-	StageID string
+	StageID int64
 }
 
-func NewStageUpdated(planID vo.ID, stageID string) *StageUpdated {
+func NewStageUpdated(planID vo.ID, stageID int64) *StageUpdated {
 	return &StageUpdated{BaseEvent: ev.NewBaseEvent(planID, EventStageUpdated), StageID: stageID}
 }
 
 type StageRemoved struct {
 	ev.BaseEvent
-	StageID string
+	StageID int64
 }
 
-func NewStageRemoved(planID vo.ID, stageID string) *StageRemoved {
+func NewStageRemoved(planID vo.ID, stageID int64) *StageRemoved {
 	return &StageRemoved{BaseEvent: ev.NewBaseEvent(planID, EventStageRemoved), StageID: stageID}
 }

@@ -11,9 +11,8 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	gp "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/growing_plan"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection"
 )
-
-var ErrGrowingPlanNotFound = errors.New("growing plan not found")
 
 type growingPlanProjection struct{ db uow.DB }
 
@@ -37,7 +36,7 @@ func (p *growingPlanProjection) Get(ctx context.Context, id vo.ID, ownerID vo.ID
 		&d.CreatedAt, &d.UpdatedAt, &d.ArchivedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
+		return nil, projection.ErrNotFound
 	}
 	if err != nil {
 		return nil, err

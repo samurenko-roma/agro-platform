@@ -10,8 +10,6 @@ import (
 type GrowingPlanRepository interface {
 	Save(ctx context.Context, plan *gp.GrowingPlan) error
 	GetByID(ctx context.Context, id vo.ID, ownerID vo.ID) (*gp.GrowingPlan, error)
-	List(ctx context.Context, filter GrowingPlanFilter) ([]*gp.GrowingPlan, error)
-	Archive(ctx context.Context, id vo.ID) error
 }
 
 type GrowingPlanFilter struct {

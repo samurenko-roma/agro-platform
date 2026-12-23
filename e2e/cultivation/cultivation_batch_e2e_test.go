@@ -36,9 +36,14 @@ type batchDetail struct {
 	HarvestedWeightKg float64 `json:"harvestedWeightKg"`
 }
 
-func newBatchClient(t *testing.T) *e2e.Client {
+func newBatchClient(t *testing.T, inMemory bool) *e2e.Client {
 	t.Helper()
-	c := e2e.NewClient(t, "all")
+	var c *e2e.Client
+	if inMemory {
+		c = e2e.NewInMemoryClient(t)
+	} else {
+		c = e2e.NewClient(t, "all")
+	}
 	c.SetupOrg(t, "batch@example.com", "batch", "secret123", "Batch-ферма")
 	return c
 }
@@ -48,7 +53,15 @@ func setupBatchDeps(t *testing.T, c *e2e.Client) (itemID, unitID string) {
 	t.Helper()
 	// cultivated
 	ci := c.Command("catalog.cultivated.create_item", map[string]any{
-		"name": "Чеснок", "kind": "PLANT", "category": "VEGETABLE", "family": "Amaryllidaceae",
+		"name": "Пальма", "kind": "PLANT", "category": "VEGETABLE", "family": "Amaryllidaceae",
+		"growingProfile": map[string]any{
+			"agronomy": map[string]any{
+				"ThermalRequirements": map[string]any{
+					"BaseTemperature":  12,
+					"UpperTemperature": 14,
+				},
+			},
+		},
 	})
 	if !ci.Success {
 		t.Fatalf("create_item: %+v", ci.Error)
@@ -86,7 +99,7 @@ func createBatch(t *testing.T, c *e2e.Client, body map[string]any) string {
 // --- create ---
 
 func TestE2E_Batch_Create_Minimal(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID,
@@ -95,7 +108,7 @@ func TestE2E_Batch_Create_Minimal(t *testing.T) {
 }
 
 func TestE2E_Batch_Create_WithSpacing(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID,
@@ -110,7 +123,7 @@ func TestE2E_Batch_Create_WithSpacing(t *testing.T) {
 }
 
 func TestE2E_Batch_Create_WithQuantity(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID,
@@ -124,7 +137,7 @@ func TestE2E_Batch_Create_WithQuantity(t *testing.T) {
 }
 
 func TestE2E_Batch_Create_MissingRequired(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	env := c.Command("cultivation.batch.create", map[string]any{
 		"cultivatedItemId": "11111111-1111-1111-1111-111111111111",
 	})
@@ -136,7 +149,7 @@ func TestE2E_Batch_Create_MissingRequired(t *testing.T) {
 // --- lifecycle (IDCommand) ---
 
 func TestE2E_Batch_Start(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -148,7 +161,7 @@ func TestE2E_Batch_Start(t *testing.T) {
 }
 
 func TestE2E_Batch_SetFruiting(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -162,7 +175,7 @@ func TestE2E_Batch_SetFruiting(t *testing.T) {
 }
 
 func TestE2E_Batch_StartHarvesting(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -176,7 +189,7 @@ func TestE2E_Batch_StartHarvesting(t *testing.T) {
 }
 
 func TestE2E_Batch_Harvest(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -195,7 +208,7 @@ func TestE2E_Batch_Harvest(t *testing.T) {
 }
 
 func TestE2E_Batch_Complete(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -209,7 +222,7 @@ func TestE2E_Batch_Complete(t *testing.T) {
 }
 
 func TestE2E_Batch_Fail(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -223,7 +236,7 @@ func TestE2E_Batch_Fail(t *testing.T) {
 }
 
 func TestE2E_Batch_Archive(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, true)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -237,7 +250,7 @@ func TestE2E_Batch_Archive(t *testing.T) {
 // --- list / one ---
 
 func TestE2E_Batch_List_AfterCreate(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, false)
 	itemID, unitID := setupBatchDeps(t, c)
 	createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -255,7 +268,7 @@ func TestE2E_Batch_List_AfterCreate(t *testing.T) {
 }
 
 func TestE2E_Batch_One(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, false)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
@@ -273,12 +286,12 @@ func TestE2E_Batch_One(t *testing.T) {
 }
 
 func TestE2E_Batch_GDD(t *testing.T) {
-	c := newBatchClient(t)
+	c := newBatchClient(t, false)
 	itemID, unitID := setupBatchDeps(t, c)
 	batchID := createBatch(t, c, map[string]any{
 		"cultivatedItemId": itemID, "productionUnitId": unitID,
 	})
-	env := c.Query("cultivation.batch.gdd", map[string]any{"id": batchID})
+	env := c.Query("cultivation.batch.gdd", map[string]any{"batchId": batchID})
 	if !env.Success {
 		t.Fatalf("gdd: %+v", env.Error)
 	}

@@ -34,7 +34,7 @@ go test -tags=integration ./... -v
 **Domain** — переходы статусов Task, доменные события, Timeline.AddItem, OperationEvent.Payload.
 
 **Application** — команды через FakeUoW + in-memory репозитории: happy path,
-отсутствие organization_id, неверный payload, авто-создание и накопление Timeline.
+отсутствие organizationId, неверный payload, авто-создание и накопление Timeline.
 
 **Postgres integration** — реальный SQL: UPSERT, ON CONFLICT, JSONB round-trip,
 уникальный индекс (farm_id, growing_cycle_id), NULL-семантика, сортировка DESC.

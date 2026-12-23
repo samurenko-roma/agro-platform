@@ -27,6 +27,7 @@ type UpdateCommand struct {
 // --- Stages ---
 
 type StageDTO struct {
+	ID           int64          `json:"id"`
 	Order        int            `json:"order"`
 	Type         gp.StageType   `json:"type" validate:"required"`
 	Name         string         `json:"name" validate:"required"`
@@ -70,8 +71,8 @@ type UpdateStageCommand struct {
 }
 
 type RemoveStageCommand struct {
-	PlanID  vo.ID  `json:"planId" validate:"required"`
-	StageID string `json:"stageId" validate:"required"`
+	PlanID  vo.ID `json:"planId" validate:"required"`
+	StageID int64 `json:"stageId" validate:"required"`
 }
 
 // --- Archive ---
@@ -88,7 +89,7 @@ func (s StageDTO) toDomain() gp.Stage {
 		ops = append(ops, o.toDomain(vo.NewSimpleId("o", i)))
 	}
 	return gp.Stage{
-		ID:           time.Now().String(),
+		ID:           time.Now().Unix(),
 		Order:        s.Order,
 		Type:         s.Type,
 		Name:         s.Name,

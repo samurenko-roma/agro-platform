@@ -11,4 +11,6 @@ var (
 	ErrParentArchived        = errors.New("parent production unit is archived")
 	ErrCrossOwner            = errors.New("parent belongs to another owner")
 	ErrTopologyRulesRequired = errors.New("topology rules are required")
+	ErrInvalidType           = errors.New("invalid production unit type")
+	ErrInvalidLocation       = errors.New("invalid production unit location")
 )

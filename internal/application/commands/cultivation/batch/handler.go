@@ -58,7 +58,7 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 				return nil, err
 			}
 			if plan == nil {
-				return nil, ErrGrowingPlanNotFound
+				return nil, cultivation.ErrGrowingPlanNotFound
 			}
 			p.ApplyPlan(plan)
 			// ExpectedHarvestAt — если plantedAt задан и план имеет duration
@@ -113,7 +113,7 @@ func (h *Handler) Harvest(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if b == nil {
-			return nil, ErrBatchNotFound
+			return nil, cultivation.ErrBatchNotFound
 		}
 		if err := b.Harvest(cmd.WeightKG, cmd.Count, cmd.Quality); err != nil {
 			return nil, err
@@ -198,7 +198,7 @@ func (h *Handler) transition(
 			return nil, err
 		}
 		if p == nil {
-			return nil, ErrBatchNotFound
+			return nil, cultivation.ErrBatchNotFound
 		}
 		if err := action(p); err != nil {
 			return nil, err

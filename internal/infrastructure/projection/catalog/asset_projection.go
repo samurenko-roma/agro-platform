@@ -11,6 +11,7 @@ import (
 	aq "github.com/samurenkoroma/agro-platform/internal/application/queries/catalog/asset"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection"
 )
 
 type assetProjection struct{ db uow.DB }
@@ -39,7 +40,7 @@ func (p *assetProjection) Get(ctx context.Context, id, ownerID vo.ID) (*aq.Detai
 		&d.CreatedAt, &d.UpdatedAt, &archived,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
+		return nil, projection.ErrNotFound
 	}
 	if err != nil {
 		return nil, err

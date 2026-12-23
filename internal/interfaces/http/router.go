@@ -4,6 +4,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/commands/account/auth"
@@ -147,7 +148,7 @@ func recoveryMiddleware(next http.Handler, log *slog.Logger) http.Handler {
 					"err", err,
 					"path", r.URL.Path,
 					"method", r.Method,
-					// stack: debug.Stack() — в лог, не клиенту
+					"stack", string(debug.Stack()),
 				)
 				response.WriteInternalError(w, "internal server error")
 			}

@@ -10,8 +10,6 @@ import (
 type StockItemRepository interface {
 	Save(ctx context.Context, item *stockitem.StockItem) error
 	GetByID(ctx context.Context, id vo.ID, ownerID vo.ID) (*stockitem.StockItem, error)
-	List(ctx context.Context, filter StockItemFilter) ([]*stockitem.StockItem, error)
-	Archive(ctx context.Context, id vo.ID) error
 }
 
 type StockItemFilter struct {

@@ -2,13 +2,14 @@ package organization
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/samurenkoroma/agro-platform/internal/application/commands"
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/organization"
 	"github.com/samurenkoroma/agro-platform/internal/domain/account/aggregate/user"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/account/repository"
+	loc "github.com/samurenkoroma/agro-platform/internal/domain/weather/aggregate/location"
+	wethP "github.com/samurenkoroma/agro-platform/internal/domain/weather/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
 	"github.com/samurenkoroma/agro-platform/internal/shared/repository"
@@ -38,10 +39,9 @@ func (h *OrganizationHandler) Create(ctx context.Context, cmd any) (any, error) 
 	}
 
 	return h.uow.Execute(ctx, providers.NewAccountProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
-
 		authProvider, ok := provider.(domain.AccountProvider)
 		if !ok {
-			return nil, fmt.Errorf("expected FarmProvider, got %T", provider)
+			return nil, repository.ErrInvalidProviderType
 		}
 
 		userRepo := authProvider.Users()
@@ -58,8 +58,28 @@ func (h *OrganizationHandler) Create(ctx context.Context, cmd any) (any, error) 
 		if err != nil {
 			return nil, err
 		}
+
 		if c.Location != nil {
-			newOrg.SetLocation(c.Location)
+			var location *loc.Location
+			_, err = h.uow.Execute(ctx, providers.NewWeatherProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+				p, ok := provider.(wethP.WeatherProvider)
+				if !ok {
+					return nil, repository.ErrInvalidProviderType
+				}
+				lat, lon, err := c.Location.PointCoords()
+				if err != nil {
+					return nil, err
+				}
+				location, err = p.Locations().FindOrCreateCell(ctx, lat, lon)
+				if err != nil {
+					return nil, err
+				}
+				return nil, nil
+			})
+			if err != nil {
+				return nil, err
+			}
+			newOrg.SetLocation(location.ID, &location.Cell)
 		}
 
 		if err := orgRepo.Save(ctx, newOrg); err != nil {

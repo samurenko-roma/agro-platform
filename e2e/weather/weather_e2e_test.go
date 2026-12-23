@@ -25,7 +25,7 @@ func TestE2E_Weather_Current_MissingCoords(t *testing.T) {
 }
 
 func TestE2E_Weather_Current_Unauthorized(t *testing.T) {
-	c := e2e.NewClient(t, "weather", "iam")
+	c := e2e.NewClient(t, "all")
 	status, env := c.PostWithoutAuth("/api/queries/weather.current", map[string]any{
 		"latitude": 45.9, "longitude": 30.5,
 	})

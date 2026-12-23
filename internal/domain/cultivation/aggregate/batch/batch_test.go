@@ -143,7 +143,7 @@ func TestApplyPlan_CopiesStages(t *testing.T) {
 	plan, _ := gp.New(ownerID, itemID, nil, "План")
 	off, dur := 0, 5
 	_ = plan.AddStage(gp.Stage{
-		ID: "s1", Order: 1, Type: gp.StagePreparation, Name: "Подготовка",
+		ID: 1, Order: 1, Type: gp.StagePreparation, Name: "Подготовка",
 		OffsetDays: &off, DurationDays: &dur,
 		Operations: []gp.Operation{
 			{ID: "o1", Name: "Перекопать", Resources: []gp.Resource{
@@ -158,7 +158,7 @@ func TestApplyPlan_CopiesStages(t *testing.T) {
 	if p.PlanID == nil || *p.PlanID != plan.ID {
 		t.Error("PlanID not set")
 	}
-	if len(p.Stages) != 1 || p.Stages[0].ID != "s1" {
+	if len(p.Stages) != 1 || p.Stages[0].ID != 1 {
 		t.Errorf("Stages: got %+v", p.Stages)
 	}
 	if len(p.Stages[0].Operations) != 1 || p.Stages[0].Operations[0].Name != "Перекопать" {

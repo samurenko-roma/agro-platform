@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime/debug"
+	"sync"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/samurenkoroma/agro-platform/internal/application/outbox"
@@ -19,10 +20,19 @@ type unitOfWork struct {
 	outboxFactory func(db uow.DB) outbox.Writer
 	log           *slog.Logger // ← новое
 	useInMemory   bool
+
+	mu        sync.Mutex
+	providers map[string]repository.RepositoryProvider
 }
 
 func NewUnitOfWork(pool *pgxpool.Pool, outboxFactory func(db uow.DB) outbox.Writer, useInMemory bool, log *slog.Logger) uow.UnitOfWork {
-	return &unitOfWork{pool: pool, outboxFactory: outboxFactory, log: log, useInMemory: useInMemory}
+	return &unitOfWork{
+		pool:          pool,
+		outboxFactory: outboxFactory,
+		log:           log,
+		useInMemory:   useInMemory,
+		providers:     make(map[string]repository.RepositoryProvider),
+	}
 }
 
 func (u *unitOfWork) Ping(ctx context.Context) error {
@@ -47,9 +57,20 @@ func (u *unitOfWork) executeInMemory(
 	build func(db uow.DB, inMemory bool) repository.RepositoryProvider,
 	fn func(provider repository.RepositoryProvider, exec uow.Execution) (any, error),
 ) (any, error) {
-	exec := &execution{ctx: ctx, aggregates: make([]aggregate.Aggregate, 0)}
-	provider := build(nil, true)
+	// Строим «кандидата», чтобы узнать ProviderName.
+	candidate := build(nil, true)
+	name := candidate.ProviderName()
 
+	// Кэш по имени: один провайдер на всё приложение (в рамках теста).
+	u.mu.Lock()
+	provider, ok := u.providers[name]
+	if !ok {
+		u.providers[name] = candidate
+		provider = candidate
+	}
+	u.mu.Unlock()
+
+	exec := &execution{ctx: ctx, aggregates: make([]aggregate.Aggregate, 0)}
 	data, err := fn(provider, exec)
 	if err != nil {
 		return nil, err
@@ -59,8 +80,8 @@ func (u *unitOfWork) executeInMemory(
 	for _, agg := range exec.aggregates {
 		events = append(events, agg.PullEvents()...)
 	}
-	if len(events) > 0 {
-		writer := u.outboxFactory(nil) // in-memory outbox — db не нужен
+	if len(events) > 0 && u.outboxFactory != nil {
+		writer := u.outboxFactory(nil)
 		if err := writer.Append(ctx, events); err != nil {
 			return nil, err
 		}

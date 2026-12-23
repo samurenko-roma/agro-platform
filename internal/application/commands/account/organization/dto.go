@@ -19,7 +19,7 @@ type UserOrganizationInfo struct {
 }
 
 type SwitchCommand struct {
-	OrganizationID string `json:"organization_id"`
+	OrganizationID string `json:"organizationId"`
 }
 
 type SwitchOrganizationResult struct {

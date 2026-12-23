@@ -119,6 +119,9 @@ func (s *Service) load(ctx context.Context, batchID, ownerID vo.ID) (*batch.Batc
 	if err != nil {
 		return nil, nil, nil, err
 	}
+	if pu.LocationID == nil {
+		return nil, nil, nil, productionunit.ErrInvalidLocation
+	}
 
 	loc, err := s.loadLocation(ctx, *pu.LocationID)
 	if err != nil {

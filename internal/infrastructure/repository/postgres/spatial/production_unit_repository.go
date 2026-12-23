@@ -57,12 +57,12 @@ func (r *productionUnitRepository) Save(ctx context.Context, unit *pu.Production
 	query := `INSERT INTO spatial.production_units(
                      id, owner_id, parent_id, code, sequence, area,
                      status, type, properties, geometry,
-                     created_at, updated_at, archived_at
+                     created_at, updated_at, archived_at, location_id
                      ) VALUES(
                          $1, $2, $3, $4, $5,
                          COALESCE($6, ST_Area(geography(ST_GeomFromGeoJSON($10))), 0),
                          $7, $8, $9, ST_GeomFromGeoJSON($10),
-                         $11, $12, $13
+                         $11, $12, $13, $14
                      )
 				ON CONFLICT(id)
 				DO UPDATE SET
@@ -75,12 +75,13 @@ func (r *productionUnitRepository) Save(ctx context.Context, unit *pu.Production
 					properties = excluded.properties,
 					geometry    = COALESCE(excluded.geometry, spatial.production_units.geometry),
 					updated_at = excluded.updated_at,
+					location_id = excluded.location_id,
 					archived_at = excluded.archived_at`
 
 	_, err = r.db.Exec(ctx, query,
 		unit.ID, unit.OwnerID, unit.ParentID, unit.Code, unit.Sequence, areaArg,
 		unit.Status, unit.Type, propsJSON, geomArg,
-		unit.CreatedAt, unit.UpdatedAt, unit.ArchivedAt,
+		unit.CreatedAt, unit.UpdatedAt, unit.ArchivedAt, unit.LocationID,
 	)
 
 	return err

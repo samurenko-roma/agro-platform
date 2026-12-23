@@ -107,7 +107,8 @@ func (r OrganizationRole) HasPermission(perm user.Permission) bool {
 	return slices.Contains(perms, perm)
 }
 
-func (o *Organization) SetLocation(loc *vo.Geometry) {
+func (o *Organization) SetLocation(id vo.ID, loc *vo.Geometry) {
+	o.LocationID = &id
 	o.Location = loc
 	o.UpdatedAt = time.Now()
 }

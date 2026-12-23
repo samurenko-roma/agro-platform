@@ -223,7 +223,7 @@ func (h *Handler) Assign(ctx context.Context, cmd any) (any, error) {
 // @Security BearerAuth
 // @Param request body CancelCommand true "Назначение"
 // @Success 200
-// @Router /api/commands/operations.task.assign [post]
+// @Router /api/commands/operations.task.cancel [post]
 func (h *Handler) Cancel(ctx context.Context, cmd any) (any, error) {
 	c, ok := cmd.(*CancelCommand)
 	if !ok {

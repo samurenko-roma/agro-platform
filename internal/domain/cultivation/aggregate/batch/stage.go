@@ -6,7 +6,7 @@ package batch
 //
 // WorkHours отсутствует: трудозатраты — в домене operations.
 type Stage struct {
-	ID           string      `json:"id"`
+	ID           int64       `json:"id"`
 	Order        int         `json:"order"`
 	Type         string      `json:"type"` // PREPARATION/PLANTING/CARE/HARVEST/OTHER
 	Name         string      `json:"name"`

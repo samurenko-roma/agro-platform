@@ -26,9 +26,14 @@ type materialDetail struct {
 	Category string `json:"category"`
 }
 
-func newMaterialClient(t *testing.T) *e2e.Client {
+func newMaterialClient(t *testing.T, inMemory bool) *e2e.Client {
 	t.Helper()
-	c := e2e.NewClient(t, "all")
+	var c *e2e.Client
+	if inMemory {
+		c = e2e.NewInMemoryClient(t)
+	} else {
+		c = e2e.NewClient(t, "all")
+	}
 	c.SetupOrg(t, "material@example.com", "material", "secret123", "Material-ферма")
 	return c
 }
@@ -58,7 +63,7 @@ func createFertilizerMaterial(t *testing.T, c *e2e.Client, name string) string {
 // --- create ---
 
 func TestE2E_Material_Create_Fertilizer(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	id := createFertilizerMaterial(t, c, "Аммофос")
 	if id == "" {
 		t.Fatal("empty id")
@@ -66,15 +71,13 @@ func TestE2E_Material_Create_Fertilizer(t *testing.T) {
 }
 
 func TestE2E_Material_Create_Pesticide(t *testing.T) {
-	c := newMaterialClient(t)
-	// PesticideProfile — точных полей не прислали, пробуем минимально;
-	// если Validate() требует что-то ещё — тест выявит.
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"type": "PESTICIDE",
 		"name": "Фитоспорин",
 		"profile": map[string]any{
-			"form": "LIQUID",
-			"unit": "L",
+			"activeIngredient": "Bacillus subtilis",
+			"unit":             "L",
 		},
 	})
 	if !env.Success {
@@ -83,7 +86,7 @@ func TestE2E_Material_Create_Pesticide(t *testing.T) {
 }
 
 func TestE2E_Material_Create_MissingType(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"name": "X", "profile": map[string]any{"form": "GRANULAR", "unit": "KG"},
 	})
@@ -93,7 +96,7 @@ func TestE2E_Material_Create_MissingType(t *testing.T) {
 }
 
 func TestE2E_Material_Create_MissingName(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"type": "FERTILIZER", "profile": map[string]any{"form": "GRANULAR", "unit": "KG"},
 	})
@@ -103,7 +106,7 @@ func TestE2E_Material_Create_MissingName(t *testing.T) {
 }
 
 func TestE2E_Material_Create_MissingProfile(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"type": "FERTILIZER", "name": "X",
 	})
@@ -113,7 +116,7 @@ func TestE2E_Material_Create_MissingProfile(t *testing.T) {
 }
 
 func TestE2E_Material_Create_InvalidProfile_MissingForm(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"type": "FERTILIZER", "name": "X",
 		"profile": map[string]any{"unit": "KG"},
@@ -124,7 +127,7 @@ func TestE2E_Material_Create_InvalidProfile_MissingForm(t *testing.T) {
 }
 
 func TestE2E_Material_Create_InvalidProfile_MissingUnit(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"type": "FERTILIZER", "name": "X",
 		"profile": map[string]any{"form": "GRANULAR"},
@@ -135,7 +138,7 @@ func TestE2E_Material_Create_InvalidProfile_MissingUnit(t *testing.T) {
 }
 
 func TestE2E_Material_Create_InvalidType(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.create", map[string]any{
 		"type": "BOGUS", "name": "X",
 		"profile": map[string]any{"form": "GRANULAR", "unit": "KG"},
@@ -148,7 +151,7 @@ func TestE2E_Material_Create_InvalidType(t *testing.T) {
 // --- list / one ---
 
 func TestE2E_Material_List_Empty(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, false)
 	env := c.Query("catalog.materials.list", map[string]any{})
 	if !env.Success {
 		t.Fatalf("list: %+v", env.Error)
@@ -161,7 +164,7 @@ func TestE2E_Material_List_Empty(t *testing.T) {
 }
 
 func TestE2E_Material_List_AfterCreate(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, false)
 	createFertilizerMaterial(t, c, "Аммофос")
 
 	env := c.Query("catalog.materials.list", map[string]any{})
@@ -176,7 +179,7 @@ func TestE2E_Material_List_AfterCreate(t *testing.T) {
 }
 
 func TestE2E_Material_One(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, false)
 	id := createFertilizerMaterial(t, c, "Аммофос")
 
 	env := c.Query("catalog.material.one", map[string]any{"id": id})
@@ -191,7 +194,7 @@ func TestE2E_Material_One(t *testing.T) {
 }
 
 func TestE2E_Material_One_NotFound(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, false)
 	env := c.Query("catalog.material.one", map[string]any{
 		"id": "11111111-1111-1111-1111-111111111111",
 	})
@@ -203,7 +206,7 @@ func TestE2E_Material_One_NotFound(t *testing.T) {
 // --- update ---
 
 func TestE2E_Material_Update_NameAndBrand(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, false)
 	id := createFertilizerMaterial(t, c, "Аммофос")
 
 	env := c.Command("catalog.material.update", map[string]any{
@@ -226,7 +229,7 @@ func TestE2E_Material_Update_NameAndBrand(t *testing.T) {
 }
 
 func TestE2E_Material_Update_MissingID(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.update", map[string]any{"name": "X"})
 	if env.Success {
 		t.Fatal("expected validation error for missing id")
@@ -236,7 +239,7 @@ func TestE2E_Material_Update_MissingID(t *testing.T) {
 // --- archive ---
 
 func TestE2E_Material_Archive(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	id := createFertilizerMaterial(t, c, "Аммофос")
 
 	env := c.Command("catalog.material.archive", map[string]any{"id": id})
@@ -246,7 +249,7 @@ func TestE2E_Material_Archive(t *testing.T) {
 }
 
 func TestE2E_Material_Archive_MissingID(t *testing.T) {
-	c := newMaterialClient(t)
+	c := newMaterialClient(t, true)
 	env := c.Command("catalog.material.archive", map[string]any{})
 	if env.Success {
 		t.Fatal("expected validation error for missing id")
@@ -256,7 +259,7 @@ func TestE2E_Material_Archive_MissingID(t *testing.T) {
 // --- security ---
 
 func TestE2E_Material_Unauthorized(t *testing.T) {
-	c := e2e.NewClient(t, "catalog", "iam")
+	c := e2e.NewClient(t, "all")
 	status, env := c.PostWithoutAuth("/api/commands/catalog.material.create", map[string]any{
 		"type": "FERTILIZER", "name": "X",
 		"profile": map[string]any{"form": "GRANULAR", "unit": "KG"},
