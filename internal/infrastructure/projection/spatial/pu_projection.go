@@ -10,9 +10,8 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	pu "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
+	"github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 )
-
-var ErrProductionUnitNotFound = errors.New("production unit not found")
 
 type projection struct {
 	db uow.DB
@@ -34,7 +33,7 @@ func (p *projection) Get(ctx context.Context, id vo.ID, ownerId vo.ID) (*product
 	dto, err := scanDTO(row)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, ErrProductionUnitNotFound // ← маппинг
+			return nil, repository.ErrPUNotFound // ← маппинг
 		}
 		return nil, err
 	}
@@ -225,7 +224,7 @@ ORDER BY code
 	}
 
 	if len(nodes) == 0 {
-		return nil, ErrProductionUnitNotFound
+		return nil, repository.ErrPUNotFound
 	}
 
 	nodeMap := make(map[vo.ID]rawNode)
@@ -251,7 +250,7 @@ ORDER BY code
 	}
 
 	if _, ok := nodeMap[rootNodeID]; !ok {
-		return nil, ErrProductionUnitNotFound
+		return nil, repository.ErrPUNotFound
 	}
 
 	var build func(id vo.ID) *productionunit.DTO

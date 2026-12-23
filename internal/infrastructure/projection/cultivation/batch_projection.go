@@ -11,6 +11,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	batch "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
+	"github.com/samurenkoroma/agro-platform/internal/infrastructure/projection"
 )
 
 type batchProjection struct{ db uow.DB }
@@ -39,7 +40,7 @@ func (p *batchProjection) Get(ctx context.Context, id vo.ID, ownerID vo.ID) (*ba
 		&d.Notes, &metadataJSON, &d.CreatedAt, &d.UpdatedAt, &d.ArchivedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
+		return nil, projection.ErrNotFound
 	}
 	if err != nil {
 		return nil, err

@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	"github.com/samurenkoroma/agro-platform/internal/testutil/e2e"
+	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
 )
 
 type batchListItem struct {
@@ -48,12 +50,56 @@ func newBatchClient(t *testing.T, inMemory bool) *e2e.Client {
 	return c
 }
 
-// setupBatchDeps создаёт cultivated item + production unit через API.
 func setupBatchDeps(t *testing.T, c *e2e.Client) (itemID, unitID string) {
 	t.Helper()
-	// cultivated
-	ci := c.Command("catalog.cultivated.create_item", map[string]any{
-		"name": "Пальма", "kind": "PLANT", "category": "VEGETABLE", "family": "Amaryllidaceae",
+
+	// 1. Попробовать найти существующий item (глобальный справочник).
+	itemID = findFirstCultivatedItem(t, c, "чес")
+	if itemID == "" {
+		// Fallback: создать с уникальным именем (для in-memory без seed).
+		itemID = createUniquePlantItem(t, c)
+	}
+
+	// 2. Создать production unit.
+	pu := c.Command("spatial.pu.create", map[string]any{
+		"type": "BED", "name": "Грядка",
+	})
+	if !pu.Success {
+		t.Fatalf("pu.create: %+v", pu.Error)
+	}
+	var pd idResp
+	json.Unmarshal(pu.Data, &pd)
+	if pd.ID == "" {
+		t.Fatalf("empty pu id, data=%s", string(pu.Data))
+	}
+	unitID = pd.ID
+
+	return itemID, unitID
+}
+
+func findFirstCultivatedItem(t *testing.T, c *e2e.Client, search string) string {
+	t.Helper()
+	env := c.Query("catalog.cultivated.list_items", map[string]any{"search": search})
+	if !env.Success {
+		return "" // query может не работать в in-memory (проекция postgres)
+	}
+	var items []struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(env.Data, &items); err != nil {
+		return ""
+	}
+	if len(items) == 0 {
+		return ""
+	}
+	return items[0].ID
+}
+
+func createUniquePlantItem(t *testing.T, c *e2e.Client) string {
+	t.Helper()
+	name := "Пальма-" + vo.NewID().String()[:8]
+	env := c.Command("catalog.cultivated.create_item", map[string]any{
+		"name": name, "kind": "PLANT", "category": "VEGETABLE", "family": "Amaryllidaceae",
 		"growingProfile": map[string]any{
 			"agronomy": map[string]any{
 				"ThermalRequirements": map[string]any{
@@ -63,23 +109,15 @@ func setupBatchDeps(t *testing.T, c *e2e.Client) (itemID, unitID string) {
 			},
 		},
 	})
-	if !ci.Success {
-		t.Fatalf("create_item: %+v", ci.Error)
+	if !env.Success {
+		t.Fatalf("create_item(%s): %+v", name, env.Error)
 	}
-	var cd idResp
-	json.Unmarshal(ci.Data, &cd)
-
-	// production unit
-	pu := c.Command("spatial.pu.create", map[string]any{
-		"type": "BED", "name": "Грядка",
-	})
-	if !pu.Success {
-		t.Fatalf("pu.create: %+v", pu.Error)
+	var d idResp
+	json.Unmarshal(env.Data, &d)
+	if d.ID == "" {
+		t.Fatalf("empty item id, data=%s", string(env.Data))
 	}
-	var pd idResp
-	json.Unmarshal(pu.Data, &pd)
-
-	return cd.ID, pd.ID
+	return d.ID
 }
 
 func createBatch(t *testing.T, c *e2e.Client, body map[string]any) string {
@@ -294,5 +332,126 @@ func TestE2E_Batch_GDD(t *testing.T) {
 	env := c.Query("cultivation.batch.gdd", map[string]any{"batchId": batchID})
 	if !env.Success {
 		t.Fatalf("gdd: %+v", env.Error)
+	}
+}
+
+// --- isolation (одна БД, две организации) ---
+
+func setupTwoOrgsBatch(t *testing.T) (orgA, orgB *e2e.Client, itemA, unitA, batchA string) {
+	t.Helper()
+	db := dbtest.NewTestDB(t, "all")
+
+	orgA = e2e.NewClientWithDB(t, db)
+	orgA.SetupOrg(t, "b-a@example.com", "b-a", "secret123", "Batch A")
+	itemA, unitA = setupBatchDeps(t, orgA)
+	batchA = createBatch(t, orgA, map[string]any{
+		"cultivatedItemId": itemA,
+		"productionUnitId": unitA,
+	})
+
+	orgB = e2e.NewClientWithDB(t, db)
+	orgB.SetupOrg(t, "b-b@example.com", "b-b", "secret123", "Batch B")
+
+	return orgA, orgB, itemA, unitA, batchA
+}
+
+func TestE2E_Batch_Isolation_One_Foreign(t *testing.T) {
+	_, orgB, _, _, batchA := setupTwoOrgsBatch(t)
+
+	env := orgB.Query("cultivation.batch.one", map[string]any{"id": batchA})
+	if env.Success {
+		t.Fatalf("org B must not read org A's batch, got data=%s", string(env.Data))
+	}
+}
+
+func TestE2E_Batch_Isolation_List_DoesNotContainForeign(t *testing.T) {
+	orgA, orgB, _, _, batchA := setupTwoOrgsBatch(t)
+
+	var listA, listB []batchListItem
+	if env := orgA.Query("cultivation.batch.list", nil); !env.Success {
+		t.Fatalf("orgA list: %+v", env.Error)
+	} else {
+		json.Unmarshal(env.Data, &listA)
+	}
+	if env := orgB.Query("cultivation.batch.list", nil); !env.Success {
+		t.Fatalf("orgB list: %+v", env.Error)
+	} else {
+		json.Unmarshal(env.Data, &listB)
+	}
+
+	if len(listA) != 1 || listA[0].ID != batchA {
+		t.Errorf("orgA: expected own batch %s, got %+v", batchA, listA)
+	}
+	if len(listB) != 0 {
+		t.Errorf("orgB: expected 0 batches, got %d: %+v", len(listB), listB)
+	}
+}
+
+func TestE2E_Batch_Isolation_Start_Foreign(t *testing.T) {
+	_, orgB, _, _, batchA := setupTwoOrgsBatch(t)
+
+	env := orgB.Command("cultivation.batch.start", map[string]any{"id": batchA})
+	if env.Success {
+		t.Fatal("org B must not start org A's batch")
+	}
+}
+
+func TestE2E_Batch_Isolation_Archive_Foreign(t *testing.T) {
+	_, orgB, _, _, batchA := setupTwoOrgsBatch(t)
+
+	env := orgB.Command("cultivation.batch.archive", map[string]any{"id": batchA})
+	if env.Success {
+		t.Fatal("org B must not archive org A's batch")
+	}
+}
+func TestE2E_Batch_Isolation_Create_WithForeignUnit(t *testing.T) {
+	db := dbtest.NewTestDB(t, "all")
+
+	orgA := e2e.NewClientWithDB(t, db)
+	orgA.SetupOrg(t, "bu-a@example.com", "bu-a", "secret123", "BU A")
+	_, unitA := setupBatchDeps(t, orgA) // itemA не нужен
+
+	orgB := e2e.NewClientWithDB(t, db)
+	orgB.SetupOrg(t, "bu-b@example.com", "bu-b", "secret123", "BU B")
+	itemB, _ := setupBatchDeps(t, orgB)
+
+	// org B создаёт batch со СВОИМ item, но ЧУЖИМ productionUnitId
+	env := orgB.Command("cultivation.batch.create", map[string]any{
+		"cultivatedItemId": itemB,
+		"productionUnitId": unitA,
+	})
+	if env.Success {
+		t.Fatalf("org B must not create batch on org A's unit, got data=%s", string(env.Data))
+	}
+}
+
+func TestE2E_Batch_Isolation_Create_WithForeignPlan(t *testing.T) {
+	db := dbtest.NewTestDB(t, "all")
+
+	orgA := e2e.NewClientWithDB(t, db)
+	orgA.SetupOrg(t, "bp-a@example.com", "bp-a", "secret123", "BP A")
+	itemA, _ := setupBatchDeps(t, orgA)
+
+	gpEnv := orgA.Command("cultivation.gp.create", map[string]any{
+		"cultivatedItemId": itemA,
+		"name":             "План A",
+	})
+	if !gpEnv.Success {
+		t.Fatalf("gp.create orgA: %+v", gpEnv.Error)
+	}
+	var planA idResp
+	json.Unmarshal(gpEnv.Data, &planA)
+
+	orgB := e2e.NewClientWithDB(t, db)
+	orgB.SetupOrg(t, "bp-b@example.com", "bp-b", "secret123", "BP B")
+	itemB, unitB := setupBatchDeps(t, orgB)
+
+	env := orgB.Command("cultivation.batch.create", map[string]any{
+		"cultivatedItemId": itemB,
+		"productionUnitId": unitB,
+		"planId":           planA.ID,
+	})
+	if env.Success {
+		t.Fatalf("org B must not use org A's plan, got data=%s", string(env.Data))
 	}
 }

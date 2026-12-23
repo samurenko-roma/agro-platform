@@ -38,6 +38,14 @@ type Client struct {
 	accessToken string
 }
 
+func NewClientWithDB(t *testing.T, db *dbtest.TestDB, modules ...string) *Client {
+	t.Helper()
+	handler := buildApp(t, db.Pool, db.DSN, false)
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	return &Client{t: t, server: srv, httpClient: &http.Client{Timeout: 10 * time.Second}}
+}
+
 func NewClient(t *testing.T, modules ...string) *Client {
 	return newClient(t, false, modules...)
 }

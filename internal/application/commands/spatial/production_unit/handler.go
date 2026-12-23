@@ -225,7 +225,7 @@ func (h *Handler) Update(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if unit == nil {
-			return nil, ErrProductionUnitNotFound
+			return nil, spatial.ErrPUNotFound
 		}
 
 		if cmd.Schema != nil {
@@ -272,7 +272,7 @@ func (h *Handler) Archive(ctx context.Context, payload any) (any, error) {
 			return nil, err
 		}
 		if unit == nil {
-			return nil, ErrProductionUnitNotFound
+			return nil, spatial.ErrPUNotFound
 		}
 
 		hasActive, err := hasActiveDescendants(ctx, spatialProvider.Units(), unit.ID)

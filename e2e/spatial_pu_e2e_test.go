@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/samurenkoroma/agro-platform/internal/testutil/e2e"
+	dbtest "github.com/samurenkoroma/agro-platform/internal/testutil/postgres"
 )
 
 type puDTO struct {
@@ -216,24 +217,88 @@ func TestE2E_PU_Archive_WithActiveChildren(t *testing.T) {
 	}
 }
 
-// --- isolation ---
+// --- isolation (одна БД, две организации) ---
 
-func TestE2E_PU_IsolatedBetweenOrgs(t *testing.T) {
-	c1 := e2e.NewClient(t, "all")
-	c1.SetupOrg(t, "pu1@example.com", "pu1", "secret123", "PU1")
-	createPU(t, c1, map[string]any{"type": "FIELD", "name": "Поле 1"})
+// setupTwoOrgsSpatial создаёт одну БД и два клиента в разных организациях.
+func setupTwoOrgsSpatial(t *testing.T) (orgA, orgB *e2e.Client, unitA string) {
+	t.Helper()
+	db := dbtest.NewTestDB(t, "all")
 
-	c2 := e2e.NewClient(t, "all")
-	c2.SetupOrg(t, "pu2@example.com", "pu2", "secret123", "PU2")
+	orgA = e2e.NewClientWithDB(t, db)
+	orgA.SetupOrg(t, "sp-a@example.com", "sp-a", "secret123", "Spatial A")
+	unitA = createPU(t, orgA, map[string]any{"type": "FIELD", "name": "Поле A"})
 
-	var roots1, roots2 []puDTO
-	json.Unmarshal(c1.Query("spatial.pu.list", nil).Data, &roots1)
-	json.Unmarshal(c2.Query("spatial.pu.list", nil).Data, &roots2)
+	orgB = e2e.NewClientWithDB(t, db)
+	orgB.SetupOrg(t, "sp-b@example.com", "sp-b", "secret123", "Spatial B")
 
-	if len(roots1) != 1 {
-		t.Errorf("org1: expected 1, got %d", len(roots1))
+	return orgA, orgB, unitA
+}
+
+func TestE2E_PU_Isolation_One_Foreign(t *testing.T) {
+	_, orgB, unitA := setupTwoOrgsSpatial(t)
+
+	env := orgB.Query("spatial.pu.one", map[string]any{"id": unitA})
+	if env.Success {
+		t.Fatalf("org B must not read org A's unit, got data=%s", string(env.Data))
 	}
-	if len(roots2) != 0 {
-		t.Errorf("org2: expected 0, got %d", len(roots2))
+}
+
+func TestE2E_PU_Isolation_List_DoesNotContainForeign(t *testing.T) {
+	orgA, orgB, unitA := setupTwoOrgsSpatial(t)
+
+	// org A видит свой корень
+	var rootsA []puDTO
+	envA := orgA.Query("spatial.pu.list", nil)
+	if !envA.Success {
+		t.Fatalf("orgA list: %+v", envA.Error)
+	}
+	json.Unmarshal(envA.Data, &rootsA)
+	if len(rootsA) != 1 || rootsA[0].ID != unitA {
+		t.Fatalf("orgA: expected own root %s, got %+v", unitA, rootsA)
+	}
+
+	// org B не видит чужой корень
+	var rootsB []puDTO
+	envB := orgB.Query("spatial.pu.list", nil)
+	if !envB.Success {
+		t.Fatalf("orgB list: %+v", envB.Error)
+	}
+	json.Unmarshal(envB.Data, &rootsB)
+	if len(rootsB) != 0 {
+		t.Errorf("orgB: expected 0 roots, got %d: %+v", len(rootsB), rootsB)
+	}
+}
+
+func TestE2E_PU_Isolation_Update_Foreign(t *testing.T) {
+	_, orgB, unitA := setupTwoOrgsSpatial(t)
+
+	env := orgB.Command("spatial.pu.update", map[string]any{
+		"id":     unitA,
+		"schema": map[string]any{"elements": []any{}},
+	})
+	if env.Success {
+		t.Fatal("org B must not update org A's unit")
+	}
+}
+
+func TestE2E_PU_Isolation_Archive_Foreign(t *testing.T) {
+	_, orgB, unitA := setupTwoOrgsSpatial(t)
+
+	env := orgB.Command("spatial.pu.archive", map[string]any{"id": unitA})
+	if env.Success {
+		t.Fatal("org B must not archive org A's unit")
+	}
+}
+
+func TestE2E_PU_Isolation_CreateChild_UnderForeignParent(t *testing.T) {
+	_, orgB, unitA := setupTwoOrgsSpatial(t)
+
+	env := orgB.Command("spatial.pu.create", map[string]any{
+		"type":     "PLOT",
+		"name":     "Чужой участок",
+		"parentId": unitA,
+	})
+	if env.Success {
+		t.Fatal("org B must not attach child to org A's unit")
 	}
 }

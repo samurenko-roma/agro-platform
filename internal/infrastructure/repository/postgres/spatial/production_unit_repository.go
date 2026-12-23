@@ -117,7 +117,7 @@ func (r *productionUnitRepository) GetByID(ctx context.Context, id vo.ID, orgId 
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, nil
+			return nil, spatial.ErrPUNotFound
 		}
 		return nil, err
 	}

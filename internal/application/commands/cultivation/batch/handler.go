@@ -8,6 +8,7 @@ import (
 	"github.com/samurenkoroma/agro-platform/internal/application/uow"
 	"github.com/samurenkoroma/agro-platform/internal/domain/cultivation/aggregate/batch"
 	cultivation "github.com/samurenkoroma/agro-platform/internal/domain/cultivation/repository"
+	spatial "github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/repository/providers"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
 	"github.com/samurenkoroma/agro-platform/internal/shared/ctxkeys"
@@ -41,6 +42,25 @@ func (h *Handler) Create(ctx context.Context, payload any) (any, error) {
 		t := cmd.StartedAt.Time
 		startedAt = &t
 	}
+
+	_, err = h.uow.Execute(ctx, providers.NewSpatialProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
+		sp, ok := provider.(spatial.SpatialProvider)
+		if !ok {
+			return nil, repository.ErrInvalidProviderType
+		}
+		unit, err := sp.Units().GetByID(ctx, cmd.ProductionUnitID, orgID)
+		if err != nil {
+			return nil, err
+		}
+		if unit == nil {
+			return nil, spatial.ErrPUNotFound
+		}
+		return nil, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	return h.uow.Execute(ctx, providers.NewCultivationProvider, func(provider repository.RepositoryProvider, exec uow.Execution) (any, error) {
 		prov, ok := provider.(cultivation.CultivationProvider)
 		if !ok {

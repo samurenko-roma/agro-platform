@@ -144,12 +144,12 @@ func Build(ctx context.Context, pool *pgxpool.Pool, conf *configs.Config) (*App,
 	scheduler := cron.NewScheduler(schedulerLog)
 	scheduler.Register(cron.Job{
 		Name:     "gdd",
-		Schedule: "15 0 * * *",
+		Schedule: "45 2 * * *",
 		Worker:   gddjob.NewJob(uow),
 	})
 	scheduler.Register(cron.Job{
 		Name:     "weather sync",
-		Schedule: "2 * * * *",
+		Schedule: "0 2 * * *",
 		Worker:   weather.NewJob(uow),
 	})
 
