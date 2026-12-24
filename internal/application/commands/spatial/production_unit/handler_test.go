@@ -11,6 +11,7 @@ import (
 	unitOfWork "github.com/samurenkoroma/agro-platform/internal/application/uow"
 	vo "github.com/samurenkoroma/agro-platform/internal/domain/shared/valueobject"
 	domain "github.com/samurenkoroma/agro-platform/internal/domain/spatial/aggregate/production_unit"
+	"github.com/samurenkoroma/agro-platform/internal/domain/spatial/repository"
 	"github.com/samurenkoroma/agro-platform/internal/domain/spatial/service"
 	"github.com/samurenkoroma/agro-platform/internal/infrastructure/postgres"
 	"github.com/samurenkoroma/agro-platform/internal/interfaces/http/response"
@@ -319,7 +320,7 @@ func TestHandler_Update_NotFound(t *testing.T) {
 		Id:     vo.ID("11111111-1111-1111-1111-111111111111"),
 		Schema: []byte(`{}`),
 	})
-	if !errors.Is(err, productionunit.ErrProductionUnitNotFound) {
+	if !errors.Is(err, repository.ErrPUNotFound) {
 		t.Fatalf("expected ErrProductionUnitNotFound, got %v", err)
 	}
 }
@@ -392,7 +393,7 @@ func TestHandler_Archive_NotFound(t *testing.T) {
 	_, err := h.Archive(testutil.UserCtx(), &productionunit.ArchiveCommand{
 		Id: vo.ID("11111111-1111-1111-1111-111111111111"),
 	})
-	if !errors.Is(err, productionunit.ErrProductionUnitNotFound) {
+	if !errors.Is(err, repository.ErrPUNotFound) {
 		t.Fatalf("expected ErrProductionUnitNotFound, got %v", err)
 	}
 }
